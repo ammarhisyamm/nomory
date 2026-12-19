@@ -84,6 +84,11 @@ export function toTimeKey(d: Date) {
   return `${`${d.getHours()}`.padStart(2, "0")}:${`${d.getMinutes()}`.padStart(2, "0")}`;
 }
 
+/** Normalises any stored image URL for display (handles the old R2 host). */
+export function displayImage(value: string) {
+  return rewriteLegacyHost(value);
+}
+
 function rewriteLegacyHost(value: string) {
   const legacyHost = "https://pub-9ac9781ada9641ffb736141d7132a2eb.r2.dev/";
   return value.startsWith(legacyHost)

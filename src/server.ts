@@ -4,6 +4,7 @@ import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { getCloudEnv, setCloudEnv } from "./lib/cloud-env";
 import { getSessionUserFromRequest } from "./lib/auth-server";
+import { canViewSharedMeal } from "./lib/albums-db";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -112,7 +113,10 @@ async function serveMedia(request: Request): Promise<Response | null> {
           .bind(mealId, user.id)
           .first<{ found: number }>()
       : null;
-  if (!ownedMeal) return new Response("Not found", { status: 404 });
+  // Members of a shared album can see photos of meals added to it.
+  const sharedMeal =
+    !ownedMeal && user && db && mealId ? await canViewSharedMeal(db, mealId, user.id) : false;
+  if (!ownedMeal && !sharedMeal) return new Response("Not found", { status: 404 });
   const bucket = getCloudEnv().IMAGES;
   let object = await bucket?.get(key);
   // Older records referenced the pre-versioned filename. If that exact

@@ -24,6 +24,7 @@ Kebanyakan orang tidak ingat apa yang mereka makan minggu lalu. Nomory mengubah 
 - **✨ Recap** — rangkuman bulanan/tahunan ala "Wrapped" dengan mode stories.
 - **✂️ Crop & style** — atur sendiri crop foto (geser, pinch, zoom) dan pilih bentuk stiker (classic, circle, blob, arch, leaf, heart, flower).
 - **🗺️ Food map** — pin lokasi saat menyimpan meal dan lihat semuanya di peta (Leaflet + tile CARTO/OpenStreetMap).
+- **👯 Album bareng teman** — bikin album bersama, undang teman lewat link (`/join/<kode>`), lalu tiap anggota pilih meal mana yang mau dibagikan. Meal lain tetap privat. Butuh login + cloud sync.
 
 ## Tech stack
 
@@ -68,7 +69,7 @@ npx wrangler r2 bucket create nomory-images
 # lalu isi R2_PUBLIC_URL di wrangler.json
 ```
 
-Kolom tambahan meal (`favorite`, `sticker_shape`, `latitude`, `longitude`) dan tabel `wishlist_items` dibuat otomatis oleh server saat pertama dipakai, jadi deploy baru tidak butuh migrasi manual. `migrations/0008_wishlist.sql` tetap disediakan untuk setup baru dan aman dijalankan ulang.
+Kolom tambahan meal (`favorite`, `sticker_shape`, `latitude`, `longitude`) serta tabel `wishlist_items`, `albums`, `album_members`, dan `album_meals` dibuat otomatis oleh server saat pertama dipakai, jadi deploy baru tidak butuh migrasi manual. `migrations/0008_wishlist.sql` dan `migrations/0009_albums.sql` tetap disediakan untuk setup baru dan aman dijalankan ulang.
 
 Tanpa langkah di atas aplikasi tetap berjalan penuh dengan penyimpanan lokal di perangkat. Cloud sync aktif otomatis setelah D1 ter-binding dan user login.
 

@@ -6,7 +6,7 @@ import { MealCard } from "@/components/meal-card";
 import { PageLoadingState } from "@/components/loading-state";
 import { formatDateLabel, useMeals } from "@/lib/meals";
 
-export const Route = createFileRoute("/memories/$date")({
+export const Route = createFileRoute("/memories_/$date")({
   head: ({ params }) => ({
     meta: [
       { title: `${formatDateLabel(params.date)} — Memories | Nomory` },

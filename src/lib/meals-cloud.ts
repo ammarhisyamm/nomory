@@ -177,6 +177,10 @@ export const deleteMealCloud = createServerFn({ method: "POST" })
     if (!(await enforceRateLimit(env.DB, "meal-delete", user.id, 60, 10 * 60_000)).allowed)
       return { cloud: false };
     await deleteMeal(env.DB, user.id, data.id);
+    await env.DB.prepare(`DELETE FROM album_meals WHERE meal_id = ? AND added_by = ?`)
+      .bind(data.id, user.id)
+      .run()
+      .catch(() => undefined);
     if (env.IMAGES) {
       await removeObjectsByPrefix(env.IMAGES, `meals/${user.id}/${data.id}-`);
     }
@@ -191,6 +195,10 @@ export const clearMealsCloud = createServerFn({ method: "POST" }).handler(
     if (!(await enforceRateLimit(env.DB, "meal-clear", user.id, 10, 10 * 60_000)).allowed)
       return { cloud: false };
     await clearMeals(env.DB, user.id);
+    await env.DB.prepare(`DELETE FROM album_meals WHERE added_by = ?`)
+      .bind(user.id)
+      .run()
+      .catch(() => undefined);
     if (env.IMAGES) await removeObjectsByPrefix(env.IMAGES, `meals/${user.id}/`);
     return { cloud: true };
   },

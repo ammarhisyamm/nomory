@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { Bookmark, Map as MapIcon, Sparkles, Wallet } from "lucide-react";
+import { Bookmark, Map as MapIcon, Sparkles, Users, Wallet } from "lucide-react";
 import type { CSSProperties } from "react";
 import type { LucideIcon } from "lucide-react";
 
 const TILES: {
-  to: "/recap" | "/spending" | "/map" | "/wishlist";
+  to: "/recap" | "/spending" | "/map" | "/wishlist" | "/albums";
   label: string;
   hint: string;
   icon: LucideIcon;
@@ -38,6 +38,13 @@ const TILES: {
     icon: Bookmark,
     tone: "bg-blush-soft text-[oklch(0.6_0.17_10)]",
   },
+  {
+    to: "/albums",
+    label: "Shared albums",
+    hint: "Food memories with friends",
+    icon: Users,
+    tone: "bg-sunny-soft text-[oklch(0.6_0.13_70)]",
+  },
 ];
 
 /** Shortcuts to the diary's tools, shown on the Memories screen. */
@@ -49,7 +56,7 @@ export function ExploreTiles() {
           key={to}
           to={to}
           style={{ "--i": index } as CSSProperties}
-          className="surface-card press group flex items-center gap-3 p-3.5"
+          className={`surface-card press group flex items-center gap-3 p-3.5 ${index === TILES.length - 1 && TILES.length % 2 ? "col-span-2" : ""}`}
         >
           <span
             className={`grid size-10 shrink-0 place-items-center rounded-[14px] transition-transform duration-300 group-hover:-rotate-6 group-active:scale-90 ${tone}`}
