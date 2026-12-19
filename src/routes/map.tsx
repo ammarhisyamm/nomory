@@ -286,7 +286,12 @@ function FoodMap({
     } else if (pins.length > 1) {
       const bounds = new maplibregl.LngLatBounds();
       for (const pin of pins) bounds.extend([pin.longitude, pin.latitude]);
-      map.fitBounds(bounds, { padding: 56, maxZoom: 15, duration: 0 });
+      // Pins hang above their point, so leave more room at the top.
+      map.fitBounds(bounds, {
+        padding: { top: 84, bottom: 36, left: 48, right: 72 },
+        maxZoom: 15,
+        duration: 0,
+      });
     } else {
       map.jumpTo({ center: DEFAULT_CENTER, zoom: 3.4 });
     }
