@@ -1,17 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Bookmark,
-  ChevronRight,
-  Flame,
-  History,
-  Images,
-  Link2,
-  Plus,
-  Sparkles,
-} from "lucide-react";
+import { Bookmark, ChevronRight, Flame, History, Images, Plus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { MenuArt } from "@/components/menu-art";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { NomoryLogo, NomoryMark } from "@/components/nomory-logo";
 import { EmptyState } from "@/components/empty-state";
@@ -308,8 +300,8 @@ function RecapTeaser({ label, count }: { label: string; count: number }) {
         aria-hidden
         className="absolute -right-6 -top-8 size-28 rounded-full bg-accent/70 blur-2xl"
       />
-      <span className="float-soft relative grid size-12 shrink-0 place-items-center rounded-[16px] bg-accent text-accent-foreground">
-        <Sparkles className="size-6" strokeWidth={2} />
+      <span className="relative grid size-14 shrink-0 place-items-center rounded-[18px] bg-background/10">
+        <MenuArt name="recap" className="float-soft size-[64px]" />
       </span>
       <span className="relative min-w-0 flex-1">
         <span className="block text-[12px] font-bold tracking-[0.14em] text-sunny uppercase">
@@ -332,8 +324,8 @@ function WishlistTeaser() {
       to="/wishlist"
       className="press mt-4 flex items-center gap-3 rounded-[22px] border border-dashed border-accent/35 bg-accent-soft/45 px-4 py-3.5"
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card text-accent shadow-[var(--shadow-pill)]">
-        <Link2 className="size-[18px]" strokeWidth={2} />
+      <span className="grid size-12 shrink-0 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]">
+        <MenuArt name="want-to-try" className="size-[54px]" />
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-[15px] font-bold">Want to try</p>

@@ -160,7 +160,7 @@ function RecapPage() {
         ) : recap.totalMeals === 0 ? (
           <div className="mt-4">
             <EmptyState
-              kind="memories"
+              kind="recap"
               compact
               title={`Nothing saved in ${recap.label}`}
               description="Pick another period, or save a few meals and come back for your recap."

@@ -15,6 +15,7 @@ import {
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
 import { FoodSticker } from "@/components/food-sticker";
+import { MenuArt } from "@/components/menu-art";
 import { requestAddMeal } from "@/lib/add-meal";
 import { toast } from "@/lib/feedback";
 import { formatDateLabel, mealThumb, toDateKey, useMeals, type Meal } from "@/lib/meals";
@@ -130,7 +131,7 @@ function MapPage() {
           </div>
           {ready && places.length === 0 ? (
             <EmptyState
-              kind="search"
+              kind="map"
               compact
               title="No places yet"
               description="Add a location when you save a meal and your favourite spots collect here."
@@ -362,6 +363,7 @@ function FoodMap({
       </div>
       {loaded && pins.length === 0 ? (
         <div className="pop-in absolute inset-x-4 bottom-4 z-[5] rounded-[22px] bg-card/95 p-4 text-center shadow-[var(--shadow-card)] backdrop-blur">
+          <MenuArt name="food-map" className="float-soft mx-auto -mt-1 mb-1 size-16" />
           <p className="text-[15px] font-bold">No pins here yet</p>
           <p className="mt-1 text-[13px] text-muted-foreground">
             Tap “Pin my current location” when you save a meal and it shows up on your map.

@@ -145,7 +145,7 @@ function AlbumsPage() {
           ) : null}
           {data?.cloud && data.albums.length === 0 ? (
             <EmptyState
-              kind="memories"
+              kind="albums"
               compact
               title="No shared albums yet"
               description="Create one, send the invite link to a friend, and you’ll both see each other’s meals."

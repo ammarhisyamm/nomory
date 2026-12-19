@@ -1,7 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 
-type EmptyStateKind = "today" | "memories" | "calendar" | "profile" | "search";
+type EmptyStateKind =
+  | "today"
+  | "memories"
+  | "calendar"
+  | "profile"
+  | "search"
+  | "recap"
+  | "spending"
+  | "map"
+  | "wishlist"
+  | "albums";
 
 export function EmptyState({
   title,
@@ -39,6 +49,11 @@ export function EmptyState({
             calendar: "/illustrations/empty-calendar.png",
             profile: "/illustrations/empty-profile.png",
             search: "/illustrations/search-meals.png",
+            recap: "/illustrations/menu/recap.webp",
+            spending: "/illustrations/menu/spending.webp",
+            map: "/illustrations/menu/food-map.webp",
+            wishlist: "/illustrations/menu/want-to-try.webp",
+            albums: "/illustrations/menu/shared-albums.webp",
           }[kind]
         }
         alt=""
