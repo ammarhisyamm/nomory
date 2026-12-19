@@ -82,6 +82,8 @@ export function parseSharedText(text: string): { url: string; caption: string } 
   if (!match) return { url: "", caption: text.trim() };
   const url = normalizeUrl(match[0].replace(/[),.]+$/, ""));
   const caption = `${text.slice(0, match.index)} ${text.slice(match.index + match[0].length)}`
+    // Hashtags and mentions are noise for a "what looks good" title.
+    .replace(/(^|\s)[#@][^\s#@]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
   return { url, caption };

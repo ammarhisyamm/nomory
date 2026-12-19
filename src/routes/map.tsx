@@ -167,6 +167,7 @@ function FoodMap({
   // Leaflet touches `window`, so it is loaded only in the browser.
   useEffect(() => {
     let cancelled = false;
+    const markers = markersRef.current;
     void import("leaflet").then((module) => {
       const L = (module.default ?? module) as typeof import("leaflet");
       if (cancelled || !containerRef.current || mapRef.current) return;
@@ -190,7 +191,7 @@ function FoodMap({
       cancelled = true;
       mapRef.current?.remove();
       mapRef.current = null;
-      markersRef.current.clear();
+      markers.clear();
     };
   }, []);
 

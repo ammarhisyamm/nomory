@@ -116,6 +116,7 @@ function SearchPage() {
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [moreOpen, setMoreOpen] = useState(false);
   const q = query.trim().toLowerCase();
+  const thisYear = String(new Date().getFullYear());
   const filterCount = activeFilterCount(filters);
   const searching = Boolean(q) || filterCount > 0;
 
@@ -388,8 +389,12 @@ function SearchPage() {
                     ) : null}
                   </p>
                   <p className="mt-1 truncate text-[13px] text-muted-foreground">
-                    {formatDateLabel(meal.mealDate, { month: "short", day: "numeric" })} ·{" "}
-                    {formatTimeLabel(meal.mealTime)}
+                    {formatDateLabel(meal.mealDate, {
+                      month: "short",
+                      day: "numeric",
+                      ...(meal.mealDate.slice(0, 4) !== thisYear ? { year: "numeric" } : {}),
+                    })}{" "}
+                    · {formatTimeLabel(meal.mealTime)}
                     {meal.rating ? ` · ${"★".repeat(meal.rating)}` : ""}
                     {meal.price ? ` · Rp${new Intl.NumberFormat("id-ID").format(meal.price)}` : ""}
                     {meal.location ? ` · ${meal.location}` : ""}

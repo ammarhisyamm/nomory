@@ -16,6 +16,14 @@ Kebanyakan orang tidak ingat apa yang mereka makan minggu lalu. Nomory mengubah 
 - **☁️ Cloud sync** — login dengan Google atau username + password untuk sinkronisasi antar perangkat (D1 + R2). Tanpa login, data tersimpan lokal di perangkat (IndexedDB).
 - **🔒 Akun & keamanan** — reset password via email, halaman settings untuk privacy, data, dan keamanan.
 - **📱 PWA** — bisa di-install di HP, support offline untuk data lokal.
+- **🕰️ On this day** — Home memunculkan meal dari hari yang sama tahun/bulan lalu atau minggu lalu.
+- **🖼️ Share kartu meal & recap** — bikin gambar 9:16 siap IG Story langsung dari halaman meal atau recap.
+- **🔖 Want to try** — simpan link makanan dari TikTok/Instagram/YouTube/Maps. Setelah PWA di-install, Nomory muncul di menu Share HP (share target ke `/wishlist`).
+- **❤️ Favorit & filter Search** — tandai meal favorit; cari pakai filter tipe meal, rating, tanggal, harga, dan urutan.
+- **💸 Spending** — total jajan per bulan, budget bulanan (disimpan di perangkat), grafik harian, per tipe meal, dan tempat termahal.
+- **✨ Recap** — rangkuman bulanan/tahunan ala "Wrapped" dengan mode stories.
+- **✂️ Crop & style** — atur sendiri crop foto (geser, pinch, zoom) dan pilih bentuk stiker (classic, circle, blob, arch, leaf, heart, flower).
+- **🗺️ Food map** — pin lokasi saat menyimpan meal dan lihat semuanya di peta (Leaflet + tile CARTO/OpenStreetMap).
 
 ## Tech stack
 
@@ -59,6 +67,8 @@ npx wrangler r2 bucket create nomory-images
 # aktifkan public access untuk bucket di dashboard Cloudflare,
 # lalu isi R2_PUBLIC_URL di wrangler.json
 ```
+
+Kolom tambahan meal (`favorite`, `sticker_shape`, `latitude`, `longitude`) dan tabel `wishlist_items` dibuat otomatis oleh server saat pertama dipakai, jadi deploy baru tidak butuh migrasi manual. `migrations/0008_wishlist.sql` tetap disediakan untuk setup baru dan aman dijalankan ulang.
 
 Tanpa langkah di atas aplikasi tetap berjalan penuh dengan penyimpanan lokal di perangkat. Cloud sync aktif otomatis setelah D1 ter-binding dan user login.
 

@@ -222,7 +222,7 @@ export function PhotoStudio({
           <div
             ref={frameRef}
             className={cn(
-              "studio-frame relative aspect-square w-full cursor-grab overflow-hidden rounded-[28px] bg-muted",
+              "studio-frame relative aspect-square w-full cursor-grab overflow-hidden rounded-[28px] bg-foreground",
               dragging ? "cursor-grabbing" : "studio-ease",
             )}
             onPointerDown={onPointerDown}
@@ -238,7 +238,7 @@ export function PhotoStudio({
                 <img
                   src={src}
                   alt=""
-                  className="absolute left-1/2 top-1/2 opacity-30"
+                  className="absolute left-1/2 top-1/2 opacity-35 grayscale-[40%]"
                   style={imageStyle}
                 />
                 <div
@@ -256,7 +256,7 @@ export function PhotoStudio({
                 </div>
               </>
             ) : (
-              <div className="grid h-full place-items-center text-center text-[14px] text-muted-foreground">
+              <div className="grid h-full place-items-center text-center text-[14px] text-background/80">
                 {failed ? (
                   "Couldn’t open this photo."
                 ) : (

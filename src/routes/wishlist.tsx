@@ -4,15 +4,23 @@ import {
   ArrowLeft,
   Check,
   ClipboardPaste,
+  AtSign,
   ExternalLink,
+  Facebook,
+  Instagram,
   Link2,
   Loader2,
   MapPin,
+  Map as MapIcon,
+  Music2,
   Plus,
   Trash2,
+  Twitter,
   Undo2,
   UtensilsCrossed,
+  Youtube,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { z } from "zod";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
@@ -60,6 +68,17 @@ const PLATFORM_STYLES: Record<WishlistPlatform, string> = {
   threads: "bg-foreground text-background",
   maps: "bg-leaf text-white",
   link: "bg-sky-soft text-sky",
+};
+
+const PLATFORM_ICONS: Record<WishlistPlatform, LucideIcon> = {
+  tiktok: Music2,
+  instagram: Instagram,
+  youtube: Youtube,
+  x: Twitter,
+  facebook: Facebook,
+  threads: AtSign,
+  maps: MapIcon,
+  link: Link2,
 };
 
 type Filter = "want" | "tried";
@@ -409,6 +428,7 @@ function WishlistCard({
     return () => window.clearTimeout(timer);
   }, [confirmDelete]);
   const host = item.url ? linkHostLabel(item.url) : "";
+  const PlatformIcon = PLATFORM_ICONS[item.platform];
   const tried = item.status === "tried";
 
   return (
@@ -421,11 +441,7 @@ function WishlistCard({
           )}
           aria-hidden
         >
-          {item.platform === "link" ? (
-            <Link2 className="size-[18px]" strokeWidth={2} />
-          ) : (
-            PLATFORM_LABELS[item.platform].slice(0, 2).toUpperCase()
-          )}
+          <PlatformIcon className="size-[20px]" strokeWidth={2} />
         </span>
         <div className="min-w-0 flex-1">
           <p className={cn("text-[16px] font-bold leading-snug", tried && "text-muted-foreground")}>
