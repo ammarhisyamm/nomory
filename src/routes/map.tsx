@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import type { Map as LeafletMap, Marker } from "leaflet";
-import leafletCss from "leaflet/dist/leaflet.css?url";
+import type { Map as MapLibreMap, Marker } from "maplibre-gl";
+import maplibreCss from "maplibre-gl/dist/maplibre-gl.css?url";
 import {
   ArrowLeft,
   ChevronDown,
@@ -15,6 +15,7 @@ import {
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
 import { FoodSticker } from "@/components/food-sticker";
+import { MenuArt } from "@/components/menu-art";
 import { requestAddMeal } from "@/lib/add-meal";
 import { toast } from "@/lib/feedback";
 import { formatDateLabel, mealThumb, toDateKey, useMeals, type Meal } from "@/lib/meals";
@@ -28,14 +29,19 @@ export const Route = createFileRoute("/map")({
       { title: "Food map | Nomory" },
       { name: "description", content: "See every place you’ve eaten on one map." },
     ],
-    links: [{ rel: "stylesheet", href: leafletCss }],
+    links: [{ rel: "stylesheet", href: maplibreCss }],
   }),
   component: MapPage,
 });
 
 type Range = "all" | "month" | "favorites";
 
-const DEFAULT_CENTER: [number, number] = [-2.5, 118];
+// OpenFreeMap: free vector tiles from OpenStreetMap data, no API key or sign-up.
+// https://openfreemap.org
+const MAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
+// [longitude, latitude], roughly the middle of Indonesia.
+const DEFAULT_CENTER: [number, number] = [118, -2.5];
+const MAP_LOAD_TIMEOUT = 12_000;
 
 function MapPage() {
   const navigate = useNavigate();
@@ -43,6 +49,9 @@ function MapPage() {
   const [range, setRange] = useState<Range>("all");
   const [activePin, setActivePin] = useState<Pin | null>(null);
   const [openPlace, setOpenPlace] = useState<string | null>(null);
+  // Hide the map entirely if the device can't draw it or the tiles don't load;
+  // the places list below still works on its own.
+  const [mapAvailable, setMapAvailable] = useState(true);
 
   const filtered = useMemo(() => {
     if (range === "favorites") return meals.filter((meal) => meal.favorite);
@@ -100,7 +109,14 @@ function MapPage() {
           ))}
         </div>
 
-        <FoodMap pins={pins} activePin={activePin} onSelect={setActivePin} />
+        {mapAvailable ? (
+          <FoodMap
+            pins={pins}
+            activePin={activePin}
+            onSelect={setActivePin}
+            onUnavailable={() => setMapAvailable(false)}
+          />
+        ) : null}
 
         {activePin ? <PinSheet pin={activePin} onClose={() => setActivePin(null)} /> : null}
 
@@ -115,7 +131,7 @@ function MapPage() {
           </div>
           {ready && places.length === 0 ? (
             <EmptyState
-              kind="search"
+              kind="map"
               compact
               title="No places yet"
               description="Add a location when you save a meal and your favourite spots collect here."
@@ -151,58 +167,92 @@ function FoodMap({
   pins,
   activePin,
   onSelect,
+  onUnavailable,
 }: {
   pins: Pin[];
   activePin: Pin | null;
   onSelect: (pin: Pin) => void;
+  onUnavailable: () => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<LeafletMap | null>(null);
-  const leafletRef = useRef<typeof import("leaflet") | null>(null);
+  const mapRef = useRef<MapLibreMap | null>(null);
+  const libRef = useRef<typeof import("maplibre-gl") | null>(null);
   const markersRef = useRef<Map<string, Marker>>(new Map());
   const [loaded, setLoaded] = useState(false);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
+  const onUnavailableRef = useRef(onUnavailable);
+  onUnavailableRef.current = onUnavailable;
 
-  // Leaflet touches `window`, so it is loaded only in the browser.
+  // MapLibre needs `window` and WebGL, so it is loaded only in the browser.
   useEffect(() => {
     let cancelled = false;
+    let ready = false;
     const markers = markersRef.current;
-    void import("leaflet").then((module) => {
-      const L = (module.default ?? module) as typeof import("leaflet");
-      if (cancelled || !containerRef.current || mapRef.current) return;
-      leafletRef.current = L;
-      const map = L.map(containerRef.current, {
-        center: DEFAULT_CENTER,
-        zoom: 4,
-        zoomControl: false,
-        attributionControl: true,
-      });
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-        subdomains: "abcd",
-        maxZoom: 19,
-      }).addTo(map);
-      mapRef.current = map;
-      setLoaded(true);
-    });
-    return () => {
+    const giveUp = () => {
+      if (cancelled || ready) return;
       cancelled = true;
       mapRef.current?.remove();
       mapRef.current = null;
+      onUnavailableRef.current();
+    };
+    const timer = window.setTimeout(giveUp, MAP_LOAD_TIMEOUT);
+    void import("maplibre-gl")
+      .then((module) => {
+        const maplibregl = (module.default ?? module) as typeof import("maplibre-gl");
+        if (cancelled || !containerRef.current || mapRef.current) return;
+        libRef.current = maplibregl;
+        const map = new maplibregl.Map({
+          container: containerRef.current,
+          style: MAP_STYLE,
+          center: DEFAULT_CENTER,
+          zoom: 3.4,
+          attributionControl: { compact: true },
+          dragRotate: false,
+          pitchWithRotate: false,
+          touchPitch: false,
+          cooperativeGestures: false,
+        });
+        map.touchZoomRotate.disableRotation();
+        mapRef.current = map;
+        map.once("load", () => {
+          if (cancelled) return;
+          ready = true;
+          window.clearTimeout(timer);
+          setLoaded(true);
+        });
+        // A style or tile failure before the first load means the map can't be shown.
+        map.on("error", () => {
+          if (!ready) giveUp();
+        });
+      })
+      .catch(giveUp);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      for (const marker of markers.values()) marker.remove();
       markers.clear();
+      mapRef.current?.remove();
+      mapRef.current = null;
     };
   }, []);
 
   // Sync markers with pins.
   useEffect(() => {
-    const L = leafletRef.current;
+    const maplibregl = libRef.current;
     const map = mapRef.current;
-    if (!L || !map || !loaded) return;
+    if (!maplibregl || !map || !loaded) return;
     for (const marker of markersRef.current.values()) marker.remove();
     markersRef.current.clear();
     pins.forEach((pin, index) => {
+      // MapLibre positions the outer element with a transform, so the pin's own
+      // drop-in animation and active scale live on an inner element.
+      const wrapper = document.createElement("div");
+      wrapper.className = "food-pin-anchor";
+      const label = pin.name || pin.meals[0]?.mealName || "Meal";
+      wrapper.setAttribute("role", "button");
+      wrapper.setAttribute("tabindex", "0");
+      wrapper.setAttribute("aria-label", label);
       const element = document.createElement("div");
       element.className = "food-pin food-pin-in";
       element.style.setProperty("--i", String(index));
@@ -216,44 +266,67 @@ function FoodMap({
         count.textContent = String(pin.meals.length);
         element.appendChild(count);
       }
-      const marker = L.marker([pin.latitude, pin.longitude], {
-        icon: L.divIcon({ html: element, className: "", iconSize: [52, 60], iconAnchor: [26, 60] }),
-        title: pin.name || pin.meals[0]?.mealName || "Meal",
-        keyboard: true,
+      wrapper.appendChild(element);
+      wrapper.addEventListener("click", (event) => {
+        event.stopPropagation();
+        onSelectRef.current(pin);
       });
-      marker.on("click", () => onSelectRef.current(pin));
-      marker.addTo(map);
+      wrapper.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onSelectRef.current(pin);
+        }
+      });
+      const marker = new maplibregl.Marker({ element: wrapper, anchor: "bottom" })
+        .setLngLat([pin.longitude, pin.latitude])
+        .addTo(map);
       markersRef.current.set(pin.key, marker);
     });
-    if (pins.length === 1) map.setView([pins[0]!.latitude, pins[0]!.longitude], 15);
-    else if (pins.length > 1)
-      map.fitBounds(
-        L.latLngBounds(pins.map((pin) => [pin.latitude, pin.longitude] as [number, number])),
-        { padding: [48, 48], maxZoom: 15 },
-      );
-    else map.setView(DEFAULT_CENTER, 4);
+    if (pins.length === 1) {
+      map.jumpTo({ center: [pins[0]!.longitude, pins[0]!.latitude], zoom: 15 });
+    } else if (pins.length > 1) {
+      const bounds = new maplibregl.LngLatBounds();
+      for (const pin of pins) bounds.extend([pin.longitude, pin.latitude]);
+      // Pins hang above their point, so leave more room at the top.
+      map.fitBounds(bounds, {
+        padding: { top: 84, bottom: 36, left: 48, right: 72 },
+        maxZoom: 15,
+        duration: 0,
+      });
+    } else {
+      map.jumpTo({ center: DEFAULT_CENTER, zoom: 3.4 });
+    }
   }, [pins, loaded]);
 
   // Highlight and fly to the active pin.
   useEffect(() => {
     const map = mapRef.current;
     for (const [key, marker] of markersRef.current) {
-      const element = marker.getElement()?.querySelector<HTMLElement>(".food-pin");
-      if (element) element.dataset["active"] = String(activePin?.key === key);
+      const active = activePin?.key === key;
+      const wrapper = marker.getElement();
+      wrapper.style.zIndex = active ? "2" : "";
+      const element = wrapper.querySelector<HTMLElement>(".food-pin");
+      if (element) element.dataset["active"] = String(active);
     }
-    if (map && activePin) {
-      map.flyTo([activePin.latitude, activePin.longitude], Math.max(map.getZoom(), 15), {
-        duration: 0.6,
+    if (map && loaded && activePin) {
+      map.flyTo({
+        center: [activePin.longitude, activePin.latitude],
+        zoom: Math.max(map.getZoom(), 15),
+        duration: 600,
       });
     }
-  }, [activePin]);
+  }, [activePin, loaded]);
 
   const locate = () => {
     const map = mapRef.current;
     if (!map || !("geolocation" in navigator)) return;
     navigator.geolocation.getCurrentPosition(
       (position) =>
-        map.flyTo([position.coords.latitude, position.coords.longitude], 15, { duration: 0.8 }),
+        map.flyTo({
+          center: [position.coords.longitude, position.coords.latitude],
+          zoom: 15,
+          duration: 800,
+        }),
       () =>
         toast.error("Allow location access to see where you are.", {
           title: "Location unavailable",
@@ -270,7 +343,7 @@ function FoodMap({
           <MapPin className="size-8 animate-bounce text-accent" />
         </div>
       ) : null}
-      <div className="absolute right-3 top-3 z-[500] flex flex-col gap-2">
+      <div className="absolute right-3 top-3 z-[5] flex flex-col gap-2">
         <button
           type="button"
           onClick={() => mapRef.current?.zoomIn()}
@@ -289,7 +362,8 @@ function FoodMap({
         </button>
       </div>
       {loaded && pins.length === 0 ? (
-        <div className="pop-in absolute inset-x-4 bottom-4 z-[500] rounded-[22px] bg-card/95 p-4 text-center shadow-[var(--shadow-card)] backdrop-blur">
+        <div className="pop-in absolute inset-x-4 bottom-4 z-[5] rounded-[22px] bg-card/95 p-4 text-center shadow-[var(--shadow-card)] backdrop-blur">
+          <MenuArt name="food-map" className="float-soft mx-auto -mt-1 mb-1 size-16" />
           <p className="text-[15px] font-bold">No pins here yet</p>
           <p className="mt-1 text-[13px] text-muted-foreground">
             Tap “Pin my current location” when you save a meal and it shows up on your map.

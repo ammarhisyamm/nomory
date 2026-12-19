@@ -381,7 +381,7 @@ function WishlistPage() {
           ) : null}
           {ready && visible.length === 0 ? (
             <EmptyState
-              kind="search"
+              kind="wishlist"
               compact
               title={filter === "want" ? "Nothing saved yet" : "No tried spots yet"}
               description={

@@ -277,7 +277,7 @@ function SpendingPage() {
         {ready && spending.total === 0 ? (
           <div className="mt-4">
             <EmptyState
-              kind="memories"
+              kind="spending"
               compact
               title="No spending logged this month"
               description="Add a price when you save a meal and your spending shows up here."

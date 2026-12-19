@@ -1295,14 +1295,23 @@
 }
 
 /* Food map pins: a little sticker on a stem. */
-.food-map .leaflet-container {
+.food-map .maplibregl-map {
   font-family: var(--font-sans);
   background: var(--color-muted);
 }
 
-.food-map .leaflet-control-attribution {
-  border-radius: 10px 0 0 0;
+.food-map .maplibregl-ctrl-attrib {
   font-size: 10px;
+}
+
+.food-pin-anchor {
+  cursor: pointer;
+  border-radius: 18px;
+}
+
+.food-pin-anchor:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
 }
 
 .food-pin {
