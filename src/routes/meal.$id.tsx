@@ -1,6 +1,16 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Loader2, MapPin, Pencil, RefreshCw, Star, Trash2, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Loader2,
+  MapPin,
+  Pencil,
+  RefreshCw,
+  Share2,
+  Star,
+  Trash2,
+  X,
+} from "lucide-react";
 import { toast } from "@/lib/feedback";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
@@ -8,6 +18,7 @@ import { FoodSticker } from "@/components/food-sticker";
 import { PageLoadingState } from "@/components/loading-state";
 import { MealForm, mealToForm, type MealFormValues } from "@/components/meal-form";
 import { processPhoto } from "@/lib/image";
+import { shareMealCard } from "@/lib/share-card";
 import {
   MEAL_TYPES,
   formatDateLabel,
@@ -45,6 +56,7 @@ function MealDetailPage() {
   const [saving, setSaving] = useState(false);
   const [replacing, setReplacing] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   if (!ready) {
@@ -129,6 +141,21 @@ function MealDetailPage() {
     }
   };
 
+  const share = async () => {
+    if (!meal) return;
+    setSharing(true);
+    try {
+      const result = await shareMealCard(meal);
+      if (result === "downloaded") {
+        toast.success("Your meal card is saved to your downloads.", { title: "Card ready" });
+      }
+    } catch {
+      toast.error("Couldn’t create the share card. Try again.", { title: "Card not created" });
+    } finally {
+      setSharing(false);
+    }
+  };
+
   const destroy = async () => {
     if (!meal) return;
     try {
@@ -208,6 +235,7 @@ function MealDetailPage() {
           <div className="relative">
             <FoodSticker
               src={mealImage(meal)}
+              shape={meal.stickerShape}
               fallbackSrc={mealImageFallback(meal)}
               alt={meal.mealName || "Saved meal"}
               className={cn("size-48", replacing && "opacity-50")}
@@ -273,6 +301,19 @@ function MealDetailPage() {
         </section>
 
         <div className="mt-4 grid gap-2">
+          <button
+            type="button"
+            onClick={share}
+            disabled={sharing}
+            className="primary-button press flex h-14 items-center justify-center gap-2 rounded-[20px] text-[15px] font-bold text-accent-foreground disabled:opacity-60"
+          >
+            {sharing ? (
+              <Loader2 className="size-[18px] animate-spin" strokeWidth={2.2} />
+            ) : (
+              <Share2 className="size-[18px]" strokeWidth={2} />
+            )}
+            {sharing ? "Making your card…" : "Share meal card"}
+          </button>
           <button
             type="button"
             onClick={startEdit}

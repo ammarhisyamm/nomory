@@ -17,6 +17,19 @@ export type MealType = "breakfast" | "lunch" | "dinner" | "snack" | "drink";
 
 export type MenuItem = { name: string; price: number };
 
+/** Frame used to display the meal photo. Older meals default to "rounded". */
+export type StickerShape = "rounded" | "circle" | "blob" | "arch" | "leaf" | "heart" | "flower";
+
+export const STICKER_SHAPES: { value: StickerShape; label: string }[] = [
+  { value: "rounded", label: "Classic" },
+  { value: "circle", label: "Circle" },
+  { value: "blob", label: "Blob" },
+  { value: "arch", label: "Arch" },
+  { value: "leaf", label: "Leaf" },
+  { value: "heart", label: "Heart" },
+  { value: "flower", label: "Flower" },
+];
+
 export type Meal = {
   id: string;
   originalImage: string;
@@ -35,6 +48,12 @@ export type Meal = {
   mealDate: string;
   /** HH:mm */
   mealTime: string;
+  /** Marked as a favourite memory. Optional for meals cached before it existed. */
+  favorite?: boolean;
+  stickerShape?: StickerShape;
+  /** Where the meal was eaten, when the user pinned it. */
+  latitude?: number | null;
+  longitude?: number | null;
   createdAt: number;
   updatedAt: number;
 };

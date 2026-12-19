@@ -23,6 +23,7 @@ import { Route as SearchRouteImport } from './routes/search'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WebsiteRouteImport } from './routes/website'
+import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as AuthGoogleRouteImport } from './routes/auth.google'
 import { Route as MealIdRouteImport } from './routes/meal.$id'
 import { Route as MemoriesDateRouteImport } from './routes/memories.$date'
@@ -102,6 +103,11 @@ const WebsiteRoute = WebsiteRouteImport.update({
   path: '/website',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WishlistRoute = WishlistRouteImport.update({
+  id: '/wishlist',
+  path: '/wishlist',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthGoogleRoute = AuthGoogleRouteImport.update({
   id: '/auth/google',
   path: '/auth/google',
@@ -158,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/terms': typeof TermsRoute
   '/website': typeof WebsiteRoute
+  '/wishlist': typeof WishlistRoute
   '/auth/google': typeof AuthGoogleRouteWithChildren
   '/meal/$id': typeof MealIdRoute
   '/memories/$date': typeof MemoriesDateRoute
@@ -182,6 +189,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/terms': typeof TermsRoute
   '/website': typeof WebsiteRoute
+  '/wishlist': typeof WishlistRoute
   '/auth/google': typeof AuthGoogleRouteWithChildren
   '/meal/$id': typeof MealIdRoute
   '/memories/$date': typeof MemoriesDateRoute
@@ -207,6 +215,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/terms': typeof TermsRoute
   '/website': typeof WebsiteRoute
+  '/wishlist': typeof WishlistRoute
   '/auth/google': typeof AuthGoogleRouteWithChildren
   '/meal/$id': typeof MealIdRoute
   '/memories/$date': typeof MemoriesDateRoute
@@ -233,6 +242,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/terms'
     | '/website'
+    | '/wishlist'
     | '/auth/google'
     | '/meal/$id'
     | '/memories/$date'
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/terms'
     | '/website'
+    | '/wishlist'
     | '/auth/google'
     | '/meal/$id'
     | '/memories/$date'
@@ -281,6 +292,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/terms'
     | '/website'
+    | '/wishlist'
     | '/auth/google'
     | '/meal/$id'
     | '/memories/$date'
@@ -306,6 +318,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   TermsRoute: typeof TermsRoute
   WebsiteRoute: typeof WebsiteRoute
+  WishlistRoute: typeof WishlistRoute
   AuthGoogleRoute: typeof AuthGoogleRouteWithChildren
   MealIdRoute: typeof MealIdRoute
   SettingsHelpRoute: typeof SettingsHelpRoute
@@ -414,6 +427,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WebsiteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/wishlist': {
+      id: '/wishlist'
+      path: '/wishlist'
+      fullPath: '/wishlist'
+      preLoaderRoute: typeof WishlistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/google': {
       id: '/auth/google'
       path: '/auth/google'
@@ -512,6 +532,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   TermsRoute: TermsRoute,
   WebsiteRoute: WebsiteRoute,
+  WishlistRoute: WishlistRoute,
   AuthGoogleRoute: AuthGoogleRouteWithChildren,
   MealIdRoute: MealIdRoute,
   SettingsHelpRoute: SettingsHelpRoute,

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Bookmark, Flame, Images, Plus } from "lucide-react";
+import { Bookmark, ChevronRight, Flame, History, Images, Link2, Plus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { NomoryLogo, NomoryMark } from "@/components/nomory-logo";
@@ -9,7 +9,10 @@ import { EmptyState } from "@/components/empty-state";
 import { MealCard } from "@/components/meal-card";
 import { PageLoadingState } from "@/components/loading-state";
 import { getAuthStatus } from "@/lib/auth";
-import { toDateKey, useMeals } from "@/lib/meals";
+import { FoodSticker } from "@/components/food-sticker";
+import { formatDateLabel, mealThumb, mealThumbFallback, toDateKey, useMeals } from "@/lib/meals";
+import { getOnThisDay, type OnThisDayMemory } from "@/lib/on-this-day";
+import { useWishlist } from "@/lib/wishlist";
 import { requestAddMeal } from "@/lib/add-meal";
 
 export const Route = createFileRoute("/")({
@@ -38,6 +41,7 @@ function TodayPage() {
   const user = auth?.user ?? null;
   const todayKey = toDateKey(new Date());
   const todayMeals = mealsByDate(todayKey);
+  const onThisDay = useMemo(() => (ready ? getOnThisDay(meals) : null), [meals, ready]);
   const [greeting, setGreeting] = useState("Good morning");
   useEffect(() => {
     if (typeof window === "undefined" || auth === undefined || !auth.user) return;
@@ -84,6 +88,8 @@ function TodayPage() {
           , and built a <InlineStat icon={Flame} value={`${streak} day streak`} />.
         </p>
         <WeekStreak meals={meals} streak={streak} />
+        {onThisDay ? <OnThisDayCard memory={onThisDay} /> : null}
+        <WishlistTeaser />
         <section className="mt-9">
           <h2 className="mb-4 text-[22px] font-bold">Today</h2>
           <div className="space-y-4">
@@ -221,5 +227,73 @@ function WeekStreak({ meals, streak }: { meals: { mealDate: string }[]; streak: 
         ))}
       </div>
     </section>
+  );
+}
+
+function OnThisDayCard({ memory }: { memory: OnThisDayMemory }) {
+  const previews = memory.meals.slice(0, 3);
+  const names = memory.meals
+    .map((meal) => meal.mealName)
+    .filter(Boolean)
+    .slice(0, 2)
+    .join(" & ");
+  return (
+    <Link
+      to="/memories/$date"
+      params={{ date: memory.date }}
+      className="surface-card press enter-card mt-4 flex items-center gap-4 p-4"
+      aria-label={`On this day, ${memory.label}: open ${formatDateLabel(memory.date)}`}
+    >
+      <div className="flex shrink-0 -space-x-6">
+        {previews.map((meal, index) => (
+          <FoodSticker
+            key={meal.id}
+            src={mealThumb(meal)}
+            fallbackSrc={mealThumbFallback(meal)}
+            alt=""
+            className="size-16 border-2 border-card"
+            rounded={index === 0 ? "rounded-[20px]" : "rounded-[18px]"}
+          />
+        ))}
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="flex items-center gap-1.5 text-[12px] font-bold tracking-[0.14em] text-accent uppercase">
+          <History className="size-3.5" strokeWidth={2.2} />
+          On this day
+        </p>
+        <p className="mt-1 text-[16px] font-bold">{memory.label}</p>
+        <p className="mt-0.5 truncate text-[13.5px] text-muted-foreground">
+          {names || `${memory.meals.length} ${memory.meals.length === 1 ? "meal" : "meals"} saved`}
+          {" · "}
+          {formatDateLabel(memory.date, { month: "short", day: "numeric", year: "numeric" })}
+        </p>
+      </div>
+      <ChevronRight className="size-[18px] shrink-0 text-subtle" strokeWidth={2} />
+    </Link>
+  );
+}
+
+function WishlistTeaser() {
+  const { items, ready } = useWishlist();
+  if (!ready) return null;
+  const waiting = items.filter((item) => item.status === "want");
+  return (
+    <Link
+      to="/wishlist"
+      className="press mt-4 flex items-center gap-3 rounded-[22px] border border-dashed border-accent/35 bg-accent-soft/45 px-4 py-3.5"
+    >
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card text-accent shadow-[var(--shadow-pill)]">
+        <Link2 className="size-[18px]" strokeWidth={2} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[15px] font-bold">Want to try</p>
+        <p className="truncate text-[13px] text-muted-foreground">
+          {waiting.length > 0
+            ? `${waiting.length} ${waiting.length === 1 ? "spot" : "spots"} saved from your feed`
+            : "Save food you find on TikTok, Instagram & more"}
+        </p>
+      </div>
+      <ChevronRight className="size-[18px] shrink-0 text-subtle" strokeWidth={2} />
+    </Link>
   );
 }

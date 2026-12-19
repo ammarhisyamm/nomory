@@ -20,6 +20,7 @@ export function MealCard({ meal }: { meal: Meal }) {
     >
       <FoodSticker
         src={mealThumb(meal)}
+        shape={meal.stickerShape}
         fallbackSrc={mealThumbFallback(meal)}
         alt={meal.mealName || "Saved meal"}
       />

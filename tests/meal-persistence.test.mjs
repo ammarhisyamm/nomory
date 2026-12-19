@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
-import { clearMeals, deleteMeal, getMeal, listMeals, upsertMeal } from "../src/lib/nomory-db.ts";
+import {
+  clearMeals,
+  deleteMeal,
+  ensureMealColumns,
+  getMeal,
+  listMeals,
+  upsertMeal,
+} from "../src/lib/nomory-db.ts";
 
 function createTestDb() {
   const sqlite = new DatabaseSync(":memory:");
@@ -53,10 +60,15 @@ test("meal save, update, list and delete work with the production schema", async
       rating: 4,
       mealDate: "2026-09-23",
       mealTime: "12:30",
+      favorite: true,
+      stickerShape: "heart",
+      latitude: -6.2,
+      longitude: 106.816666,
       createdAt: 1000,
       updatedAt: 1000,
     };
 
+    await ensureMealColumns(db);
     await upsertMeal(db, "user-a", meal);
     assert.deepEqual(await getMeal(db, "user-a", meal.id), {
       ...meal,
@@ -76,6 +88,28 @@ test("meal save, update, list and delete work with the production schema", async
     assert.equal((await listMeals(db, "user-a")).length, 1);
     await clearMeals(db, "user-a");
     assert.equal((await listMeals(db, "user-a")).length, 0);
+  } finally {
+    db.close();
+  }
+});
+
+test("extra meal columns are added once and old rows get safe defaults", async () => {
+  const db = createTestDb();
+  try {
+    await db
+      .prepare(
+        `INSERT INTO meals (id, user_id, meal_name, meal_type, meal_date, meal_time, processed_image, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind("old-meal", "user-a", "Soto", "lunch", "2026-01-02", "12:00", "x", 1, 1)
+      .run();
+    await ensureMealColumns(db);
+    await ensureMealColumns(db);
+    const [meal] = await listMeals(db, "user-a");
+    assert.equal(meal.favorite, false);
+    assert.equal(meal.stickerShape, "rounded");
+    assert.equal(meal.latitude, null);
+    assert.equal(meal.longitude, null);
   } finally {
     db.close();
   }

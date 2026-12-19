@@ -308,7 +308,8 @@ function MemoryFlipDialog({
               src={mealImage(meal)}
               fallbackSrc={mealImageFallback(meal)}
               alt={meal.mealName || "Saved meal"}
-              className="mx-auto mt-4 size-40 rounded-[26px] object-cover"
+              className="mx-auto mt-4 size-40 object-cover"
+              shape={meal.stickerShape}
             />
             <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-y border-border/70 py-4">
               <DetailCell label="Date" value={formatDateLabel(meal.mealDate)} />
