@@ -14,6 +14,7 @@ import {
   Map as MapIcon,
   Music2,
   Plus,
+  Sparkles,
   Trash2,
   Twitter,
   Undo2,
@@ -28,6 +29,8 @@ import { SegmentedTabs } from "@/components/segmented-tabs";
 import { toast } from "@/lib/feedback";
 import { requestAddMeal } from "@/lib/add-meal";
 import { cn } from "@/lib/utils";
+import { previewLinkCloud } from "@/lib/link-preview-cloud";
+import type { LinkSuggestion } from "@/lib/link-preview";
 import {
   PLATFORM_LABELS,
   detectPlatform,
@@ -83,8 +86,20 @@ const PLATFORM_ICONS: Record<WishlistPlatform, LucideIcon> = {
 
 type Filter = "want" | "tried";
 
+type PreviewState = { url: string; status: "loading" | "done" | "empty" };
+type FilledField = "title" | "place" | "note";
+
+async function fetchSuggestion(url: string): Promise<LinkSuggestion | null> {
+  try {
+    const res = await previewLinkCloud({ data: { url } });
+    return res.suggestion;
+  } catch {
+    return null;
+  }
+}
+
 function emptyDraft() {
-  return { url: "", title: "", place: "", note: "" };
+  return { url: "", title: "", place: "", note: "", image: "" };
 }
 
 function WishlistPage() {
@@ -96,6 +111,9 @@ function WishlistPage() {
   const [saving, setSaving] = useState(false);
   const [filter, setFilter] = useState<Filter>("want");
   const [leaving, setLeaving] = useState<Set<string>>(new Set());
+  const [preview, setPreview] = useState<PreviewState | null>(null);
+  const [filled, setFilled] = useState<Set<FilledField>>(new Set());
+  const [enriching, setEnriching] = useState<Set<string>>(new Set());
   const urlRef = useRef<HTMLInputElement>(null);
 
   // Prefill from the share sheet (PWA share target) or a deep link.
@@ -108,6 +126,7 @@ function WishlistPage() {
       title: (shared.title || parsed.caption).slice(0, 160),
       place: "",
       note: "",
+      image: "",
     });
     setFormOpen(true);
     void navigate({ to: "/wishlist", search: {}, replace: true });
@@ -124,6 +143,49 @@ function WishlistPage() {
   const draftUrl = normalizeUrl(draft.url);
   const draftPlatform = draftUrl ? detectPlatform(draftUrl) : null;
   const canSave = Boolean(draftUrl || draft.title.trim() || draft.place.trim());
+
+  // Read the link's title, caption and thumbnail once it looks complete, and
+  // fill only the fields the user hasn't typed in yet.
+  useEffect(() => {
+    if (!formOpen || !draftUrl) {
+      setPreview(null);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      setPreview({ url: draftUrl, status: "loading" });
+      const suggestion = await fetchSuggestion(draftUrl);
+      if (cancelled) return;
+      if (!suggestion) {
+        setPreview({ url: draftUrl, status: "empty" });
+        return;
+      }
+      const changed = new Set<FilledField>();
+      setDraft((prev) => {
+        if (normalizeUrl(prev.url) !== draftUrl) return prev;
+        const next = { ...prev, image: suggestion.image || prev.image };
+        for (const field of ["title", "place", "note"] as const) {
+          if (!prev[field].trim() && suggestion[field]) {
+            next[field] = suggestion[field];
+            changed.add(field);
+          }
+        }
+        return next;
+      });
+      setFilled(changed);
+      setPreview({ url: draftUrl, status: "done" });
+    }, 450);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [draftUrl, formOpen]);
+
+  useEffect(() => {
+    if (filled.size === 0) return;
+    const timer = window.setTimeout(() => setFilled(new Set()), 1400);
+    return () => window.clearTimeout(timer);
+  }, [filled]);
 
   const pasteFromClipboard = async () => {
     try {
@@ -158,6 +220,7 @@ function WishlistPage() {
       note: draft.note.trim().slice(0, 1000),
       platform: draftUrl ? detectPlatform(draftUrl) : "link",
       status: "want",
+      image: draftUrl ? draft.image : "",
       createdAt: now,
       updatedAt: now,
     };
@@ -203,6 +266,35 @@ function WishlistPage() {
         toast.error("Couldn’t update this spot. Try again.", { title: "Not updated" });
       }
     });
+  };
+
+  const enrich = async (item: WishlistItem) => {
+    setEnriching((prev) => new Set(prev).add(item.id));
+    try {
+      const suggestion = await fetchSuggestion(item.url);
+      if (!suggestion) {
+        toast.info("This link doesn’t share its details. Add a name yourself.", {
+          title: "Nothing to fill in",
+        });
+        return;
+      }
+      await saveItem({
+        ...item,
+        title: item.title || suggestion.title,
+        place: item.place || suggestion.place,
+        note: item.note || suggestion.note,
+        image: suggestion.image || item.image || "",
+        updatedAt: Date.now(),
+      });
+    } catch {
+      toast.error("Couldn’t update this spot. Try again.", { title: "Not updated" });
+    } finally {
+      setEnriching((prev) => {
+        const next = new Set(prev);
+        next.delete(item.id);
+        return next;
+      });
+    }
   };
 
   const remove = (item: WishlistItem) => {
@@ -307,6 +399,13 @@ function WishlistPage() {
                     className="input-soft block h-12 w-full px-4 text-[15px]"
                   />
                 </label>
+                {preview && preview.url === draftUrl ? (
+                  <LinkPreviewStrip
+                    status={preview.status}
+                    image={draft.image}
+                    filledCount={filled.size}
+                  />
+                ) : null}
                 <label className="block">
                   <span className="mb-1.5 block text-[13px] font-semibold text-muted-foreground">
                     What looks good?
@@ -316,7 +415,10 @@ function WishlistPage() {
                     maxLength={160}
                     onChange={(event) => setDraft({ ...draft, title: event.target.value })}
                     placeholder="Mie gacoan level 3, croissant almond…"
-                    className="input-soft block h-12 w-full px-4 text-[15px]"
+                    className={cn(
+                      "input-soft block h-12 w-full px-4 text-[15px]",
+                      filled.has("title") && "field-filled",
+                    )}
                   />
                 </label>
                 <label className="block">
@@ -328,7 +430,10 @@ function WishlistPage() {
                     maxLength={160}
                     onChange={(event) => setDraft({ ...draft, place: event.target.value })}
                     placeholder="Cafe name or area"
-                    className="input-soft block h-12 w-full px-4 text-[15px]"
+                    className={cn(
+                      "input-soft block h-12 w-full px-4 text-[15px]",
+                      filled.has("place") && "field-filled",
+                    )}
                   />
                 </label>
                 <label className="block">
@@ -341,7 +446,10 @@ function WishlistPage() {
                     onChange={(event) => setDraft({ ...draft, note: event.target.value })}
                     placeholder="Open till late, must order the sambal…"
                     rows={2}
-                    className="input-soft block w-full resize-none px-4 py-3 text-[15px]"
+                    className={cn(
+                      "input-soft block w-full resize-none px-4 py-3 text-[15px]",
+                      filled.has("note") && "field-filled",
+                    )}
                   />
                 </label>
                 <button
@@ -400,6 +508,8 @@ function WishlistPage() {
               >
                 <WishlistCard
                   item={item}
+                  enriching={enriching.has(item.id)}
+                  onEnrich={() => void enrich(item)}
                   onToggle={() => toggleTried(item)}
                   onRemove={() => remove(item)}
                 />
@@ -412,15 +522,76 @@ function WishlistPage() {
   );
 }
 
+function LinkPreviewStrip({
+  status,
+  image,
+  filledCount,
+}: {
+  status: PreviewState["status"];
+  image: string;
+  filledCount: number;
+}) {
+  return (
+    <div
+      className="pop-in flex items-center gap-3 rounded-[18px] bg-muted/70 px-3 py-2.5"
+      role="status"
+      aria-live="polite"
+    >
+      {status === "loading" ? (
+        <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-card">
+          <Loader2 className="size-4 animate-spin text-accent" />
+        </span>
+      ) : image ? (
+        <LinkThumb src={image} className="size-11 rounded-[12px]" />
+      ) : (
+        <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-card text-accent">
+          <Sparkles className="size-4" strokeWidth={2} />
+        </span>
+      )}
+      <p className="min-w-0 text-[13px] leading-snug text-muted-foreground">
+        {status === "loading"
+          ? "Reading the link…"
+          : status === "empty"
+            ? "This link doesn’t share its details. Fill them in below."
+            : filledCount > 0
+              ? "Filled in from the link. Edit anything you like."
+              : "Got the link’s preview."}
+      </p>
+    </div>
+  );
+}
+
+/** Remote thumbnails can expire or be blocked; hide them when they fail. */
+function LinkThumb({ src, className }: { src: string; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return (
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      className={cn("shrink-0 bg-muted object-cover", className)}
+    />
+  );
+}
+
 function WishlistCard({
   item,
+  enriching,
+  onEnrich,
   onToggle,
   onRemove,
 }: {
   item: WishlistItem;
+  enriching: boolean;
+  onEnrich: () => void;
   onToggle: () => void;
   onRemove: () => void;
 }) {
+  const [thumbFailed, setThumbFailed] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   useEffect(() => {
     if (!confirmDelete) return;
@@ -434,15 +605,37 @@ function WishlistCard({
   return (
     <article className="surface-card p-4">
       <div className="flex items-start gap-3">
-        <span
-          className={cn(
-            "grid size-11 shrink-0 place-items-center rounded-[14px] text-[11px] font-extrabold",
-            PLATFORM_STYLES[item.platform],
-          )}
-          aria-hidden
-        >
-          <PlatformIcon className="size-[20px]" strokeWidth={2} />
-        </span>
+        {item.image && !thumbFailed ? (
+          <span className="relative shrink-0" aria-hidden>
+            <img
+              src={item.image}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              onError={() => setThumbFailed(true)}
+              className="size-16 rounded-[16px] bg-muted object-cover"
+            />
+            <span
+              className={cn(
+                "absolute -bottom-1.5 -right-1.5 grid size-6 place-items-center rounded-full border-2 border-card",
+                PLATFORM_STYLES[item.platform],
+              )}
+            >
+              <PlatformIcon className="size-3" strokeWidth={2.4} />
+            </span>
+          </span>
+        ) : (
+          <span
+            className={cn(
+              "grid size-11 shrink-0 place-items-center rounded-[14px] text-[11px] font-extrabold",
+              PLATFORM_STYLES[item.platform],
+            )}
+            aria-hidden
+          >
+            <PlatformIcon className="size-[20px]" strokeWidth={2} />
+          </span>
+        )}
         <div className="min-w-0 flex-1">
           <p className={cn("text-[16px] font-bold leading-snug", tried && "text-muted-foreground")}>
             {item.title || item.place || host || "Saved spot"}
@@ -479,6 +672,21 @@ function WishlistCard({
             <ExternalLink className="size-4" strokeWidth={2} />
             Open
           </a>
+        ) : null}
+        {item.url && !item.title && !item.image ? (
+          <button
+            type="button"
+            onClick={onEnrich}
+            disabled={enriching}
+            className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-sunny-soft px-4 text-[13.5px] font-bold text-foreground disabled:opacity-60"
+          >
+            {enriching ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Sparkles className="size-4" strokeWidth={2} />
+            )}
+            Get details
+          </button>
         ) : null}
         <button
           type="button"

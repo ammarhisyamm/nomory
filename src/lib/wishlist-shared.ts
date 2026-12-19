@@ -13,6 +13,8 @@ export type WishlistItem = {
   note: string;
   platform: WishlistPlatform;
   status: WishlistStatus;
+  /** Thumbnail from the link's preview (https only). */
+  image?: string;
   createdAt: number;
   updatedAt: number;
 };
