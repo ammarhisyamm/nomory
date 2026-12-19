@@ -26,17 +26,6 @@ export const Route = createFileRoute("/website")({
 /* Content                                                             */
 /* ------------------------------------------------------------------ */
 
-const tickerWords = [
-  "Breakfast",
-  "Lunch",
-  "Dinner",
-  "Late-night noodles",
-  "Coffee dates",
-  "Sunday pancakes",
-  "Mom's cooking",
-  "That one ramen",
-];
-
 const pillars = [
   {
     title: "Snap it in seconds",
@@ -154,17 +143,7 @@ const featuredMeals = [
   },
 ] as const;
 
-const foodRoll = [
-  "pasta",
-  "salad",
-  "croissant",
-  "eggbowl",
-  "granola",
-  "chickpea",
-  "noodles",
-  "pancakes",
-  "salmon",
-] as const;
+const foodGrid = ["pasta", "salad", "croissant", "eggbowl", "granola", "chickpea"] as const;
 
 const moreTiles = [
   {
@@ -234,7 +213,7 @@ function WebsiteLandingPage() {
   const root = useRef<HTMLElement | null>(null);
   const [scrolled, setScrolled] = useState(false);
 
-  // Reveal-on-scroll + scroll-linked parallax (skipped for reduced motion).
+  // Reveal-on-scroll (skipped for reduced motion) + nav state.
   useEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -256,17 +235,11 @@ function WebsiteLandingPage() {
     );
     if (!reduce) items.forEach((item) => observer.observe(item));
 
-    const parallax = el.querySelectorAll<HTMLElement>("[data-speed]");
     let frame = 0;
     const update = () => {
       frame = 0;
       const y = window.scrollY;
       setScrolled(y > 12);
-      if (reduce) return;
-      parallax.forEach((node) => {
-        const speed = Number(node.dataset["speed"] ?? 0);
-        node.style.setProperty("--parallax", `${(-y * speed).toFixed(1)}px`);
-      });
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -321,7 +294,7 @@ function WebsiteLandingPage() {
         <div className="lp-shell lp-hero-grid">
           <div className="lp-hero-copy">
             <p className="lp-chip lp-rise" style={{ ["--d" as string]: "0ms" }}>
-              <span aria-hidden="true">🍜</span> A visual food diary
+              A visual food diary
             </p>
             <h1 id="lp-hero-title" className="lp-hero-title">
               <span className="lp-line">
@@ -330,7 +303,7 @@ function WebsiteLandingPage() {
                 </span>
               </span>
               <span className="lp-line">
-                <span className="lp-rise lp-hl" style={{ ["--d" as string]: "180ms" }}>
+                <span className="lp-rise lp-accent" style={{ ["--d" as string]: "180ms" }}>
                   remembered.
                 </span>
               </span>
@@ -361,51 +334,9 @@ function WebsiteLandingPage() {
                 <img className="lp-phone-scroll" src="/website/screen-memories-long.webp" alt="" />
               </div>
             </div>
-            <figure className="lp-polaroid lp-p1" data-speed="0.08">
-              <img src="/website/food-pasta.webp" alt="" />
-              <figcaption>Tue · pomodoro</figcaption>
-            </figure>
-            <figure className="lp-polaroid lp-p2" data-speed="-0.06">
-              <img src="/website/food-croissant.webp" alt="" />
-              <figcaption>Sat · bakery run</figcaption>
-            </figure>
-            <figure className="lp-polaroid lp-p3" data-speed="0.12">
-              <img src="/website/food-salad.webp" alt="" />
-              <figcaption>Mon · lunch</figcaption>
-            </figure>
-            <img className="lp-hero-mascot lp-m1" src="/website/mascot-camera.webp" alt="" />
-            <img
-              className="lp-hero-mascot lp-m2"
-              src="/illustrations/menu/food-map.webp"
-              alt=""
-              data-speed="-0.1"
-            />
-            <div className="lp-toast">
-              <img src="/illustrations/toast-success.png" alt="" />
-              <span>
-                <strong>Meal saved</strong>
-                <small>Spaghetti pomodoro · 12:40</small>
-              </span>
-            </div>
           </div>
         </div>
       </section>
-
-      {/* TICKER */}
-      <div className="lp-ticker" aria-hidden="true">
-        <div className="lp-ticker-track">
-          {[0, 1].map((copy) => (
-            <div className="lp-ticker-group" key={copy}>
-              {tickerWords.map((word) => (
-                <span key={word}>
-                  {word}
-                  <i>✦</i>
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
 
       {/* PILLARS */}
       <section className="lp-section lp-shell" aria-labelledby="pillars-title">
@@ -518,26 +449,23 @@ function WebsiteLandingPage() {
         </div>
       </section>
 
-      {/* FOOD ROLL */}
-      <section className="lp-roll" aria-labelledby="roll-title">
-        <div className="lp-shell lp-heading lp-heading-center" data-reveal>
-          <h2 id="roll-title">
+      {/* FOOD GRID */}
+      <section className="lp-section lp-shell" aria-labelledby="grid-title">
+        <div className="lp-heading lp-heading-center" data-reveal>
+          <h2 id="grid-title">
             Breakfast. Lunch. Dinner. <span>Late-night noodles.</span>
           </h2>
         </div>
-        <div className="lp-roll-rows" aria-hidden="true">
-          {[0, 1].map((row) => (
-            <div className={`lp-roll-track${row ? " is-reverse" : ""}`} key={row}>
-              {[...foodRoll, ...foodRoll].map((food, i) => (
-                <img
-                  key={`${food}-${i}`}
-                  src={`/website/food-${food}.webp`}
-                  alt=""
-                  loading="lazy"
-                  style={{ ["--r" as string]: `${((i * 37) % 9) - 4}deg` }}
-                />
-              ))}
-            </div>
+        <div className="lp-food-grid" aria-hidden="true">
+          {foodGrid.map((food, i) => (
+            <img
+              key={food}
+              src={`/website/food-${food}.webp`}
+              alt=""
+              loading="lazy"
+              data-reveal
+              style={{ ["--d" as string]: `${i * 60}ms` }}
+            />
           ))}
         </div>
       </section>
