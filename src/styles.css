@@ -1383,3 +1383,18 @@
     transform: none;
   }
 }
+
+/* Wishlist: fields that were just filled in from a link glow briefly. */
+.field-filled {
+  animation: field-filled 1.3s var(--ease-out);
+}
+
+@keyframes field-filled {
+  0% {
+    box-shadow: 0 0 0 0 oklch(0.68 0.19 40 / 0.45);
+    background-color: var(--color-accent-soft);
+  }
+  100% {
+    box-shadow: 0 0 0 8px oklch(0.68 0.19 40 / 0);
+  }
+}

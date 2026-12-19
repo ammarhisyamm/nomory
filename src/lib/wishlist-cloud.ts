@@ -16,6 +16,7 @@ type WishlistRow = {
   note: string;
   platform: string;
   status: string;
+  image: string | null;
   created_at: number;
   updated_at: number;
 };
@@ -48,6 +49,13 @@ function ensureTable(db: D1Database) {
              ON wishlist_items (user_id, created_at DESC)`,
         )
         .run();
+      // Added after the first release: link preview thumbnails.
+      await db
+        .prepare(`ALTER TABLE wishlist_items ADD COLUMN image TEXT NOT NULL DEFAULT ''`)
+        .run()
+        .catch((error: unknown) => {
+          if (!String(error).toLowerCase().includes("duplicate column")) throw error;
+        });
     })().catch((error) => {
       tableReady = null;
       throw error;
@@ -67,6 +75,7 @@ function rowToItem(row: WishlistRow): WishlistItem {
       ? (row.platform as WishlistItem["platform"])
       : "link",
     status: row.status === "tried" ? "tried" : "want",
+    image: row.image && /^https:\/\//i.test(row.image) ? row.image : "",
     createdAt: Number(row.created_at) || 0,
     updatedAt: Number(row.updated_at) || 0,
   };
@@ -85,6 +94,11 @@ const itemSchema = z
     note: z.string().trim().max(1000).default(""),
     platform: z.enum(WISHLIST_PLATFORMS as [string, ...string[]]).default("link"),
     status: z.enum(["want", "tried"]).default("want"),
+    image: z
+      .string()
+      .max(2000)
+      .refine((value) => value === "" || /^https:\/\//i.test(value), "Only https images")
+      .default(""),
     createdAt: z.number().default(() => Date.now()),
     updatedAt: z.number().default(() => Date.now()),
   })
@@ -97,7 +111,7 @@ export const listWishlistCloud = createServerFn().handler(
     if (!env.DB || !user) return { cloud: false, items: [] };
     await ensureTable(env.DB);
     const { results } = await env.DB.prepare(
-      `SELECT id, url, title, place, note, platform, status, created_at, updated_at
+      `SELECT id, url, title, place, note, platform, status, image, created_at, updated_at
          FROM wishlist_items WHERE user_id = ? ORDER BY created_at DESC LIMIT 500`,
     )
       .bind(user.id)
@@ -117,11 +131,12 @@ export const saveWishlistCloud = createServerFn({ method: "POST" })
       return { cloud: false, error: "Too many saves. Try again in a few minutes." };
     await ensureTable(env.DB);
     await env.DB.prepare(
-      `INSERT INTO wishlist_items (id, user_id, url, title, place, note, platform, status, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO wishlist_items (id, user_id, url, title, place, note, platform, status, image, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET
            url=excluded.url, title=excluded.title, place=excluded.place, note=excluded.note,
-           platform=excluded.platform, status=excluded.status, updated_at=excluded.updated_at
+           platform=excluded.platform, status=excluded.status, image=excluded.image,
+           updated_at=excluded.updated_at
          WHERE wishlist_items.user_id = ?`,
     )
       .bind(
@@ -133,6 +148,7 @@ export const saveWishlistCloud = createServerFn({ method: "POST" })
         data.note,
         data.platform,
         data.status,
+        data.image,
         data.createdAt,
         data.updatedAt,
         user.id,
