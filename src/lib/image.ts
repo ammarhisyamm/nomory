@@ -147,3 +147,27 @@ export async function processPhoto(file: File): Promise<ProcessedPhoto> {
     return { original, processed: original, thumbnail, cutout: false };
   }
 }
+
+export type SquareCrop = { x: number; y: number; side: number };
+
+/** Loads any image the app can display (data URL or same-origin /media URL). */
+export function loadEditableImage(src: string): Promise<HTMLImageElement> {
+  return loadImage(src);
+}
+
+/**
+ * Re-crops a photo with a user-chosen square window and returns the sticker
+ * (720px) and list thumbnail (240px) variants.
+ */
+export function cropToSticker(
+  img: HTMLImageElement,
+  crop: SquareCrop,
+): { processed: string; thumbnail: string } {
+  const side = Math.max(1, Math.min(crop.side, img.naturalWidth, img.naturalHeight));
+  const x = Math.min(Math.max(crop.x, 0), img.naturalWidth - side);
+  const y = Math.min(Math.max(crop.y, 0), img.naturalHeight - side);
+  return {
+    processed: drawToDataUrl(img, x, y, side, side, 720, 0.88),
+    thumbnail: drawToDataUrl(img, x, y, side, side, 240, 0.78),
+  };
+}

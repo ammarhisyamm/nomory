@@ -14,13 +14,16 @@ import { Route as AddRouteImport } from './routes/add'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MapRouteImport } from './routes/map'
 import { Route as MemoriesRouteImport } from './routes/memories'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as RecapRouteImport } from './routes/recap'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SpendingRouteImport } from './routes/spending'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WebsiteRouteImport } from './routes/website'
 import { Route as WishlistRouteImport } from './routes/wishlist'
@@ -58,6 +61,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MapRoute = MapRouteImport.update({
+  id: '/map',
+  path: '/map',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MemoriesRoute = MemoriesRouteImport.update({
   id: '/memories',
   path: '/memories',
@@ -78,6 +86,11 @@ const ProfileRoute = ProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RecapRoute = RecapRouteImport.update({
+  id: '/recap',
+  path: '/recap',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -91,6 +104,11 @@ const SearchRoute = SearchRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SpendingRoute = SpendingRouteImport.update({
+  id: '/spending',
+  path: '/spending',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -155,13 +173,16 @@ export interface FileRoutesByFullPath {
   '/calendar': typeof CalendarRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/map': typeof MapRoute
   '/memories': typeof MemoriesRouteWithChildren
   '/onboarding': typeof OnboardingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/profile': typeof ProfileRoute
+  '/recap': typeof RecapRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
+  '/spending': typeof SpendingRoute
   '/terms': typeof TermsRoute
   '/website': typeof WebsiteRoute
   '/wishlist': typeof WishlistRoute
@@ -180,13 +201,16 @@ export interface FileRoutesByTo {
   '/calendar': typeof CalendarRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/map': typeof MapRoute
   '/memories': typeof MemoriesRouteWithChildren
   '/onboarding': typeof OnboardingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/profile': typeof ProfileRoute
+  '/recap': typeof RecapRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
+  '/spending': typeof SpendingRoute
   '/terms': typeof TermsRoute
   '/website': typeof WebsiteRoute
   '/wishlist': typeof WishlistRoute
@@ -206,13 +230,16 @@ export interface FileRoutesById {
   '/calendar': typeof CalendarRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/map': typeof MapRoute
   '/memories': typeof MemoriesRouteWithChildren
   '/onboarding': typeof OnboardingRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/profile': typeof ProfileRoute
+  '/recap': typeof RecapRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
+  '/spending': typeof SpendingRoute
   '/terms': typeof TermsRoute
   '/website': typeof WebsiteRoute
   '/wishlist': typeof WishlistRoute
@@ -233,13 +260,16 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/forgot-password'
     | '/login'
+    | '/map'
     | '/memories'
     | '/onboarding'
     | '/privacy-policy'
     | '/profile'
+    | '/recap'
     | '/reset-password'
     | '/search'
     | '/settings'
+    | '/spending'
     | '/terms'
     | '/website'
     | '/wishlist'
@@ -258,13 +288,16 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/forgot-password'
     | '/login'
+    | '/map'
     | '/memories'
     | '/onboarding'
     | '/privacy-policy'
     | '/profile'
+    | '/recap'
     | '/reset-password'
     | '/search'
     | '/settings'
+    | '/spending'
     | '/terms'
     | '/website'
     | '/wishlist'
@@ -283,13 +316,16 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/forgot-password'
     | '/login'
+    | '/map'
     | '/memories'
     | '/onboarding'
     | '/privacy-policy'
     | '/profile'
+    | '/recap'
     | '/reset-password'
     | '/search'
     | '/settings'
+    | '/spending'
     | '/terms'
     | '/website'
     | '/wishlist'
@@ -309,13 +345,16 @@ export interface RootRouteChildren {
   CalendarRoute: typeof CalendarRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
+  MapRoute: typeof MapRoute
   MemoriesRoute: typeof MemoriesRouteWithChildren
   OnboardingRoute: typeof OnboardingRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ProfileRoute: typeof ProfileRoute
+  RecapRoute: typeof RecapRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
   SettingsRoute: typeof SettingsRoute
+  SpendingRoute: typeof SpendingRoute
   TermsRoute: typeof TermsRoute
   WebsiteRoute: typeof WebsiteRoute
   WishlistRoute: typeof WishlistRoute
@@ -364,6 +403,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/map': {
+      id: '/map'
+      path: '/map'
+      fullPath: '/map'
+      preLoaderRoute: typeof MapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/memories': {
       id: '/memories'
       path: '/memories'
@@ -392,6 +438,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/recap': {
+      id: '/recap'
+      path: '/recap'
+      fullPath: '/recap'
+      preLoaderRoute: typeof RecapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -411,6 +464,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/spending': {
+      id: '/spending'
+      path: '/spending'
+      fullPath: '/spending'
+      preLoaderRoute: typeof SpendingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -523,13 +583,16 @@ const rootRouteChildren: RootRouteChildren = {
   CalendarRoute: CalendarRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
+  MapRoute: MapRoute,
   MemoriesRoute: MemoriesRouteWithChildren,
   OnboardingRoute: OnboardingRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   ProfileRoute: ProfileRoute,
+  RecapRoute: RecapRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
   SettingsRoute: SettingsRoute,
+  SpendingRoute: SpendingRoute,
   TermsRoute: TermsRoute,
   WebsiteRoute: WebsiteRoute,
   WishlistRoute: WishlistRoute,

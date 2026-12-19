@@ -1,4 +1,12 @@
-import { MEAL_TYPES, formatDateLabel, formatTimeLabel, mealImage, type Meal } from "./meals";
+import {
+  MEAL_TYPES,
+  formatDateLabel,
+  formatTimeLabel,
+  mealImage,
+  mealThumb,
+  type Meal,
+} from "./meals";
+import type { Recap } from "./recap";
 
 // 9:16 so the card drops straight into an Instagram / WhatsApp story.
 const WIDTH = 1080;
@@ -138,19 +146,7 @@ export async function renderMealShareCard(meal: Meal): Promise<Blob> {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is unavailable");
 
-  // Background: cream with warm glows.
-  ctx.fillStyle = COLORS.cream;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  const glow = ctx.createRadialGradient(WIDTH * 0.85, 120, 40, WIDTH * 0.85, 120, 900);
-  glow.addColorStop(0, "rgba(255, 196, 0, 0.42)");
-  glow.addColorStop(1, "rgba(255, 196, 0, 0)");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  const glow2 = ctx.createRadialGradient(80, HEIGHT - 200, 40, 80, HEIGHT - 200, 800);
-  glow2.addColorStop(0, "rgba(255, 90, 31, 0.22)");
-  glow2.addColorStop(1, "rgba(255, 90, 31, 0)");
-  ctx.fillStyle = glow2;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  paintBackground(ctx);
 
   const display = '"Baloo 2", "Satoshi", system-ui, sans-serif';
   const body = '"Satoshi", "Baloo 2", system-ui, sans-serif';
@@ -281,17 +277,16 @@ function slug(value: string) {
 export type ShareResult = "shared" | "downloaded" | "cancelled";
 
 /**
- * Opens the native share sheet with the card image when the browser can
- * share files (most phones), otherwise downloads the PNG.
+ * Opens the native share sheet with an image when the browser can share
+ * files (most phones), otherwise downloads the PNG.
  */
-export async function shareMealCard(meal: Meal): Promise<ShareResult> {
-  const blob = await renderMealShareCard(meal);
-  const fileName = `nomory-${slug(meal.mealName || meal.mealType)}-${meal.mealDate}.png`;
+export async function shareImage(
+  blob: Blob,
+  fileName: string,
+  title: string,
+): Promise<ShareResult> {
   const file = new File([blob], fileName, { type: "image/png" });
-  const shareData: ShareData = {
-    files: [file],
-    title: meal.mealName || "My Nomory memory",
-  };
+  const shareData: ShareData = { files: [file], title };
   if (typeof navigator !== "undefined" && navigator.canShare?.(shareData)) {
     try {
       await navigator.share(shareData);
@@ -310,4 +305,155 @@ export async function shareMealCard(meal: Meal): Promise<ShareResult> {
   anchor.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
   return "downloaded";
+}
+
+export async function shareMealCard(meal: Meal): Promise<ShareResult> {
+  const blob = await renderMealShareCard(meal);
+  const fileName = `nomory-${slug(meal.mealName || meal.mealType)}-${meal.mealDate}.png`;
+  return shareImage(blob, fileName, meal.mealName || "My Nomory memory");
+}
+
+function paintBackground(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = COLORS.cream;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  const glow = ctx.createRadialGradient(WIDTH * 0.85, 120, 40, WIDTH * 0.85, 120, 900);
+  glow.addColorStop(0, "rgba(255, 196, 0, 0.42)");
+  glow.addColorStop(1, "rgba(255, 196, 0, 0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  const glow2 = ctx.createRadialGradient(80, HEIGHT - 200, 40, 80, HEIGHT - 200, 800);
+  glow2.addColorStop(0, "rgba(255, 90, 31, 0.22)");
+  glow2.addColorStop(1, "rgba(255, 90, 31, 0)");
+  ctx.fillStyle = glow2;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+}
+
+/** Story-sized recap: photo collage plus the headline numbers. */
+export async function renderRecapCard(recap: Recap): Promise<Blob> {
+  await ensureFonts();
+  const photos = await Promise.all(
+    recap.collage.slice(0, 6).map((meal) => loadImage(mealThumb(meal) || mealImage(meal))),
+  );
+  const logo = await loadImage("/icons/icon-192.png?v=3");
+  const canvas = document.createElement("canvas");
+  canvas.width = WIDTH;
+  canvas.height = HEIGHT;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas is unavailable");
+  paintBackground(ctx);
+  const display = '"Baloo 2", "Satoshi", system-ui, sans-serif';
+  const body = '"Satoshi", "Baloo 2", system-ui, sans-serif';
+
+  if (logo) {
+    ctx.save();
+    roundedRect(ctx, 90, 120, 96, 96, 28);
+    ctx.clip();
+    ctx.drawImage(logo, 90, 120, 96, 96);
+    ctx.restore();
+  }
+  ctx.fillStyle = COLORS.ink;
+  ctx.textBaseline = "middle";
+  ctx.font = `800 64px ${display}`;
+  ctx.fillText("nomory", logo ? 208 : 90, 172);
+
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = COLORS.orange;
+  ctx.font = `700 44px ${display}`;
+  ctx.fillText(recap.period.kind === "year" ? "MY YEAR IN FOOD" : "MY MONTH IN FOOD", 90, 330);
+  ctx.fillStyle = COLORS.ink;
+  ctx.font = `800 104px ${display}`;
+  ctx.fillText(fitText(ctx, recap.label, WIDTH - 180), 90, 440);
+
+  // 3x2 tilted photo collage.
+  const tile = 270;
+  const gap = 30;
+  const startX = (WIDTH - (tile * 3 + gap * 2)) / 2;
+  photos.forEach((photo, index) => {
+    const col = index % 3;
+    const row = Math.floor(index / 3);
+    const x = startX + col * (tile + gap);
+    const y = 520 + row * (tile + gap);
+    ctx.save();
+    ctx.translate(x + tile / 2, y + tile / 2);
+    ctx.rotate(((index % 2 === 0 ? -1 : 1) * (2 + (index % 3)) * Math.PI) / 180);
+    ctx.translate(-(x + tile / 2), -(y + tile / 2));
+    ctx.shadowColor = "rgba(80, 40, 10, 0.18)";
+    ctx.shadowBlur = 30;
+    ctx.shadowOffsetY = 12;
+    roundedRect(ctx, x - 10, y - 10, tile + 20, tile + 20, 48);
+    ctx.fillStyle = COLORS.card;
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    roundedRect(ctx, x, y, tile, tile, 38);
+    ctx.clip();
+    if (photo) drawCover(ctx, photo, x, y, tile);
+    else {
+      ctx.fillStyle = "#FFE7D6";
+      ctx.fillRect(x, y, tile, tile);
+    }
+    ctx.restore();
+  });
+
+  const statsTop = photos.length > 3 ? 1180 : photos.length ? 880 : 560;
+  const stats: [string, string][] = [
+    [String(recap.totalMeals), recap.totalMeals === 1 ? "meal saved" : "meals saved"],
+    [String(recap.daysLogged), recap.daysLogged === 1 ? "day logged" : "days logged"],
+    [String(recap.longestStreak), "day best streak"],
+    [
+      recap.totalSpent
+        ? `Rp${new Intl.NumberFormat("id-ID", { notation: "compact" }).format(recap.totalSpent)}`
+        : "—",
+      "spent on food",
+    ],
+  ];
+  const cardW = (WIDTH - 180 - 30) / 2;
+  stats.forEach(([value, label], index) => {
+    const x = 90 + (index % 2) * (cardW + 30);
+    const y = statsTop + Math.floor(index / 2) * 200;
+    roundedRect(ctx, x, y, cardW, 170, 40);
+    ctx.fillStyle = index === 0 ? COLORS.orange : COLORS.card;
+    ctx.fill();
+    ctx.fillStyle = index === 0 ? "#FFFFFF" : COLORS.ink;
+    ctx.font = `800 76px ${display}`;
+    ctx.fillText(fitText(ctx, value, cardW - 60), x + 32, y + 92);
+    ctx.font = `500 32px ${body}`;
+    ctx.fillStyle = index === 0 ? "rgba(255,255,255,0.88)" : COLORS.muted;
+    ctx.fillText(label, x + 32, y + 140);
+  });
+
+  let y = statsTop + 440;
+  ctx.font = `700 40px ${body}`;
+  ctx.fillStyle = COLORS.ink;
+  const lines: string[] = [];
+  if (recap.topDish) lines.push(`Can't stop eating: ${recap.topDish.name}`);
+  if (recap.topPlace) lines.push(`Go-to spot: ${recap.topPlace.place}`);
+  if (recap.topRated?.mealName) lines.push(`Best bite: ${recap.topRated.mealName}`);
+  for (const line of lines.slice(0, 3)) {
+    if (y > HEIGHT - 180) break;
+    ctx.beginPath();
+    ctx.arc(104, y - 14, 12, 0, Math.PI * 2);
+    ctx.fillStyle = COLORS.orange;
+    ctx.fill();
+    ctx.fillStyle = COLORS.ink;
+    ctx.fillText(fitText(ctx, line, WIDTH - 220), 136, y);
+    y += 64;
+  }
+
+  ctx.font = `700 36px ${display}`;
+  ctx.fillStyle = COLORS.orange;
+  ctx.textAlign = "center";
+  ctx.fillText("Your meals, remembered · nomory.site", WIDTH / 2, HEIGHT - 110);
+  ctx.textAlign = "left";
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error("Export failed"))),
+      "image/png",
+    );
+  });
+}
+
+export async function shareRecapCard(recap: Recap): Promise<ShareResult> {
+  const blob = await renderRecapCard(recap);
+  return shareImage(blob, `nomory-recap-${slug(recap.label)}.png`, `My ${recap.label} in food`);
 }

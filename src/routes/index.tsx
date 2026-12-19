@@ -1,7 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Bookmark, ChevronRight, Flame, History, Images, Link2, Plus } from "lucide-react";
+import {
+  Bookmark,
+  ChevronRight,
+  Flame,
+  History,
+  Images,
+  Link2,
+  Plus,
+  Sparkles,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { NomoryLogo, NomoryMark } from "@/components/nomory-logo";
@@ -12,6 +21,7 @@ import { getAuthStatus } from "@/lib/auth";
 import { FoodSticker } from "@/components/food-sticker";
 import { formatDateLabel, mealThumb, mealThumbFallback, toDateKey, useMeals } from "@/lib/meals";
 import { getOnThisDay, type OnThisDayMemory } from "@/lib/on-this-day";
+import { buildRecap } from "@/lib/recap";
 import { useWishlist } from "@/lib/wishlist";
 import { requestAddMeal } from "@/lib/add-meal";
 
@@ -42,6 +52,18 @@ function TodayPage() {
   const todayKey = toDateKey(new Date());
   const todayMeals = mealsByDate(todayKey);
   const onThisDay = useMemo(() => (ready ? getOnThisDay(meals) : null), [meals, ready]);
+  // In the first week of a month, invite the user to last month's recap.
+  const recapTeaser = useMemo(() => {
+    const now = new Date();
+    if (!ready || now.getDate() > 7) return null;
+    const last = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const recap = buildRecap(meals, {
+      kind: "month",
+      year: last.getFullYear(),
+      month: last.getMonth(),
+    });
+    return recap.totalMeals >= 3 ? recap : null;
+  }, [meals, ready]);
   const [greeting, setGreeting] = useState("Good morning");
   useEffect(() => {
     if (typeof window === "undefined" || auth === undefined || !auth.user) return;
@@ -88,6 +110,9 @@ function TodayPage() {
           , and built a <InlineStat icon={Flame} value={`${streak} day streak`} />.
         </p>
         <WeekStreak meals={meals} streak={streak} />
+        {recapTeaser ? (
+          <RecapTeaser label={recapTeaser.label} count={recapTeaser.totalMeals} />
+        ) : null}
         {onThisDay ? <OnThisDayCard memory={onThisDay} /> : null}
         <WishlistTeaser />
         <section className="mt-9">
@@ -269,6 +294,31 @@ function OnThisDayCard({ memory }: { memory: OnThisDayMemory }) {
         </p>
       </div>
       <ChevronRight className="size-[18px] shrink-0 text-subtle" strokeWidth={2} />
+    </Link>
+  );
+}
+
+function RecapTeaser({ label, count }: { label: string; count: number }) {
+  return (
+    <Link
+      to="/recap"
+      className="press enter-card relative mt-4 flex items-center gap-4 overflow-hidden rounded-[26px] bg-foreground p-4 text-background shadow-[var(--shadow-card)]"
+    >
+      <span
+        aria-hidden
+        className="absolute -right-6 -top-8 size-28 rounded-full bg-accent/70 blur-2xl"
+      />
+      <span className="float-soft relative grid size-12 shrink-0 place-items-center rounded-[16px] bg-accent text-accent-foreground">
+        <Sparkles className="size-6" strokeWidth={2} />
+      </span>
+      <span className="relative min-w-0 flex-1">
+        <span className="block text-[12px] font-bold tracking-[0.14em] text-sunny uppercase">
+          Recap ready
+        </span>
+        <span className="block truncate text-[16px] font-bold">Your {label} in food</span>
+        <span className="block text-[13px] opacity-75">{count} memories wrapped up for you</span>
+      </span>
+      <ChevronRight className="relative size-5 shrink-0 opacity-70" />
     </Link>
   );
 }

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
+import { ExploreTiles } from "@/components/explore-tiles";
 import { FoodSticker } from "@/components/food-sticker";
 import {
   MEAL_TYPES,
@@ -99,6 +100,7 @@ function MemoriesPage() {
             <SummaryStat icon={CalendarDays} label="Days logged" value={`${loggedDays}`} />
             <SummaryStat icon={Wallet} label="Total spent" value={formatRupiah(totalSpend)} />
           </div>
+          <ExploreTiles />
 
           <div className="mt-8 space-y-6">
             {groups.map(([date, items]) => (

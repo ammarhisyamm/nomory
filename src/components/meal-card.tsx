@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, MapPin } from "lucide-react";
+import { ChevronRight, Heart, MapPin } from "lucide-react";
 import { FoodSticker } from "./food-sticker";
 import { formatTimeLabel, mealThumb, mealThumbFallback, type Meal } from "@/lib/meals";
 
@@ -18,12 +18,22 @@ export function MealCard({ meal }: { meal: Meal }) {
       params={{ id: meal.id }}
       className="surface-card press enter-card flex gap-4 p-5"
     >
-      <FoodSticker
-        src={mealThumb(meal)}
-        shape={meal.stickerShape}
-        fallbackSrc={mealThumbFallback(meal)}
-        alt={meal.mealName || "Saved meal"}
-      />
+      <span className="relative shrink-0">
+        <FoodSticker
+          src={mealThumb(meal)}
+          shape={meal.stickerShape}
+          fallbackSrc={mealThumbFallback(meal)}
+          alt={meal.mealName || "Saved meal"}
+        />
+        {meal.favorite ? (
+          <span
+            className="heart-pop absolute -right-1 -top-1 grid size-7 place-items-center rounded-full bg-card text-[oklch(0.62_0.2_15)] shadow-[var(--shadow-pill)]"
+            aria-label="Favourite"
+          >
+            <Heart className="size-3.5" fill="currentColor" strokeWidth={2} />
+          </span>
+        ) : null}
+      </span>
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">

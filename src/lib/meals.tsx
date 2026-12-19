@@ -95,6 +95,11 @@ export function mealImage(meal: Meal) {
   return rewriteLegacyHost(meal.useOriginal ? meal.originalImage : meal.processedImage);
 }
 
+/** The full, uncropped photo (used by Crop & style). */
+export function mealImageOriginal(meal: Meal) {
+  return rewriteLegacyHost(meal.originalImage || meal.processedImage);
+}
+
 export function mealImageFallback(meal: Meal) {
   const primary = meal.useOriginal ? meal.originalImage : meal.processedImage;
   const fallback = meal.useOriginal ? meal.processedImage : meal.originalImage;

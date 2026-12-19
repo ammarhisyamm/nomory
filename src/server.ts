@@ -18,7 +18,7 @@ function withSecurityHeaders(response: Response, request: Request) {
   headers.set("x-content-type-options", "nosniff");
   headers.set("x-frame-options", "DENY");
   headers.set("referrer-policy", "strict-origin-when-cross-origin");
-  headers.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
+  headers.set("permissions-policy", "camera=(), microphone=(), geolocation=(self)");
   if (new URL(request.url).protocol === "https:")
     headers.set("strict-transport-security", "max-age=31536000; includeSubDomains");
   return new Response(response.body, {
