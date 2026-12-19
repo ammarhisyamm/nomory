@@ -1002,3 +1002,375 @@
     padding-top: 34px;
   }
 }
+
+/* ---------------------------------------------------------------------
+ * Motion kit for newer screens (wishlist, recap, spending, map, studio).
+ * Short, eased movements that confirm an action; all of them collapse to
+ * instant changes under the global prefers-reduced-motion rule above.
+ * ------------------------------------------------------------------- */
+.stagger-in > * {
+  animation: enter-card 320ms var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 12) * 45ms);
+}
+
+.list-item-out {
+  animation: list-item-out 220ms ease-in both;
+}
+
+.heart-pop {
+  animation: heart-pop 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.check-pop {
+  animation: heart-pop 380ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.bar-grow {
+  transform-origin: bottom;
+  animation: bar-grow 620ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+.fill-grow {
+  transform-origin: left;
+  animation: fill-grow 760ms var(--ease-out) both;
+}
+
+.float-soft {
+  animation: float-soft 4.8s ease-in-out infinite;
+}
+
+.segmented {
+  position: relative;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--color-muted);
+}
+
+.segmented-indicator {
+  position: absolute;
+  inset-block: 4px;
+  left: 4px;
+  border-radius: 999px;
+  background: var(--color-card);
+  box-shadow: var(--shadow-pill);
+  transition: transform 300ms var(--ease-out), width 300ms var(--ease-out);
+}
+
+.segmented > button {
+  position: relative;
+  z-index: 1;
+  min-height: 40px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-muted-foreground);
+  transition: color 200ms ease;
+}
+
+.segmented > button[aria-pressed="true"],
+.segmented > button[aria-selected="true"] {
+  color: var(--color-foreground);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding-inline: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-card);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--color-muted-foreground);
+  white-space: nowrap;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    transform 160ms ease-out;
+}
+
+.chip:active {
+  transform: scale(0.96);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-foreground);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Sticker shapes. Border-radius shapes keep the white sticker border; the
+ * masked ones (heart, flower) draw it with a masked white backing layer. */
+.sticker-shape-rounded {
+  border-radius: 26px;
+}
+.sticker-shape-circle {
+  border-radius: 999px;
+}
+.sticker-shape-blob {
+  border-radius: 62% 38% 54% 46% / 48% 60% 40% 52%;
+}
+.sticker-shape-arch {
+  border-radius: 999px 999px 22px 22px;
+}
+.sticker-shape-leaf {
+  border-radius: 70% 12px 70% 12px;
+}
+
+.sticker-mask {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 12px oklch(0.32 0.05 55 / 0.16));
+}
+
+.sticker-mask > span,
+.sticker-mask > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.sticker-mask > span {
+  background: var(--color-card);
+}
+
+.sticker-mask > img {
+  inset: 4px;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  object-fit: cover;
+}
+
+:root {
+  --mask-heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 93C22 72 3 55 3 32 3 15 16 4 30 4c9 0 16 5 20 12 4-7 11-12 20-12 14 0 27 11 27 28 0 23-19 40-47 61z'/%3E%3C/svg%3E");
+  --mask-flower: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg%3E%3Ccircle cx='50' cy='24' r='22'/%3E%3Ccircle cx='76' cy='42' r='22'/%3E%3Ccircle cx='66' cy='73' r='22'/%3E%3Ccircle cx='34' cy='73' r='22'/%3E%3Ccircle cx='24' cy='42' r='22'/%3E%3Ccircle cx='50' cy='50' r='28'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.sticker-mask-heart > span,
+.sticker-mask-heart > img,
+.shape-mask-heart {
+  -webkit-mask-image: var(--mask-heart);
+  mask-image: var(--mask-heart);
+}
+
+.sticker-mask-flower > span,
+.sticker-mask-flower > img,
+.shape-mask-flower {
+  -webkit-mask-image: var(--mask-flower);
+  mask-image: var(--mask-flower);
+}
+
+.shape-mask-heart,
+.shape-mask-flower {
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.studio-frame {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.studio-frame img {
+  pointer-events: none;
+  max-width: none;
+}
+
+.studio-ease img {
+  transition:
+    width 260ms var(--ease-out),
+    height 260ms var(--ease-out),
+    transform 260ms var(--ease-out);
+}
+
+.studio-shape {
+  transition: border-radius 320ms var(--ease-out);
+}
+
+.story-progress {
+  transform-origin: left;
+  animation: fill-grow var(--story-duration, 5200ms) linear both;
+}
+
+.story-slide {
+  animation: story-slide-in 420ms var(--ease-out) both;
+}
+
+.story-slide > * {
+  animation: enter-card 460ms var(--ease-out) both;
+}
+.story-slide > *:nth-child(2) {
+  animation-delay: 90ms;
+}
+.story-slide > *:nth-child(3) {
+  animation-delay: 180ms;
+}
+.story-slide > *:nth-child(4) {
+  animation-delay: 270ms;
+}
+.story-slide > *:nth-child(5) {
+  animation-delay: 360ms;
+}
+
+@keyframes list-item-out {
+  to {
+    opacity: 0;
+    transform: translateX(24px) scale(0.98);
+  }
+}
+
+@keyframes heart-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  55% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes fill-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+@keyframes story-slide-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Food map pins: a little sticker on a stem. */
+.food-map .leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--color-muted);
+}
+
+.food-map .leaflet-control-attribution {
+  border-radius: 10px 0 0 0;
+  font-size: 10px;
+}
+
+.food-pin {
+  position: relative;
+  width: 52px;
+  height: 60px;
+  transition: transform 220ms var(--ease-out);
+  transform-origin: 50% 100%;
+}
+
+.food-pin-in {
+  animation: pin-drop 460ms cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+  animation-delay: calc(min(var(--i, 0), 20) * 35ms);
+}
+
+.food-pin[data-active="true"] {
+  transform: scale(1.18);
+  z-index: 1000;
+}
+
+.food-pin img {
+  width: 52px;
+  height: 52px;
+  border: 3px solid white;
+  border-radius: 18px;
+  object-fit: cover;
+  box-shadow: 0 6px 14px oklch(0.32 0.05 55 / 0.28);
+  background: var(--color-muted);
+}
+
+.food-pin::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  border: 2px solid white;
+  transform: translateX(-50%);
+  box-shadow: 0 2px 6px oklch(0.32 0.05 55 / 0.3);
+}
+
+.food-pin-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: white;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 22px;
+  text-align: center;
+  border: 2px solid white;
+}
+
+@keyframes pin-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

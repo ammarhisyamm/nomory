@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
+import { ExploreTiles } from "@/components/explore-tiles";
 import { FoodSticker } from "@/components/food-sticker";
 import {
   MEAL_TYPES,
@@ -99,6 +100,7 @@ function MemoriesPage() {
             <SummaryStat icon={CalendarDays} label="Days logged" value={`${loggedDays}`} />
             <SummaryStat icon={Wallet} label="Total spent" value={formatRupiah(totalSpend)} />
           </div>
+          <ExploreTiles />
 
           <div className="mt-8 space-y-6">
             {groups.map(([date, items]) => (
@@ -308,7 +310,8 @@ function MemoryFlipDialog({
               src={mealImage(meal)}
               fallbackSrc={mealImageFallback(meal)}
               alt={meal.mealName || "Saved meal"}
-              className="mx-auto mt-4 size-40 rounded-[26px] object-cover"
+              className="mx-auto mt-4 size-40 object-cover"
+              shape={meal.stickerShape}
             />
             <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-y border-border/70 py-4">
               <DetailCell label="Date" value={formatDateLabel(meal.mealDate)} />

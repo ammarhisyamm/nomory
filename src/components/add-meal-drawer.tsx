@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Loader2, RefreshCw, TriangleAlert, X } from "lucide-react";
+import { ArrowLeft, Crop, Loader2, RefreshCw, TriangleAlert, X } from "lucide-react";
 import { toast } from "@/lib/feedback";
 import { FoodSticker } from "@/components/food-sticker";
 import { MealForm, type MealFormValues } from "@/components/meal-form";
+import { PhotoStudio } from "@/components/photo-studio";
 import { processPhoto } from "@/lib/image";
 import {
   calculateStreak,
@@ -11,6 +12,7 @@ import {
   toTimeKey,
   useMeals,
   type Meal,
+  type StickerShape,
 } from "@/lib/meals";
 import { cn } from "@/lib/utils";
 
@@ -37,6 +39,8 @@ function freshValues(): MealFormValues {
     location: "",
     price: "",
     rating: 0,
+    latitude: null,
+    longitude: null,
   };
 }
 
@@ -45,6 +49,8 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
   const [step, setStep] = useState<Step>("choose");
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [useOriginal, setUseOriginal] = useState(false);
+  const [shape, setShape] = useState<StickerShape>("rounded");
+  const [studioOpen, setStudioOpen] = useState(false);
   const [values, setValues] = useState<MealFormValues>(freshValues);
   const [saving, setSaving] = useState(false);
   const [phase, setPhase] = useState(0);
@@ -54,11 +60,11 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !saving) onClose();
+      if (event.key === "Escape" && !saving && !studioOpen) onClose();
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [onClose, open, saving]);
+  }, [onClose, open, saving, studioOpen]);
 
   useEffect(() => {
     if (step !== "processing") return;
@@ -86,6 +92,7 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
       const result = await processPhoto(file);
       setPhoto(result);
       setUseOriginal(false);
+      setShape("rounded");
       setValues(freshValues());
       setStep("edit");
     } catch {
@@ -116,6 +123,10 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
         rating: values.rating,
         mealDate: values.mealDate,
         mealTime: values.mealTime,
+        favorite: false,
+        stickerShape: shape,
+        latitude: values.latitude,
+        longitude: values.longitude,
         createdAt: now,
         updatedAt: now,
       };
@@ -273,7 +284,9 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
             </header>
             <section className="surface-card flex flex-col items-center p-5">
               <FoodSticker
+                key={`${photo.processed.length}-${shape}`}
                 src={useOriginal ? photo.original : photo.processed}
+                shape={useOriginal ? undefined : shape}
                 alt="Meal preview"
                 className="size-52"
                 rounded="rounded-[32px]"
@@ -285,6 +298,14 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
                 </p>
               ) : null}
               <div className="mt-5 flex flex-wrap justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setStudioOpen(true)}
+                  className="press inline-flex h-11 items-center gap-2 rounded-full bg-accent-soft px-4 text-[13.5px] font-bold text-accent"
+                >
+                  <Crop className="size-4" strokeWidth={2} />
+                  Crop &amp; style
+                </button>
                 <button
                   type="button"
                   onClick={() => galleryRef.current?.click()}
@@ -321,6 +342,25 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
               </button>
             </section>
           </div>
+        ) : null}
+
+        {studioOpen && photo ? (
+          <PhotoStudio
+            src={photo.original || photo.processed}
+            initialShape={shape}
+            onClose={() => setStudioOpen(false)}
+            onApply={(result) => {
+              setPhoto({
+                ...photo,
+                processed: result.processed,
+                thumbnail: result.thumbnail,
+                cutout: true,
+              });
+              setShape(result.shape);
+              setUseOriginal(false);
+              setStudioOpen(false);
+            }}
+          />
         ) : null}
 
         <input

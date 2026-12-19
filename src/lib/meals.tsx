@@ -17,6 +17,19 @@ export type MealType = "breakfast" | "lunch" | "dinner" | "snack" | "drink";
 
 export type MenuItem = { name: string; price: number };
 
+/** Frame used to display the meal photo. Older meals default to "rounded". */
+export type StickerShape = "rounded" | "circle" | "blob" | "arch" | "leaf" | "heart" | "flower";
+
+export const STICKER_SHAPES: { value: StickerShape; label: string }[] = [
+  { value: "rounded", label: "Classic" },
+  { value: "circle", label: "Circle" },
+  { value: "blob", label: "Blob" },
+  { value: "arch", label: "Arch" },
+  { value: "leaf", label: "Leaf" },
+  { value: "heart", label: "Heart" },
+  { value: "flower", label: "Flower" },
+];
+
 export type Meal = {
   id: string;
   originalImage: string;
@@ -35,6 +48,12 @@ export type Meal = {
   mealDate: string;
   /** HH:mm */
   mealTime: string;
+  /** Marked as a favourite memory. Optional for meals cached before it existed. */
+  favorite?: boolean;
+  stickerShape?: StickerShape;
+  /** Where the meal was eaten, when the user pinned it. */
+  latitude?: number | null;
+  longitude?: number | null;
   createdAt: number;
   updatedAt: number;
 };
@@ -65,6 +84,11 @@ export function toTimeKey(d: Date) {
   return `${`${d.getHours()}`.padStart(2, "0")}:${`${d.getMinutes()}`.padStart(2, "0")}`;
 }
 
+/** Normalises any stored image URL for display (handles the old R2 host). */
+export function displayImage(value: string) {
+  return rewriteLegacyHost(value);
+}
+
 function rewriteLegacyHost(value: string) {
   const legacyHost = "https://pub-9ac9781ada9641ffb736141d7132a2eb.r2.dev/";
   return value.startsWith(legacyHost)
@@ -74,6 +98,11 @@ function rewriteLegacyHost(value: string) {
 
 export function mealImage(meal: Meal) {
   return rewriteLegacyHost(meal.useOriginal ? meal.originalImage : meal.processedImage);
+}
+
+/** The full, uncropped photo (used by Crop & style). */
+export function mealImageOriginal(meal: Meal) {
+  return rewriteLegacyHost(meal.originalImage || meal.processedImage);
 }
 
 export function mealImageFallback(meal: Meal) {

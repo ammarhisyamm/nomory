@@ -174,6 +174,7 @@ function CalendarPage() {
                 >
                   <FoodSticker
                     src={mealThumb(meal)}
+                    shape={meal.stickerShape}
                     alt={meal.mealName || "Saved meal"}
                     className="size-16"
                     rounded="rounded-[18px]"

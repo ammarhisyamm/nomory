@@ -10,6 +10,7 @@ import { enforceRateLimit } from "./rate-limit";
 import {
   clearMeals,
   deleteMeal,
+  ensureMealColumns,
   getMeal,
   listMeals,
   sanitizeMeal,
@@ -55,6 +56,12 @@ const mealSchema = z.object({
   rating: z.number().int().min(0).max(5).default(0),
   mealDate: z.string().default("1970-01-01"),
   mealTime: z.string().default("12:00"),
+  favorite: z.boolean().default(false),
+  stickerShape: z
+    .enum(["rounded", "circle", "blob", "arch", "leaf", "heart", "flower"])
+    .default("rounded"),
+  latitude: z.number().min(-90).max(90).nullable().default(null),
+  longitude: z.number().min(-180).max(180).nullable().default(null),
   createdAt: z.number().default(() => Date.now()),
   updatedAt: z.number().default(() => Date.now()),
 });
@@ -80,6 +87,7 @@ export const listMealsCloud = createServerFn().handler(
     const env = getCloudEnv();
     const user = await getSessionUser();
     if (!env.DB || !user) return { cloud: false, meals: [] };
+    await ensureMealColumns(env.DB);
     return { cloud: true, meals: await listMeals(env.DB, user.id) };
   },
 );
@@ -95,6 +103,7 @@ export const saveMealCloud = createServerFn({ method: "POST" })
       return { cloud: false, meal: null, error: "Too many saves. Try again in a few minutes." };
     const clean = sanitizeMeal(data as Meal);
     if (!clean) return { cloud: false, meal: null, error: "Some meal details need checking." };
+    await ensureMealColumns(env.DB);
 
     try {
       // The processed image is required for a useful meal card. Original and
@@ -168,6 +177,10 @@ export const deleteMealCloud = createServerFn({ method: "POST" })
     if (!(await enforceRateLimit(env.DB, "meal-delete", user.id, 60, 10 * 60_000)).allowed)
       return { cloud: false };
     await deleteMeal(env.DB, user.id, data.id);
+    await env.DB.prepare(`DELETE FROM album_meals WHERE meal_id = ? AND added_by = ?`)
+      .bind(data.id, user.id)
+      .run()
+      .catch(() => undefined);
     if (env.IMAGES) {
       await removeObjectsByPrefix(env.IMAGES, `meals/${user.id}/${data.id}-`);
     }
@@ -182,6 +195,10 @@ export const clearMealsCloud = createServerFn({ method: "POST" }).handler(
     if (!(await enforceRateLimit(env.DB, "meal-clear", user.id, 10, 10 * 60_000)).allowed)
       return { cloud: false };
     await clearMeals(env.DB, user.id);
+    await env.DB.prepare(`DELETE FROM album_meals WHERE added_by = ?`)
+      .bind(user.id)
+      .run()
+      .catch(() => undefined);
     if (env.IMAGES) await removeObjectsByPrefix(env.IMAGES, `meals/${user.id}/`);
     return { cloud: true };
   },

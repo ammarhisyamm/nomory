@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { getAuthStatus } from "@/lib/auth";
 import { ADD_MEAL_EVENT, requestAddMeal } from "@/lib/add-meal";
+import { PENDING_JOIN_KEY } from "@/lib/albums-shared";
 import { NomoryLogo, NomoryMark } from "./nomory-logo";
 import { AddMealDrawer } from "./add-meal-drawer";
 
@@ -33,6 +34,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (auth && !auth.user && pathname !== "/") navigate({ to: "/login" });
   }, [auth, navigate, pathname]);
+
+  // Finish a shared-album invite that was opened before signing in.
+  useEffect(() => {
+    if (!auth?.user) return;
+    const pending = localStorage.getItem(PENDING_JOIN_KEY);
+    if (!pending) return;
+    localStorage.removeItem(PENDING_JOIN_KEY);
+    if (/^[a-zA-Z0-9]{6,32}$/.test(pending))
+      navigate({ to: "/join/$code", params: { code: pending } });
+  }, [auth, navigate]);
 
   useEffect(() => {
     const openAddMeal = () => setAddMealOpen(true);

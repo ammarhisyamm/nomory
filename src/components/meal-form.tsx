@@ -1,7 +1,8 @@
-import { Check, MapPin, MessageSquarePlus, Star } from "lucide-react";
-import { useState } from "react";
+import { Check, Loader2, LocateFixed, MapPin, MessageSquarePlus, Star, X } from "lucide-react";
+import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
-import { MEAL_TYPES, type Meal, type MealType } from "@/lib/meals";
+import { toast } from "@/lib/feedback";
+import { MEAL_TYPES, useMeals, type Meal, type MealType } from "@/lib/meals";
 
 export type MenuItemFormValue = { name: string; price: string };
 
@@ -15,6 +16,9 @@ export type MealFormValues = {
   location: string;
   price: string;
   rating: number;
+  /** Pinned map position for the food map; null when not pinned. */
+  latitude: number | null;
+  longitude: number | null;
 };
 
 export function mealToForm(meal: Meal): MealFormValues {
@@ -36,6 +40,8 @@ export function mealToForm(meal: Meal): MealFormValues {
     location: meal.location || "",
     price: meal.price ? String(meal.price) : "",
     rating: meal.rating || 0,
+    latitude: meal.latitude ?? null,
+    longitude: meal.longitude ?? null,
   };
 }
 
@@ -54,6 +60,72 @@ export function MealForm({
   onChange: (next: MealFormValues) => void;
 }) {
   const [showNote, setShowNote] = useState(Boolean(values.note));
+  const [locating, setLocating] = useState(false);
+  const { meals } = useMeals();
+  const pinned = values.latitude !== null && values.longitude !== null;
+  // Places used before, most frequent first, with their last pinned position.
+  const knownPlaces = useMemo(() => {
+    const places = new Map<
+      string,
+      { name: string; count: number; latitude: number | null; longitude: number | null }
+    >();
+    for (const meal of meals) {
+      const name = meal.location.trim();
+      if (!name) continue;
+      const entry = places.get(name.toLowerCase()) ?? {
+        name,
+        count: 0,
+        latitude: null,
+        longitude: null,
+      };
+      entry.count += 1;
+      if (entry.latitude === null && meal.latitude != null && meal.longitude != null) {
+        entry.latitude = meal.latitude;
+        entry.longitude = meal.longitude;
+      }
+      places.set(name.toLowerCase(), entry);
+    }
+    return [...places.values()].sort((a, b) => b.count - a.count).slice(0, 30);
+  }, [meals]);
+
+  const changeLocation = (location: string) => {
+    const known = knownPlaces.find(
+      (place) => place.name.toLowerCase() === location.trim().toLowerCase(),
+    );
+    if (known && known.latitude !== null && !pinned) {
+      onChange({ ...values, location, latitude: known.latitude, longitude: known.longitude });
+      return;
+    }
+    onChange({ ...values, location });
+  };
+
+  const pinCurrentLocation = () => {
+    if (!("geolocation" in navigator)) {
+      toast.error("This browser can’t share your location.", { title: "Location unavailable" });
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLocating(false);
+        onChange({
+          ...values,
+          latitude: Math.round(position.coords.latitude * 1e6) / 1e6,
+          longitude: Math.round(position.coords.longitude * 1e6) / 1e6,
+        });
+      },
+      (error) => {
+        setLocating(false);
+        toast.error(
+          error.code === error.PERMISSION_DENIED
+            ? "Allow location access for Nomory in your browser settings, then try again."
+            : "We couldn’t find your location. Try again in a moment.",
+          { title: "Location not pinned" },
+        );
+      },
+      { enableHighAccuracy: true, timeout: 12_000, maximumAge: 60_000 },
+    );
+  };
   const set = <K extends keyof MealFormValues>(key: K, value: MealFormValues[K]) =>
     onChange({ ...values, [key]: value });
   const updateMenuItem = (index: number, key: keyof MenuItemFormValue, value: string) => {
@@ -231,9 +303,46 @@ export function MealForm({
             className={`${fieldClass} pl-11`}
             placeholder="Home, cafe, or restaurant"
             value={values.location}
-            onChange={(e) => set("location", e.target.value)}
+            onChange={(e) => changeLocation(e.target.value)}
             maxLength={160}
+            list="nomory-known-places"
+            autoComplete="off"
           />
+          <datalist id="nomory-known-places">
+            {knownPlaces.map((place) => (
+              <option key={place.name} value={place.name} />
+            ))}
+          </datalist>
+        </div>
+        <div className="mt-2 flex min-h-10 items-center">
+          {pinned ? (
+            <span className="pop-in inline-flex h-9 items-center gap-1.5 rounded-full bg-leaf-soft pl-3 pr-1 text-[13px] font-bold text-leaf">
+              <Check className="size-4" strokeWidth={2.4} />
+              Pinned on your food map
+              <button
+                type="button"
+                aria-label="Remove map pin"
+                onClick={() => onChange({ ...values, latitude: null, longitude: null })}
+                className="grid size-7 place-items-center rounded-full hover:bg-leaf/15"
+              >
+                <X className="size-3.5" strokeWidth={2.4} />
+              </button>
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={pinCurrentLocation}
+              disabled={locating}
+              className="press inline-flex h-9 items-center gap-1.5 rounded-full bg-muted px-3 text-[13px] font-bold text-muted-foreground disabled:opacity-60"
+            >
+              {locating ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <LocateFixed className="size-4" strokeWidth={2} />
+              )}
+              {locating ? "Finding you…" : "Pin my current location"}
+            </button>
+          )}
         </div>
       </Field>
     </div>
