@@ -1,18 +1,22 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
   CalendarDays,
   Camera,
+  Check,
   Heart,
+  ImagePlus,
   MapPin,
   NotebookPen,
   Plus,
+  Search,
+  Star,
 } from "lucide-react";
-import { FoodSticker } from "@/components/food-sticker";
 import { NomoryLogo } from "@/components/nomory-logo";
-import { MEAL_TYPES, type MealType } from "@/lib/meals";
+import { MEAL_TYPES } from "@/lib/meals";
 import "@/website.css";
 
 export const Route = createFileRoute("/website")({
@@ -85,6 +89,11 @@ const questions = [
       "No. A photo is enough. Add a rating, note, menu, price, or location only when it helps you remember.",
   },
   {
+    question: "Is Nomory a calorie tracker?",
+    answer:
+      "No. Nomory is a food diary for memories, not numbers. There is nothing to count and nothing to look up.",
+  },
+  {
     question: "Where do my saved meals go?",
     answer:
       "Your meals appear in Memories and Calendar, organized by date so you can find them again.",
@@ -117,6 +126,64 @@ const memoryDetails = [
     icon: MapPin,
   },
 ] as const;
+
+const moreWays = [
+  {
+    title: "Want to try",
+    description: "Paste a link and save the places you want to eat at next.",
+    image: "/illustrations/menu/want-to-try.webp",
+  },
+  {
+    title: "Food map",
+    description: "See every place you have eaten, pinned on one map.",
+    image: "/illustrations/menu/food-map.webp",
+  },
+  {
+    title: "Monthly recap",
+    description: "Your month of meals, wrapped up in one look back.",
+    image: "/illustrations/menu/recap.webp",
+  },
+  {
+    title: "Spending",
+    description: "Know what your favorite meals and places cost you.",
+    image: "/illustrations/menu/spending.webp",
+  },
+  {
+    title: "Shared albums",
+    description: "Keep meal memories together with friends and family.",
+    image: "/illustrations/menu/shared-albums.webp",
+  },
+] as const;
+
+const GIF_MS = 6000;
+const mealChips = MEAL_TYPES.slice(0, 4);
+const food = (name: string) => `/website/food-${name}.webp`;
+const vars = (v: Record<string, string | number>) => v as CSSProperties;
+
+// October 2026 starts on a Thursday, so the grid opens with four blanks.
+const calendarMeals: Record<number, string> = {
+  2: "croissant",
+  3: "pasta",
+  5: "salad",
+  6: "noodles",
+  8: "granola",
+  9: "eggbowl",
+  10: "pancakes",
+  12: "salmon",
+  13: "chickpea",
+  14: "noodles",
+  15: "pasta",
+  16: "croissant",
+  17: "salad",
+  19: "salmon",
+  20: "pancakes",
+  21: "pasta",
+};
+const calendarCells = [
+  ...Array.from({ length: 4 }, () => 0),
+  ...Array.from({ length: 31 }, (_, i) => i + 1),
+];
+const filledDays = Object.keys(calendarMeals).map(Number);
 
 function WebsiteLandingPage() {
   const revealRoot = useRef<HTMLElement | null>(null);
@@ -156,6 +223,7 @@ function WebsiteLandingPage() {
         <div className="website-nav-links">
           <a href="#features">Features</a>
           <a href="#how-it-works">How it works</a>
+          <a href="#more">More</a>
           <a href="#questions">FAQ</a>
         </div>
         <Link to="/login" className="website-nav-cta">
@@ -176,9 +244,25 @@ function WebsiteLandingPage() {
           <p className="website-hero-body">
             Save the meals you love, with the little details that make them yours.
           </p>
-          <Link to="/login" className="website-primary-button">
-            Save your first meal <ArrowRight className="size-5" />
-          </Link>
+          <div className="website-hero-actions">
+            <Link to="/login" className="website-primary-button">
+              Save your first meal <ArrowRight className="size-5" />
+            </Link>
+            <a href="#how-it-works" className="website-secondary-button">
+              See how it works
+            </a>
+          </div>
+          <ul className="website-hero-proof" aria-label="Why Nomory">
+            <li>
+              <Check className="size-3.5" strokeWidth={3} /> Free to start
+            </li>
+            <li>
+              <Check className="size-3.5" strokeWidth={3} /> Phone &amp; computer
+            </li>
+            <li>
+              <Check className="size-3.5" strokeWidth={3} /> Private by default
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -211,11 +295,7 @@ function WebsiteLandingPage() {
           <h2 id="how-title">Three small moments, kept.</h2>
           <p>Save a meal in seconds, then find it whenever you want to remember.</p>
         </div>
-        <div className="website-how-grid">
-          {steps.map((step, index) => (
-            <HowStep key={step.title} {...step} stepNumber={String(index + 1).padStart(2, "0")} />
-          ))}
-        </div>
+        <HowWalkthrough />
       </section>
 
       <section
@@ -247,6 +327,31 @@ function WebsiteLandingPage() {
             src="/illustrations/website-week-remembered.png"
             alt="A pink Nomory character revisiting five meals saved across a weekly diary"
           />
+        </div>
+      </section>
+
+      <section
+        id="more"
+        aria-labelledby="more-title"
+        className="website-section-shell website-section website-more-section"
+      >
+        <div className="website-section-heading website-more-heading">
+          <h2 id="more-title">More ways to remember.</h2>
+          <p>When a photo is not the whole story, Nomory has a little more room.</p>
+        </div>
+        <div className="website-more-grid">
+          {moreWays.map((item, index) => (
+            <Link to="/login" key={item.title} className="website-more-card" data-reveal>
+              <span className="website-more-art">
+                <img src={item.image} alt="" loading="lazy" />
+              </span>
+              <span className="website-more-title">
+                {item.title}
+                <ArrowUpRight className="size-4" />
+              </span>
+              <span className="website-more-body">{item.description}</span>
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -327,110 +432,301 @@ function FeatureCard({
 function FeaturePreview({ type }: { type: (typeof features)[number]["preview"] }) {
   if (type === "photo")
     return (
-      <div className="website-feature-preview website-preview-photo">
+      <div className="website-feature-preview website-real website-real-capture">
         <img
-          src="/illustrations/website-feature-capture.png"
-          alt="Nomory camera character capturing a bowl of pasta"
+          className="website-real-photo"
+          src={food("pasta")}
+          alt="A plate of spaghetti pomodoro"
         />
+        <span className="website-real-viewfinder" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className="website-real-chips" aria-hidden="true">
+          <span>Lunch</span>
+          <span>Today · 12:40</span>
+        </span>
+        <span className="website-real-shutter" aria-hidden="true" />
       </div>
     );
   if (type === "details")
     return (
-      <div className="website-feature-preview website-preview-details">
-        <img
-          src="/illustrations/website-feature-details.png"
-          alt="Nomory character keeping meal details and rating"
-        />
+      <div className="website-feature-preview website-real website-real-details">
+        <img className="website-real-photo" src={food("salmon")} alt="A salmon poke bowl" />
+        <div className="website-real-card" aria-hidden="true">
+          <div className="website-real-card-top">
+            <strong>Salmon poke bowl</strong>
+            <Stars value={4} />
+          </div>
+          <p>“Lunch with the team.”</p>
+          <div className="website-real-card-meta">
+            <span>
+              <MapPin className="size-3" /> Senopati, Jakarta
+            </span>
+            <span>Rp 85.000</span>
+          </div>
+        </div>
       </div>
     );
-  if (type === "calendar")
-    return (
-      <div className="website-feature-preview website-preview-calendar">
-        <img
-          src="/illustrations/website-feature-find-again.png"
-          alt="Nomory character revisiting meals on a calendar"
-        />
-      </div>
-    );
-  return null;
-}
-
-function HowStep({
-  title,
-  description,
-  preview,
-  stepNumber,
-}: Omit<(typeof steps)[number], "icon"> & { stepNumber: string }) {
   return (
-    <article className="website-how-card" data-reveal>
-      <div className="website-how-card-top">
-        <div className="website-step-number">{stepNumber}</div>
-        <ArrowRight className="website-how-arrow size-5" />
+    <div className="website-feature-preview website-real website-real-find" aria-hidden="true">
+      <div className="website-real-search">
+        <Search className="size-3.5" /> ramen
       </div>
-      <h3>{title}</h3>
-      <p>{description}</p>
-      <HowPreview type={preview} />
-    </article>
-  );
-}
-
-function HowPreview({ type }: { type: (typeof steps)[number]["preview"] }) {
-  if (type === "capture")
-    return (
-      <div className="website-how-preview website-how-capture">
-        <FoodSticker
-          src="/illustrations/capture-photo.png"
-          alt="A meal ready to save"
-          className="size-[68px]"
-          rounded="rounded-[20px]"
-        />
-        <span>Choose a photo</span>
-      </div>
-    );
-  if (type === "save") return <MealTypePreview />;
-  return (
-    <div className="website-how-preview website-how-remember">
-      <div className="website-mini-memory-stack">
-        <FoodSticker
-          src="/illustrations/upload-gallery.png"
-          alt="Saved meal memory"
-          className="size-12"
-          rounded="rounded-[16px]"
-        />
-        <FoodSticker
-          src="/illustrations/capture-photo.png"
-          alt="Saved meal memory"
-          className="size-12"
-          rounded="rounded-[16px]"
-        />
-        <FoodSticker
-          src="/illustrations/empty-memories.png"
-          alt="Saved meal memory"
-          className="size-12"
-          rounded="rounded-[16px]"
-        />
-      </div>
-      <strong>Sunday, Sep 13</strong>
-      <span>3 meals saved</span>
+      <MiniCalendar />
     </div>
   );
 }
 
-function MealTypePreview() {
-  const [selected, setSelected] = useState<MealType>("lunch");
+function Stars({ value, size = "size-3" }: { value: number; size?: string }) {
   return (
-    <div className="website-how-preview website-how-save" aria-label="Meal type selection preview">
-      {MEAL_TYPES.slice(0, 4).map((type) => (
-        <button
-          key={type.value}
-          type="button"
-          onClick={() => setSelected(type.value)}
-          data-selected={selected === type.value}
-          className="meal-type-option text-[11px] font-semibold"
-        >
-          {type.label}
-        </button>
+    <span className="website-stars" role="img" aria-label={`Rated ${value} out of 5`}>
+      {Array.from({ length: 5 }, (_, s) => (
+        <Star key={s} className={size} fill={s < value ? "currentColor" : "none"} />
       ))}
+    </span>
+  );
+}
+
+function MiniCalendar({ visible, selected = true }: { visible?: Set<number>; selected?: boolean }) {
+  return (
+    <div className="website-cal">
+      {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
+        <small key={i}>{d}</small>
+      ))}
+      {calendarCells.map((day, i) => {
+        const meal = day && (!visible || visible.has(day)) ? calendarMeals[day] : undefined;
+        return (
+          <span key={i} className={day === 21 && selected ? "is-today" : undefined}>
+            {meal ? <img src={food(meal)} alt="" loading="lazy" /> : day || ""}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------- Three small moments: looping, GIF-like product demos ---------- */
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+/** Progress 0..1 that loops every `ms` while `running`. Reduced motion pins it to the end. */
+function useLoop(ms: number, running: boolean) {
+  const [t, setT] = useState(0);
+  useEffect(() => {
+    if (prefersReducedMotion()) {
+      setT(1);
+      return;
+    }
+    if (!running) return;
+    let raf = 0;
+    let last = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      if (now - last > 33) {
+        last = now;
+        setT(((now - start) % ms) / ms);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [ms, running]);
+  return t;
+}
+
+const seg = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+const ease = (p: number) => 1 - Math.pow(1 - p, 3);
+const lerp = (a: number, b: number, p: number) => a + (b - a) * ease(p);
+const typed = (text: string, p: number) => text.slice(0, Math.round(text.length * p));
+
+function HowWalkthrough() {
+  const [inView, setInView] = useState(false);
+  const ref = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setInView(Boolean(entry?.isIntersecting)), {
+      threshold: 0.2,
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // One shared clock keeps the three demos in step, like one long GIF.
+  const t = useLoop(GIF_MS, inView);
+
+  return (
+    <div ref={ref} className="website-how-grid">
+      {steps.map((step, index) => (
+        <article className="website-how-card" data-reveal key={step.title}>
+          <div className="website-how-card-top">
+            <div className="website-step-number">{String(index + 1).padStart(2, "0")}</div>
+            <ArrowRight className="website-how-arrow size-5" />
+          </div>
+          <h3>{step.title}</h3>
+          <p>{step.description}</p>
+          <div className="website-gif" aria-hidden="true">
+            {step.preview === "capture" && <CaptureGif t={t} />}
+            {step.preview === "save" && <SaveGif t={t} />}
+            {step.preview === "remember" && <RememberGif t={t} />}
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+function Cursor({ x, y, down }: { x: number; y: number; down: boolean }) {
+  return (
+    <span
+      className={`gif-cursor${down ? " is-down" : ""}`}
+      style={vars({ left: `${x}%`, top: `${y}%` })}
+    />
+  );
+}
+
+function CaptureGif({ t }: { t: number }) {
+  const move = seg(t, 0.04, 0.2);
+  const tapped = t > 0.2 && t < 0.27;
+  const shot = t >= 0.3;
+  return (
+    <div className="gif">
+      {!shot ? (
+        <div className="gif-sheet">
+          <strong className="gif-title">Add a meal</strong>
+          <div className={`gif-option${tapped ? " is-pressed" : ""}`}>
+            <span className="gif-icon">
+              <Camera className="size-3.5" />
+            </span>
+            <span>
+              <strong>Take a photo</strong>
+              <small>Use your camera</small>
+            </span>
+          </div>
+          <div className="gif-option">
+            <span className="gif-icon">
+              <ImagePlus className="size-3.5" />
+            </span>
+            <span>
+              <strong>Choose from gallery</strong>
+              <small>Pick a saved photo</small>
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div className="gif-shot" style={vars({ "--s": ease(seg(t, 0.3, 0.42)) })}>
+          <img src={food("pasta")} alt="" />
+          <div className="gif-shot-meta" style={vars({ "--s": ease(seg(t, 0.42, 0.54)) })}>
+            <span>Lunch</span>
+            <span>Today · 12:40</span>
+          </div>
+        </div>
+      )}
+      {t > 0.27 && t < 0.33 && <span className="gif-flash" />}
+      <div className={`gif-toast${t >= 0.58 && t < 0.94 ? " is-in" : ""}`}>
+        <span className="gif-check">
+          <Check className="size-3" strokeWidth={3} />
+        </span>
+        <strong>Meal saved</strong>
+      </div>
+      {t < 0.3 && <Cursor x={lerp(82, 40, move)} y={lerp(92, 44, move)} down={tapped} />}
+    </div>
+  );
+}
+
+function SaveGif({ t }: { t: number }) {
+  const lunch = t > 0.14;
+  const stars = Math.min(4, Math.floor(seg(t, 0.22, 0.42) * 5));
+  const typing = t > 0.44 && t < 0.7;
+  const note = typed("Lunch with the team", seg(t, 0.44, 0.68));
+  const saved = t > 0.86;
+  return (
+    <div className="gif">
+      <div className="gif-meal">
+        <img src={food("pasta")} alt="" />
+        <span>
+          <strong>Spaghetti pomodoro</strong>
+          <small>Today · 12:40</small>
+        </span>
+      </div>
+      <div className="gif-chips">
+        {mealChips.map((m) => (
+          <span key={m.value} data-selected={lunch && m.value === "lunch"}>
+            {m.label}
+          </span>
+        ))}
+      </div>
+      <div className={`gif-field${t > 0.2 && t < 0.44 ? " is-focus" : ""}`}>
+        <small>Rating</small>
+        <Stars value={stars} size="size-3.5" />
+      </div>
+      <div className={`gif-field${typing ? " is-focus" : ""}`}>
+        <small>Note</small>
+        <strong>
+          {note || <span className="gif-placeholder">How was it?</span>}
+          {typing && <i className="gif-caret" />}
+        </strong>
+      </div>
+      <span className={`gif-save${t > 0.8 && t < 0.86 ? " is-pressed" : ""}`}>
+        {saved ? (
+          <>
+            <Check className="size-3.5" strokeWidth={3} /> Saved
+          </>
+        ) : (
+          "Save meal"
+        )}
+      </span>
+      {t > 0.04 && t < 0.18 && (
+        <Cursor
+          x={lerp(80, 38, seg(t, 0.04, 0.12))}
+          y={lerp(90, 36, seg(t, 0.04, 0.12))}
+          down={t > 0.12}
+        />
+      )}
+      {t > 0.72 && t < 0.88 && (
+        <Cursor
+          x={lerp(80, 50, seg(t, 0.72, 0.8))}
+          y={lerp(70, 90, seg(t, 0.72, 0.8))}
+          down={t > 0.8}
+        />
+      )}
+    </div>
+  );
+}
+
+function RememberGif({ t }: { t: number }) {
+  const shown = Math.floor(seg(t, 0.04, 0.5) * filledDays.length);
+  const visible = new Set(filledDays.slice(0, shown));
+  const move = seg(t, 0.5, 0.6);
+  return (
+    <div className="gif">
+      <div className="gif-cal-head">
+        <strong>October 2026</strong>
+        <span>{shown} days</span>
+      </div>
+      <MiniCalendar visible={visible} selected={t > 0.6} />
+      <div className="gif-daysheet" style={vars({ "--s": ease(seg(t, 0.66, 0.78)) })}>
+        <span>
+          <strong>Wednesday, Oct 21</strong>
+          <small>3 meals</small>
+        </span>
+        <div>
+          {["salmon", "pasta", "granola"].map((m) => (
+            <img key={m} src={food(m)} alt="" />
+          ))}
+        </div>
+      </div>
+      {t > 0.48 && t < 0.68 && (
+        <Cursor x={lerp(86, 65, move)} y={lerp(94, 70, move)} down={t > 0.58 && t < 0.64} />
+      )}
     </div>
   );
 }
