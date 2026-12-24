@@ -16,6 +16,7 @@ import {
   type Meal,
   type StickerShape,
 } from "@/lib/meals";
+import { flyToMemories } from "@/components/save-flight";
 import { QuickAdd } from "@/components/quick-add";
 import { Sheet } from "@/components/sheet";
 import { cn } from "@/lib/utils";
@@ -82,8 +83,8 @@ export function AddMealDrawer({
     return () => clearInterval(timer);
   }, [step]);
 
-  const close = () => {
-    if (saving) return;
+  const close = (saved = false) => {
+    if (saving && !saved) return;
     setStep("choose");
     setPhoto(null);
     onClose();
@@ -139,7 +140,10 @@ export function AddMealDrawer({
         meal.mealDate === toDateKey(new Date()) &&
         !meals.some((item) => item.mealDate === meal.mealDate);
       await saveMeal(meal);
-      if (startsNewDay && typeof window !== "undefined") {
+      setSaving(false);
+      close(true);
+      await flyToMemories(meal.thumbnailImage || meal.processedImage);
+      if (startsNewDay) {
         window.dispatchEvent(
           new CustomEvent("nomory:streak", { detail: { days: calculateStreak([...meals, meal]) } }),
         );
@@ -149,7 +153,6 @@ export function AddMealDrawer({
           { title: "Meal remembered" },
         );
       }
-      close();
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -167,14 +170,14 @@ export function AddMealDrawer({
       <QuickAdd
         open={open && step === "choose"}
         title={date ? `Add a meal for ${formatDateLabel(date)}` : "Add a meal"}
-        onClose={close}
+        onClose={() => close()}
         onCamera={() => cameraRef.current?.click()}
         onGallery={() => galleryRef.current?.click()}
       />
 
       <Sheet
         open={open && step !== "choose"}
-        onClose={close}
+        onClose={() => close()}
         dismissible={false}
         suspended={studioOpen}
         labelledBy="add-meal-drawer-title"

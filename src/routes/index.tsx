@@ -1,9 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Plus } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { AppShell, Page } from "@/components/app-shell";
 import { NomoryLogo, NomoryMark } from "@/components/nomory-logo";
+import { StreakScrubber } from "@/components/streak-scrubber";
 import { MealDeck } from "@/components/meal-deck";
 import { EmptyState } from "@/components/empty-state";
 import { PageLoadingState } from "@/components/loading-state";
@@ -83,7 +84,7 @@ function TodayPage() {
   return (
     <AppShell>
       <Page>
-        <header className="flex items-start justify-between gap-4 pt-10 pb-12">
+        <header className="flex items-start justify-between gap-4 pt-12 pb-10">
           <h1 className="min-w-0 text-[32px] leading-[1.12] font-medium break-words">
             <span className="block text-[oklch(0.66_0_0)]">{greeting}</span>
             {displayName}
@@ -107,33 +108,18 @@ function TodayPage() {
             )}
           </Link>
         </header>
-        <StreakCard meals={meals} streak={streak} />
-        <div className="stat-row mt-7 px-1">
-          <HomeStat label="Today" value={todayMeals.length} />
-          <HomeStat label="Meals saved" value={meals.length} />
-          <HomeStat label="Days logged" value={new Set(meals.map((m) => m.mealDate)).size} />
-        </div>
-        {recapTeaser ? (
-          <RecapTeaser label={recapTeaser.label} count={recapTeaser.totalMeals} />
-        ) : null}
-        {onThisDay ? <OnThisDayCard memory={onThisDay} /> : null}
-        <WishlistTeaser />
-        <section className="mt-10">
-          <h2 className="mb-4 text-[21px] font-semibold">Today</h2>
+        <section>
+          <div className="mb-5 flex items-baseline justify-between">
+            <h2 className="text-[21px] font-semibold">Today</h2>
+            {todayMeals.length > 0 ? (
+              <p className="text-[14px] text-subtle">
+                {todayMeals.length} {todayMeals.length === 1 ? "meal" : "meals"}
+              </p>
+            ) : null}
+          </div>
           <div className="space-y-4">
             {!ready ? <PageLoadingState label="Loading today's meals…" rows={2} /> : null}
             {todayMeals.length > 0 ? <MealDeck meals={todayMeals} /> : null}
-
-            {ready && todayMeals.length > 0 ? (
-              <button
-                type="button"
-                onClick={requestAddMeal}
-                className="press flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-card px-5 text-[15px] font-semibold shadow-[var(--shadow-pill)]"
-              >
-                <Plus className="size-5" strokeWidth={2.2} />
-                Add another meal
-              </button>
-            ) : null}
 
             {ready && todayMeals.length === 0 ? (
               <EmptyState
@@ -146,6 +132,14 @@ function TodayPage() {
             ) : null}
           </div>
         </section>
+        <div className="mt-12 space-y-4">
+          <StreakScrubber meals={meals} streak={streak} />
+          {recapTeaser ? (
+            <RecapTeaser label={recapTeaser.label} count={recapTeaser.totalMeals} />
+          ) : null}
+          {onThisDay ? <OnThisDayCard memory={onThisDay} /> : null}
+          <WishlistTeaser />
+        </div>
       </Page>
     </AppShell>
   );
@@ -192,53 +186,6 @@ function formatDisplayName(name: string) {
   return `${parts[0]} ${parts[parts.length - 1]?.charAt(0).toUpperCase()}.`;
 }
 
-function HomeStat({ label, value }: { label: string; value: number }) {
-  return (
-    <div>
-      <p className="truncate text-[13px] text-muted-foreground">{label}</p>
-      <p
-        key={value}
-        className="swap-in mt-4 text-[27px] leading-none font-medium tracking-[-0.03em] tabular-nums"
-      >
-        {value}
-      </p>
-    </div>
-  );
-}
-
-const STREAK_DAYS = 30;
-
-function StreakCard({ meals, streak }: { meals: { mealDate: string }[]; streak: number }) {
-  const today = new Date();
-  const loggedDays = new Set(meals.map((meal) => meal.mealDate));
-  const days = Array.from({ length: STREAK_DAYS }, (_, index) => {
-    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    date.setDate(date.getDate() - (STREAK_DAYS - 1 - index));
-    return toDateKey(date);
-  });
-  const logged = days.filter((day) => loggedDays.has(day)).length;
-
-  return (
-    <Link
-      to="/calendar"
-      className="surface-card press block p-5"
-      aria-label={`Daily streak: ${streak} ${streak === 1 ? "day" : "days"}. Meals logged on ${logged} of the last ${STREAK_DAYS} days. Open calendar`}
-    >
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-[15.5px] font-semibold">Daily streak</p>
-        <span className="rounded-full bg-muted px-3.5 py-1.5 text-[13px] font-medium">
-          {streak > 0 ? `${streak} ${streak === 1 ? "day" : "days"}` : "Start today"}
-        </span>
-      </div>
-      <div className="streak-ticks mt-5" aria-hidden>
-        {days.map((day, index) => (
-          <span key={day} data-on={loggedDays.has(day)} style={{ "--i": index } as CSSProperties} />
-        ))}
-      </div>
-    </Link>
-  );
-}
-
 function OnThisDayCard({ memory }: { memory: OnThisDayMemory }) {
   const previews = memory.meals.slice(0, 3);
   const names = memory.meals
@@ -250,7 +197,7 @@ function OnThisDayCard({ memory }: { memory: OnThisDayMemory }) {
     <Link
       to="/memories/$date"
       params={{ date: memory.date }}
-      className="surface-card press enter-card mt-4 flex items-center gap-4 p-4"
+      className="surface-card press enter-card flex items-center gap-4 p-5"
       aria-label={`On this day, ${memory.label}: open ${formatDateLabel(memory.date)}`}
     >
       <div className="flex shrink-0 -space-x-6">
@@ -283,7 +230,7 @@ function RecapTeaser({ label, count }: { label: string; count: number }) {
   return (
     <Link
       to="/recap"
-      className="press enter-card relative mt-4 flex items-center gap-4 surface-card p-5"
+      className="press enter-card relative flex items-center gap-4 surface-card p-6"
     >
       <span className="relative min-w-0 flex-1">
         <span className="block text-[13.5px] text-muted-foreground">Your recap is ready</span>
@@ -300,7 +247,7 @@ function WishlistTeaser() {
   if (!ready) return null;
   const waiting = items.filter((item) => item.status === "want");
   return (
-    <Link to="/wishlist" className="surface-card press mt-7 flex items-center gap-4 p-5">
+    <Link to="/wishlist" className="surface-card press flex items-center gap-4 p-6">
       <span className="min-w-0 flex-1">
         <span className="block text-[13.5px] text-subtle">Want to try</span>
         <span className="mt-0.5 block text-[15.5px] leading-snug font-semibold">

@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
 import { FoodSticker } from "@/components/food-sticker";
+import { playSound } from "@/lib/sound";
 import { cn } from "@/lib/utils";
 import { requestAddMealOn } from "@/lib/add-meal";
 import {
@@ -66,6 +67,7 @@ function CalendarPage() {
     cursor.getFullYear() === today.getFullYear() && cursor.getMonth() === today.getMonth();
   const isFuture = selected > todayKey;
   const shift = (delta: number) => {
+    playSound("swoosh");
     setDirection(delta < 0 ? "prev" : "next");
     const next = new Date(cursor.getFullYear(), cursor.getMonth() + delta, 1);
     setCursor(next);
@@ -121,6 +123,7 @@ function CalendarPage() {
               ) : null}
               <button
                 type="button"
+                data-sound="none"
                 aria-label="Previous month"
                 onClick={() => shift(-1)}
                 className="press grid size-11 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
@@ -129,6 +132,7 @@ function CalendarPage() {
               </button>
               <button
                 type="button"
+                data-sound="none"
                 aria-label="Next month"
                 onClick={() => shift(1)}
                 className="press grid size-11 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
@@ -149,7 +153,7 @@ function CalendarPage() {
             data-direction={direction}
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
-            className="calendar-month grid min-w-0 touch-pan-y grid-cols-7 gap-1.5"
+            className="calendar-month grid min-w-0 touch-pan-y grid-cols-7 gap-x-1.5 gap-y-2.5"
           >
             {cells.map((key, i) => {
               if (!key) return <span key={`empty-${i}`} />;
@@ -161,6 +165,7 @@ function CalendarPage() {
                   key={key}
                   type="button"
                   onClick={() => setSelected(key)}
+                  data-sound="tick"
                   aria-pressed={isSelected}
                   aria-label={`${formatDateLabel(key)}, ${items.length} ${items.length === 1 ? "meal" : "meals"}`}
                   className={cn(
@@ -198,8 +203,8 @@ function CalendarPage() {
           </div>
         </div>
 
-        <section key={selected} className="mt-10" aria-live="polite">
-          <h2 className="swap-in mb-4 text-[19px] font-semibold">{formatDateLabel(selected)}</h2>
+        <section key={selected} className="mt-12" aria-live="polite">
+          <h2 className="swap-in mb-5 text-[19px] font-semibold">{formatDateLabel(selected)}</h2>
           {dayMeals.length === 0 ? (
             <EmptyState
               kind="calendar"

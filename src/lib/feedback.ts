@@ -1,12 +1,16 @@
+import type { SoundName } from "./sound";
+
 export type FeedbackKind = "success" | "error" | "warning" | "info";
 
 type FeedbackDetail = {
   kind: FeedbackKind;
   message: string;
   title: string;
+  /** Played instead of the usual sound for this kind. */
+  sound?: SoundName;
 };
 
-type FeedbackOptions = Pick<FeedbackDetail, "title">;
+type FeedbackOptions = Pick<FeedbackDetail, "title" | "sound">;
 
 function show(kind: FeedbackKind, message: string, options: FeedbackOptions) {
   if (typeof window === "undefined") return;

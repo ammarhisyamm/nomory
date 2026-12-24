@@ -6,13 +6,14 @@ import { FEATURES, type FeatureName } from "@/lib/features";
 const TILES: {
   to: "/spending" | "/map" | "/wishlist" | "/albums";
   label: string;
-  hint: string;
+  /** Full name, for screen readers. */
+  name: string;
   feature: FeatureName;
 }[] = [
-  { to: "/spending", label: "Spending", hint: "Budget & totals", feature: "spending" },
-  { to: "/map", label: "Food map", hint: "Places you’ve eaten", feature: "food-map" },
-  { to: "/wishlist", label: "Want to try", hint: "Saved from socials", feature: "want-to-try" },
-  { to: "/albums", label: "Shared albums", hint: "Meals with friends", feature: "shared-albums" },
+  { to: "/spending", label: "Spending", name: "Spending", feature: "spending" },
+  { to: "/map", label: "Map", name: "Food map", feature: "food-map" },
+  { to: "/wishlist", label: "To try", name: "Want to try", feature: "want-to-try" },
+  { to: "/albums", label: "Albums", name: "Shared albums", feature: "shared-albums" },
 ];
 
 /** Shortcuts to the diary's tools, shown on the Memories screen. */
@@ -30,27 +31,24 @@ export function ExploreTiles({ photos }: { photos: string[] }) {
         </span>
         <PhotoStack photos={photos} size={74} className="mx-0 shrink-0" />
       </Link>
-      {TILES.map(({ to, label, hint, feature }, index) => {
-        const Icon = FEATURES[feature];
-        return (
-          <Link
-            key={to}
-            to={to}
-            style={{ "--i": index + 1 } as CSSProperties}
-            className="surface-card press flex min-h-[124px] flex-col justify-between p-4.5"
-          >
-            <span className="min-w-0">
-              <span className="block truncate text-[15.5px] font-semibold tracking-[-0.01em]">
-                {label}
+      <div className="col-span-2 mt-4 grid grid-cols-4" style={{ "--i": 1 } as CSSProperties}>
+        {TILES.map(({ to, label, name, feature }) => {
+          const Icon = FEATURES[feature];
+          return (
+            <Link
+              key={to}
+              to={to}
+              aria-label={name}
+              className="press flex flex-col items-center gap-2.5 text-[13px] font-medium"
+            >
+              <span className="grid size-[60px] place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]">
+                <Icon aria-hidden className="size-[22px]" strokeWidth={1.5} />
               </span>
-              <span className="mt-0.5 block truncate text-[12.5px] text-muted-foreground">
-                {hint}
-              </span>
-            </span>
-            <Icon aria-hidden className="size-[21px]" strokeWidth={1.5} />
-          </Link>
-        );
-      })}
+              {label}
+            </Link>
+          );
+        })}
+      </div>
     </nav>
   );
 }

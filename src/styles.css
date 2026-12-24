@@ -143,6 +143,8 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    /* Plus Jakarta Sans sets its words close together; give them some air. */
+    word-spacing: 0.06em;
     font-synthesis-weight: none;
     -webkit-font-smoothing: antialiased;
     width: 100%;
@@ -172,6 +174,14 @@
     opacity: 0.82;
   }
 
+  /* An input whose wrapper draws the field, such as search. */
+  input[data-bare],
+  input[data-bare]:focus,
+  input[data-bare]:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
   input:focus,
   textarea:focus,
   select:focus {
@@ -195,7 +205,7 @@
   h1,
   h2,
   h3 {
-    letter-spacing: -0.03em;
+    letter-spacing: -0.022em;
     font-family: var(--font-display);
   }
 }
@@ -1778,6 +1788,15 @@
     transform 160ms ease-out;
 }
 
+.chip {
+  flex: none;
+}
+
+.chip svg {
+  flex: none;
+  max-width: none;
+}
+
 .chip:active {
   transform: scale(0.96);
 }
@@ -2508,13 +2527,31 @@
 .streak-ticks {
   display: flex;
   justify-content: space-between;
-  height: 34px;
+  height: 52px;
+  touch-action: pan-y;
+  cursor: grab;
+  border-radius: 12px;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .streak-ticks > span {
-  width: 2px;
-  border-radius: 2px;
-  background: oklch(0.91 0 0);
+  width: 3px;
+  border-radius: 3px;
+  background: oklch(0.9 0 0);
+  scale: 1 calc(0.62 + var(--lift) * 0.38);
+  transition:
+    scale 260ms cubic-bezier(0.3, 1.4, 0.5, 1),
+    background-color 160ms ease-out;
+}
+
+.streak-ticks[data-active="true"] {
+  cursor: grabbing;
+}
+
+.streak-ticks > span[data-current="true"],
+.streak-ticks > span[data-on="true"][data-current="true"] {
+  background: var(--color-foreground);
 }
 
 .streak-ticks > span[data-on="true"] {
@@ -2545,8 +2582,8 @@
 
 /* A day's meals as overlapping prints. */
 .memory-print {
-  width: 27%;
-  max-width: 104px;
+  width: 37%;
+  max-width: 136px;
   flex: 0 0 auto;
   padding: 5px 5px 16px;
   border-radius: 9px;
@@ -2559,7 +2596,7 @@
 }
 
 .memory-print + .memory-print {
-  margin-left: -8px;
+  margin-left: -14px;
 }
 
 .memory-print:nth-child(2) {
@@ -2622,6 +2659,10 @@
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+.website-page {
+  word-spacing: normal;
 }
 
 .website-page :is(h1, h2, h3) {
@@ -2710,21 +2751,26 @@ html.sheet-open {
 }
 
 /* The selected tab's pill slides to the next tab instead of jumping. */
+.app-nav {
+  /* The active tab is this many times wider than the others, to fit its name. */
+  --wide: 2.1;
+}
+
 .nav-indicator {
   position: absolute;
   inset-block: 8px;
   left: 8px;
-  width: calc((100% - 16px) / 4);
-  border-radius: 20px;
+  width: calc((100% - 16px) * var(--wide) / (3 + var(--wide)));
+  border-radius: 999px;
   background: var(--color-muted);
   opacity: 0;
-  transform: translateX(calc(var(--tab) * 100%));
-  animation: nav-pill 420ms var(--ease-drawer);
+  transform: translateX(calc(var(--tab) * 100% / var(--wide)));
+  animation: nav-pill 460ms var(--ease-drawer);
 }
 
 @keyframes nav-pill {
   from {
-    transform: translateX(calc(var(--from-tab) * 100%));
+    transform: translateX(calc(var(--from-tab) * 100% / var(--wide)));
   }
 }
 
@@ -2732,12 +2778,56 @@ html.sheet-open {
   opacity: 1;
 }
 
+.nav-item {
+  flex: 1 1 0;
+  transition: color 160ms ease-out;
+}
+
+.nav-item[data-active="true"] {
+  flex-grow: var(--wide);
+}
+
+.nav-item[data-active="true"]:not([data-was="true"]) {
+  animation: nav-grow 460ms var(--ease-drawer);
+}
+
+.nav-item[data-was="true"]:not([data-active="true"]) {
+  animation: nav-shrink 460ms var(--ease-drawer);
+}
+
+@keyframes nav-grow {
+  from {
+    flex-grow: 1;
+  }
+}
+
+@keyframes nav-shrink {
+  from {
+    flex-grow: var(--wide);
+  }
+}
+
+.nav-label {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.nav-item:not([data-was="true"]) .nav-label {
+  animation: swap-in 340ms 110ms var(--ease-out) backwards;
+}
+
+@media (max-width: 349px) {
+  .nav-label {
+    display: none;
+  }
+}
+
 .nav-item svg {
   transition: transform 320ms cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 
 .nav-item:active svg {
-  transform: scale(0.86);
+  transform: scale(0.84);
 }
 
 .streak-ticks > span {
@@ -2895,7 +2985,7 @@ html.sheet-open {
 }
 
 .quick-add-panel {
-  transform-origin: calc(100% - 28px) calc(100% + 38px);
+  transform-origin: calc(100% - 32px) calc(100% + 42px);
   box-shadow:
     0 2px 6px oklch(0.2 0 0 / 0.04),
     0 18px 48px oklch(0.2 0 0 / 0.12);
@@ -3017,8 +3107,8 @@ html:active-view-transition-type(page-back) {
 
 ::view-transition-group(meal-photo) {
   overflow: hidden;
-  border-radius: 22px;
-  animation-duration: 420ms;
+  border-radius: 28px;
+  animation-duration: 460ms;
   animation-timing-function: var(--ease-drawer);
 }
 
@@ -3027,4 +3117,234 @@ html:active-view-transition-type(page-back) {
   height: 100%;
   object-fit: cover;
   animation-duration: 260ms;
+}
+
+/* ---------------------------------------------------------------------
+ * Details that answer a touch.
+ * ------------------------------------------------------------------- */
+.rolling-number {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.rolling-digit {
+  display: inline-block;
+  height: 1.15em;
+  overflow: hidden;
+  line-height: 1.15;
+  /* Room for the parts of a digit that lean out of its box. */
+  margin-inline: -0.075em;
+  padding-inline: 0.04em;
+}
+
+.rolling-digit > span {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--digit) * -10%));
+  transition: transform 720ms calc(var(--place) * 28ms) var(--ease-out);
+  animation: digit-roll 820ms calc(var(--place) * 28ms) var(--ease-out) backwards;
+}
+
+.rolling-digit > span > span {
+  height: 1.15em;
+  text-align: center;
+}
+
+@keyframes digit-roll {
+  from {
+    transform: translateY(0);
+  }
+}
+
+/* The day under the finger, as small prints. */
+.scrub-photos {
+  display: flex;
+  height: 58px;
+}
+
+.scrub-photos img {
+  width: 52px;
+  height: 58px;
+  object-fit: cover;
+  border: 3px solid var(--color-card);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sticker);
+  animation: scrub-photo 260ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
+.scrub-photos img:nth-child(1) {
+  rotate: -4deg;
+}
+
+.scrub-photos img:nth-child(2) {
+  rotate: 5deg;
+}
+
+.scrub-photos img + img {
+  margin-left: -18px;
+  animation-delay: 35ms;
+}
+
+@keyframes scrub-photo {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.8);
+  }
+}
+
+.week-mark {
+  transform-origin: bottom;
+  animation: tick-grow 460ms calc(300ms + var(--i) * 70ms) cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
+.star-pop {
+  animation: heart-pop 420ms calc(var(--i) * 45ms - 45ms) cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+
+.heart-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-foreground);
+  border-radius: 999px;
+  pointer-events: none;
+  animation: heart-ring 520ms var(--ease-out) both;
+}
+
+@keyframes heart-ring {
+  from {
+    opacity: 0.45;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+.big-heart {
+  pointer-events: none;
+  filter: drop-shadow(0 6px 20px oklch(0.2 0 0 / 0.25));
+  animation: big-heart 820ms var(--ease-out) both;
+}
+
+@keyframes big-heart {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-14deg);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1.12) rotate(4deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.94) translateY(-14px);
+  }
+}
+
+/* The photo scrolls slower than the page and settles in behind the title. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .meal-hero {
+      animation: meal-hero linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 420px;
+    }
+  }
+}
+
+@keyframes meal-hero {
+  to {
+    transform: translateY(22%) scale(1.06);
+  }
+}
+
+/* A saved photo develops, then drops into the Memories tab. */
+.save-flight {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  pointer-events: none;
+}
+
+.save-flight-veil {
+  position: absolute;
+  inset: 0;
+  background: oklch(0.984 0 0 / 0.72);
+  backdrop-filter: blur(10px);
+  animation: save-flight-veil 1500ms ease both;
+}
+
+@keyframes save-flight-veil {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  18%,
+  62% {
+    opacity: 1;
+  }
+}
+
+.save-flight-path {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+}
+
+.save-flight-print {
+  width: 208px;
+  margin: -124px 0 0 -104px;
+  padding: 10px 10px 34px;
+  border-radius: 18px;
+  background: var(--color-card);
+  box-shadow:
+    0 0 0 1px var(--color-border),
+    0 24px 60px oklch(0.2 0 0 / 0.16);
+}
+
+.save-flight-print img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+  animation: photo-develop 760ms 120ms ease-out backwards;
+}
+
+@keyframes photo-develop {
+  from {
+    filter: brightness(1.9) saturate(0) blur(8px);
+  }
+}
+
+.toggle {
+  flex: none;
+  width: 50px;
+  padding: 3px;
+  border-radius: 999px;
+  background: oklch(0.88 0 0);
+  transition: background-color 200ms ease-out;
+}
+
+.toggle > span {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--color-card);
+  box-shadow: 0 1px 4px oklch(0.2 0 0 / 0.16);
+  transition: transform 340ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.toggle[data-on="true"] {
+  background: var(--color-foreground);
+}
+
+.toggle[data-on="true"] > span {
+  transform: translateX(20px);
 }

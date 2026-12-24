@@ -15,6 +15,8 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { MealsProvider } from "../lib/meals";
 import { FeedbackModal } from "../components/feedback-modal";
 import { StreakModal } from "../components/streak-modal";
+import { SaveFlight } from "@/components/save-flight";
+import { TapSounds } from "@/components/tap-sounds";
 import { PhotoStack } from "../components/photo-stack";
 
 function NotFoundComponent() {
@@ -175,6 +177,8 @@ function RootComponent() {
         <Outlet />
         <FeedbackModal />
         <StreakModal />
+        <SaveFlight />
+        <TapSounds />
       </MealsProvider>
     </QueryClientProvider>
   );

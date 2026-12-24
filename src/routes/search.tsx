@@ -148,7 +148,7 @@ function SearchPage() {
   return (
     <AppShell>
       <Page>
-        <PageHeader title="Search" subtitle="Find a meal by name, place, rating, price or date." />
+        <PageHeader title="Search" subtitle="By name, place, rating, price or date." />
 
         <label htmlFor="meal-search" className="sr-only">
           Search meals
@@ -161,7 +161,8 @@ function SearchPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ramen, coffee, homemade…"
-            className="h-full w-full bg-transparent text-[15px] outline-none placeholder:text-subtle"
+            data-bare
+            className="h-full w-full bg-transparent text-[15px] placeholder:text-subtle"
           />
           {query ? (
             <button
@@ -175,7 +176,7 @@ function SearchPage() {
         </div>
 
         <div
-          className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1"
+          className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1"
           role="group"
           aria-label="Quick filters"
         >

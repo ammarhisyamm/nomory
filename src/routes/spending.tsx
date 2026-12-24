@@ -5,7 +5,9 @@ import { ArrowLeft, ChevronLeft, ChevronRight, MapPin, Pencil } from "lucide-rea
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
 import { FoodSticker } from "@/components/food-sticker";
-import { useCountUp } from "@/hooks/use-count-up";
+import { RollingNumber } from "@/components/rolling-number";
+import { useScrub } from "@/hooks/use-scrub";
+import { playSound } from "@/lib/sound";
 import { getAuthStatus } from "@/lib/auth";
 import { toast } from "@/lib/feedback";
 import { MEAL_TYPES, formatDateLabel, mealThumb, useMeals } from "@/lib/meals";
@@ -61,7 +63,6 @@ function SpendingPage() {
     return getMonthSpending(meals, date.getFullYear(), date.getMonth());
   }, [meals, cursor.year, cursor.month]);
   const status = getBudgetStatus(budget, spending.total, cursor.year, cursor.month);
-  const animatedTotal = useCountUp(spending.total);
   const isCurrentMonth = cursor.year === now.getFullYear() && cursor.month === now.getMonth();
   const maxDaily = Math.max(1, ...spending.daily);
   const monthLabel = new Date(cursor.year, cursor.month, 1).toLocaleDateString(undefined, {
@@ -70,7 +71,14 @@ function SpendingPage() {
   });
   const change = previous.total > 0 ? (spending.total - previous.total) / previous.total : null;
 
+  const scrub = useScrub({
+    count: spending.daily.length,
+    value: activeDay,
+    onChange: setActiveDay,
+  });
+
   const shiftMonth = (delta: number) => {
+    playSound("swoosh");
     setDirection(delta < 0 ? "prev" : "next");
     setActiveDay(null);
     setCursor((prev) => {
@@ -97,7 +105,7 @@ function SpendingPage() {
       <Page>
         <PageHeader
           title="Spending"
-          subtitle="What your food memories cost, month by month."
+          subtitle="What your meals cost each month."
           left={
             <button
               type="button"
@@ -113,6 +121,7 @@ function SpendingPage() {
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
+            data-sound="none"
             onClick={() => shiftMonth(-1)}
             aria-label="Previous month"
             className="press grid size-11 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
@@ -130,6 +139,7 @@ function SpendingPage() {
           </p>
           <button
             type="button"
+            data-sound="none"
             onClick={() => shiftMonth(1)}
             disabled={isCurrentMonth}
             aria-label="Next month"
@@ -140,12 +150,12 @@ function SpendingPage() {
         </div>
 
         <section
-          className="surface-card enter-card relative mt-4 overflow-hidden p-5"
+          className="surface-card enter-card relative mt-6 overflow-hidden p-6"
           aria-label="Monthly total"
         >
           <p className="relative text-[13.5px] text-muted-foreground">Spent this month</p>
-          <p className="relative mt-2 font-display text-[38px] leading-none font-medium tracking-tight tabular-nums">
-            {formatRupiah(animatedTotal)}
+          <p className="relative mt-2 font-display text-[40px] leading-[1.1] font-medium tracking-[-0.035em]">
+            <RollingNumber value={formatRupiah(spending.total)} />
           </p>
           <p className="relative mt-2 text-[13.5px] text-muted-foreground">
             {spending.paidMeals} {spending.paidMeals === 1 ? "meal" : "meals"} with a price
@@ -286,56 +296,56 @@ function SpendingPage() {
 
         {spending.total > 0 ? (
           <>
-            <section className="surface-card enter-card mt-4 p-5" aria-label="Daily spending">
+            <section className="surface-card enter-card mt-4 p-6" aria-label="Daily spending">
               <div className="flex items-baseline justify-between">
                 <h2 className="text-[17px] font-bold">Day by day</h2>
                 <p className="text-[13px] font-semibold text-muted-foreground tabular-nums">
                   {activeDay !== null
                     ? `${activeDay + 1} ${new Date(cursor.year, cursor.month, 1).toLocaleDateString(undefined, { month: "short" })} · ${formatRupiah(spending.daily[activeDay] ?? 0)}`
-                    : "Tap a bar"}
+                    : "Drag to explore"}
                 </p>
               </div>
               <div
                 key={`${cursor.year}-${cursor.month}`}
-                className="mt-4 flex h-32 items-end gap-[3px]"
-                role="list"
+                {...scrub}
+                aria-label="Daily spending"
+                aria-valuetext={
+                  activeDay === null
+                    ? "Use the arrow keys to read each day"
+                    : `Day ${activeDay + 1}: ${formatRupiah(spending.daily[activeDay] ?? 0)}`
+                }
+                className="mt-6 flex h-36 cursor-pointer touch-pan-y items-end rounded-xl"
               >
                 {spending.daily.map((amount, index) => (
-                  <button
-                    key={index}
-                    type="button"
-                    role="listitem"
-                    aria-label={`Day ${index + 1}: ${formatRupiah(amount)}`}
-                    onClick={() => setActiveDay(activeDay === index ? null : index)}
-                    className="flex h-full min-w-0 flex-1 items-end"
-                  >
+                  <span key={index} className="flex h-full min-w-0 flex-1 items-end px-[1.5px]">
                     <span
                       className={cn(
-                        "bar-grow block w-full rounded-t-[4px] transition-colors duration-200",
-                        amount === 0
-                          ? "h-[3px] bg-muted"
-                          : activeDay === index
-                            ? "bg-foreground"
-                            : "bg-accent/80",
+                        "bar-grow block w-full rounded-t-[4px] transition-[background-color,opacity] duration-150",
+                        activeDay === index
+                          ? "bg-foreground"
+                          : amount === 0
+                            ? "bg-border"
+                            : "bg-accent",
+                        activeDay !== null && activeDay !== index && amount > 0 && "opacity-35",
                       )}
                       style={
                         {
                           "--i": index,
-                          height: amount ? `${Math.max(6, (amount / maxDaily) * 100)}%` : undefined,
+                          height: amount ? `${Math.max(6, (amount / maxDaily) * 100)}%` : "3px",
                         } as CSSProperties
                       }
                     />
-                  </button>
+                  </span>
                 ))}
               </div>
-              <div className="mt-2 flex justify-between text-[11px] font-semibold text-subtle">
+              <div className="mt-2 flex justify-between text-[12px] text-subtle">
                 <span>1</span>
                 <span>{Math.ceil(spending.daily.length / 2)}</span>
                 <span>{spending.daily.length}</span>
               </div>
             </section>
 
-            <section className="surface-card enter-card mt-4 p-5" aria-label="By meal type">
+            <section className="surface-card enter-card mt-4 p-6" aria-label="By meal type">
               <h2 className="text-[17px] font-bold">By meal</h2>
               <div className="mt-4 space-y-3">
                 {spending.byType.map((entry) => (
@@ -359,7 +369,7 @@ function SpendingPage() {
             </section>
 
             {spending.topPlaces.length ? (
-              <section className="surface-card enter-card mt-4 p-5" aria-label="Top places">
+              <section className="surface-card enter-card mt-4 p-6" aria-label="Top places">
                 <h2 className="text-[17px] font-bold">Where it went</h2>
                 <ol className="stagger-in mt-3 divide-y divide-border/70">
                   {spending.topPlaces.map((place, index) => (
@@ -387,7 +397,7 @@ function SpendingPage() {
             ) : null}
 
             {spending.priciest.length ? (
-              <section className="surface-card enter-card mt-4 p-5" aria-label="Priciest meals">
+              <section className="surface-card enter-card mt-4 p-6" aria-label="Priciest meals">
                 <h2 className="text-[17px] font-bold">Biggest treats</h2>
                 <div className="stagger-in mt-3 space-y-2">
                   {spending.priciest.map((meal, index) => (

@@ -27,6 +27,7 @@ const mobileDestinations = [
 // Every route renders its own shell, so the bar remembers where its pill was
 // and slides it from there on the next page.
 let lastTab = -1;
+const MEMORIES_PAGES = ["/recap", "/spending", "/map", "/wishlist", "/albums", "/search"];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -59,9 +60,16 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener(ADD_MEAL_EVENT, openAddMeal);
   }, []);
 
-  const activeTab = mobileDestinations.findIndex(({ to }) =>
-    to === "/profile" ? isActive(to) || pathname.startsWith("/settings") : isActive(to),
+  // Pages inside a section keep its tab lit, so it is clear where you are.
+  const ownTab = mobileDestinations.findIndex(({ to }) =>
+    to === "/profile"
+      ? isActive(to) || pathname.startsWith("/settings")
+      : to === "/memories"
+        ? isActive(to) || MEMORIES_PAGES.some((page) => pathname.startsWith(page))
+        : isActive(to),
   );
+  const [openedFrom] = useState(() => (lastTab >= 0 ? lastTab : 2));
+  const activeTab = ownTab < 0 && pathname.startsWith("/meal/") ? openedFrom : ownTab;
 
   // Only recorded on mount: the outgoing page sees the new path too, before it leaves.
   const [mountedTab] = useState(activeTab);
@@ -128,16 +136,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
         </aside>
 
-        <main className="w-full min-w-0 max-w-full flex-1 overflow-x-hidden pb-28">{children}</main>
+        <main className="w-full min-w-0 max-w-full flex-1 overflow-x-hidden pb-32">{children}</main>
       </div>
 
       {/* Mobile bottom nav */}
       <nav
         aria-label="Primary navigation"
-        className="app-nav fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(14px,env(safe-area-inset-bottom))]"
+        className="app-nav fixed inset-x-0 bottom-0 z-40 px-5 pb-[max(14px,env(safe-area-inset-bottom))]"
       >
         <div className="mx-auto flex max-w-[430px] items-center gap-2.5">
-          <div className="grid min-h-[64px] min-w-0 flex-1 grid-cols-4 relative rounded-[28px] border border-border bg-card/95 p-2 shadow-[var(--shadow-card)] backdrop-blur-2xl">
+          <div className="relative flex min-h-[64px] min-w-0 flex-1 rounded-[32px] border border-border bg-card p-2 shadow-[var(--shadow-card)]">
             <span
               aria-hidden
               className="nav-indicator"
@@ -150,7 +158,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               }
             />
             {mobileDestinations.map((d, index) => (
-              <NavItem key={d.to} {...d} active={index === activeTab} />
+              <NavItem key={d.to} {...d} active={index === activeTab} was={index === previousTab} />
             ))}
           </div>
           <button
@@ -159,7 +167,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             aria-label={addOpen ? "Close add meal" : "Add a meal"}
             aria-expanded={addOpen}
             aria-haspopup="dialog"
-            className="add-button press grid size-14 shrink-0 touch-manipulation place-items-center rounded-full border border-border bg-card/95 text-foreground shadow-[var(--shadow-card)] backdrop-blur-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            data-sound={addOpen ? "close" : "open"}
+            className="add-button press grid size-[64px] shrink-0 touch-manipulation place-items-center rounded-full border border-border bg-card text-foreground shadow-[var(--shadow-card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <Plus className="size-7" strokeWidth={1.9} />
           </button>
@@ -176,22 +185,31 @@ function NavItem({
   label,
   icon: Icon,
   active,
+  was,
 }: {
   to: string;
   label: string;
   icon: LucideIcon;
   active: boolean;
+  /** Was the active tab on the page before, so it gives its width back. */
+  was: boolean;
 }) {
   return (
     <Link
       to={to}
       aria-label={label}
+      aria-current={active ? "page" : undefined}
+      data-tab={to}
+      data-active={active}
+      data-was={was}
+      data-sound="tab"
       className={cn(
-        "nav-item relative flex min-h-12 min-w-12 touch-manipulation flex-col items-center justify-center gap-1 rounded-[20px] text-[10px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        "nav-item relative flex min-h-12 min-w-0 touch-manipulation items-center justify-center gap-2 rounded-full text-[13px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         active ? "text-foreground" : "text-muted-foreground",
       )}
     >
-      <Icon className={cn("size-[21px]", active && "text-accent")} strokeWidth={2} />
+      <Icon className={cn("size-[21px] shrink-0", active && "text-accent")} strokeWidth={1.9} />
+      {active ? <span className="nav-label">{label}</span> : null}
     </Link>
   );
 }
@@ -210,8 +228,8 @@ export function PageHeader({
   eyebrow?: ReactNode;
 }) {
   return (
-    <header className="flex min-w-0 items-start justify-between gap-3 pt-7 pb-6">
-      <div className="flex min-w-0 flex-1 items-start gap-3">
+    <header className="flex min-w-0 items-start justify-between gap-3 pt-8 pb-8">
+      <div className="flex min-w-0 flex-1 items-start gap-4">
         {left ? <div className="shrink-0">{left}</div> : null}
         <div className="min-w-0 flex-1">
           {eyebrow}
@@ -219,7 +237,9 @@ export function PageHeader({
             {title}
           </h1>
           {subtitle ? (
-            <p className="mt-2 max-w-xl text-[15px] leading-6 text-muted-foreground">{subtitle}</p>
+            <p className="mt-2.5 max-w-xl text-[15px] leading-6 text-muted-foreground">
+              {subtitle}
+            </p>
           ) : null}
         </div>
       </div>
@@ -230,6 +250,6 @@ export function PageHeader({
 
 export function Page({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto w-full min-w-0 max-w-full overflow-x-hidden px-4 pb-12">{children}</div>
+    <div className="mx-auto w-full min-w-0 max-w-full overflow-x-hidden px-5 pb-16">{children}</div>
   );
 }

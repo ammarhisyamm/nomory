@@ -1,12 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import {
   ArrowLeft,
   Crop,
   Heart,
   Loader2,
-  MapPin,
   Pencil,
+  Plus,
   RefreshCw,
   Share2,
   Star,
@@ -35,6 +35,8 @@ import {
 } from "@/lib/meals";
 import { ConfirmSheet } from "@/components/sheet";
 import { useGoBack } from "@/hooks/use-go-back";
+import { formatRupiah } from "@/lib/spending";
+import { playSound } from "@/lib/sound";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/meal/$id")({
@@ -67,6 +69,8 @@ function MealDetailPage() {
   const [studioOpen, setStudioOpen] = useState(false);
   const [favoriteOverride, setFavoriteOverride] = useState<boolean | null>(null);
   const [heartBurst, setHeartBurst] = useState(0);
+  const [ratingOverride, setRatingOverride] = useState<number | null>(null);
+  const [rateCount, setRateCount] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
 
   if (!ready) {
@@ -168,6 +172,30 @@ function MealDetailPage() {
     }
   };
 
+  const rating = ratingOverride ?? meal.rating;
+  const rate = async (star: number) => {
+    // Tapping the current rating clears it, as in the form.
+    const next = star === rating ? 0 : star;
+    setRatingOverride(next);
+    setRateCount((count) => count + 1);
+    try {
+      await saveMeal({ ...meal, rating: next, updatedAt: Date.now() });
+    } catch {
+      toast.error("Couldn’t save your rating. Try again.", { title: "Not updated" });
+    } finally {
+      setRatingOverride(null);
+    }
+  };
+
+  const items = (meal.menuItems ?? []).filter((item) => item.name);
+  // A single item that only repeats the title adds nothing.
+  const menu = items.length === 1 && items[0]?.name === meal.mealName ? [] : items;
+  const missing = [
+    meal.note ? null : "note",
+    meal.location ? null : "place",
+    meal.price ? null : "price",
+  ].filter((item) => item !== null);
+
   const applyStudio = async (result: StudioResult) => {
     try {
       await saveMeal({
@@ -204,7 +232,10 @@ function MealDetailPage() {
     if (!meal) return;
     try {
       await removeMeal(meal.id);
-      toast.success("This meal is no longer in your diary.", { title: "Memory removed" });
+      toast.success("This meal is no longer in your diary.", {
+        title: "Memory removed",
+        sound: "remove",
+      });
       goBack();
     } catch {
       toast.error("Couldn’t delete this memory. Try again.", { title: "Memory not removed" });
@@ -260,105 +291,149 @@ function MealDetailPage() {
           }}
         />
 
-        <PageHeader
-          title={meal.mealName || typeLabel}
-          subtitle={typeLabel}
-          left={
+        {/* Stays reachable while the photo scrolls away. */}
+        <div className="pointer-events-none fixed inset-x-0 top-0 z-30 px-5 pt-[max(18px,env(safe-area-inset-top))]">
+          <div className="mx-auto flex max-w-[390px] justify-between">
             <button
               type="button"
               aria-label="Back"
               onClick={goBack}
-              className="press grid size-11 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
+              className="press pointer-events-auto grid size-12 place-items-center rounded-full bg-card/90 shadow-[var(--shadow-pill)] backdrop-blur-xl"
             >
-              <ArrowLeft className="size-[19px]" strokeWidth={1.9} />
+              <ArrowLeft className="size-5" strokeWidth={1.8} />
             </button>
-          }
-        />
+            <button
+              type="button"
+              data-sound={isFavorite ? "tap" : "like"}
+              onClick={toggleFavorite}
+              aria-pressed={isFavorite}
+              aria-label={isFavorite ? "Remove from favourites" : "Add to favourites"}
+              className="press pointer-events-auto relative grid size-12 place-items-center rounded-full bg-card/90 shadow-[var(--shadow-pill)] backdrop-blur-xl"
+            >
+              {heartBurst > 0 && isFavorite ? (
+                <span key={`ring-${heartBurst}`} aria-hidden className="heart-ring" />
+              ) : null}
+              <Heart
+                key={heartBurst}
+                className={cn("size-[21px]", heartBurst > 0 && isFavorite && "heart-pop")}
+                fill={isFavorite ? "currentColor" : "none"}
+                strokeWidth={1.8}
+              />
+            </button>
+          </div>
+        </div>
 
-        <section className="surface-card relative !rounded-[30px] p-2.5">
-          <button
-            type="button"
-            onClick={toggleFavorite}
-            aria-pressed={isFavorite}
-            aria-label={isFavorite ? "Remove from favourites" : "Add to favourites"}
-            className={cn(
-              "press absolute right-5 top-5 z-10 grid size-11 place-items-center rounded-full shadow-[var(--shadow-pill)]",
-              "bg-card/90 backdrop-blur",
-              isFavorite ? "text-foreground" : "text-subtle",
-            )}
-          >
-            <Heart
-              key={heartBurst}
-              className={cn("size-[20px]", heartBurst > 0 && isFavorite && "heart-pop")}
-              fill={isFavorite ? "currentColor" : "none"}
-              strokeWidth={2}
-            />
-          </button>
-          <div
-            data-meal-photo={meal.id}
-            className={cn(
-              "relative grid place-items-center overflow-hidden rounded-[22px] bg-accent-soft",
-              framed ? "py-8" : "aspect-square",
-            )}
-          >
+        <div
+          data-meal-photo={meal.id}
+          onDoubleClick={() => {
+            playSound("like");
+            if (isFavorite) setHeartBurst((count) => count + 1);
+            else void toggleFavorite();
+          }}
+          className="relative -mx-5 grid aspect-[1/1.06] touch-manipulation place-items-center overflow-hidden rounded-b-[40px] bg-muted"
+        >
+          <div className="meal-hero grid size-full place-items-center">
             <FoodSticker
               src={mealImage(meal)}
               shape={meal.stickerShape}
               fallbackSrc={mealImageFallback(meal)}
               alt={meal.mealName || "Saved meal"}
               className={cn(
-                framed ? "size-60" : "size-full !border-0 !shadow-none",
+                framed ? "size-64" : "size-full !border-0 !shadow-none",
                 replacing && "opacity-50",
               )}
               rounded="rounded-none"
             />
-            {replacing ? (
-              <span className="absolute inset-0 grid place-items-center">
-                <Loader2 className="size-8 animate-spin text-accent" strokeWidth={2} />
-              </span>
-            ) : null}
           </div>
-        </section>
+          {heartBurst > 0 && isFavorite ? (
+            <Heart
+              key={`big-${heartBurst}`}
+              aria-hidden
+              className="big-heart absolute size-24 text-white"
+              fill="currentColor"
+              strokeWidth={0}
+            />
+          ) : null}
+          {replacing ? (
+            <span className="absolute inset-0 grid place-items-center">
+              <Loader2 className="size-8 animate-spin text-accent" strokeWidth={2} />
+            </span>
+          ) : null}
+        </div>
 
-        <section className="surface-card stagger-in mt-4 p-5" aria-label="Meal details">
-          <div className="grid grid-cols-2 gap-x-4 gap-y-5">
-            <DetailItem label="Date" value={formatDateLabel(meal.mealDate)} />
-            <DetailItem label="Time" value={formatTimeLabel(meal.mealTime)} />
-            <DetailItem label="Price" value={meal.price ? formatPrice(meal.price) : "—"} />
-            <div>
-              <p className="text-[13px] text-subtle">Rating</p>
-              <div
-                className="mt-1 flex items-center gap-0.5 text-foreground"
-                aria-label={meal.rating ? `${meal.rating} out of 5 stars` : "Not rated"}
-              >
-                {meal.rating ? (
-                  Array.from({ length: 5 }, (_, index) => (
-                    <Star
-                      key={index}
-                      className="size-4"
-                      fill={index < meal.rating ? "currentColor" : "none"}
-                      strokeWidth={1.8}
-                    />
-                  ))
-                ) : (
-                  <span className="text-[15px] text-subtle">—</span>
-                )}
-              </div>
+        <header className="stagger-in px-1 pt-9">
+          <h1 className="text-[32px] leading-[1.12] font-medium break-words">
+            {meal.mealName || typeLabel}
+          </h1>
+          <p className="mt-3 text-[15px] leading-6 text-muted-foreground">
+            {meal.mealName ? `${typeLabel} · ` : ""}
+            {formatDateLabel(meal.mealDate)} · {formatTimeLabel(meal.mealTime)}
+          </p>
+          {meal.note ? (
+            <p className="mt-6 text-[18px] leading-[1.55] tracking-[-0.01em]">{meal.note}</p>
+          ) : null}
+        </header>
+
+        <section className="surface-card stagger-in mt-9 px-6 py-2" aria-label="Meal details">
+          <div className="flex min-h-[72px] items-center justify-between gap-4">
+            <p className="text-[15px] text-muted-foreground">
+              {rating ? "Your rating" : "Rate it"}
+            </p>
+            <div className="-mr-2 flex" role="radiogroup" aria-label="Rate this meal">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  role="radio"
+                  data-sound={`note-${star}`}
+                  aria-checked={rating === star}
+                  aria-label={`${star} out of 5 stars`}
+                  onClick={() => rate(star)}
+                  className="press grid h-11 w-9 place-items-center"
+                >
+                  <Star
+                    key={star <= rating ? `on-${rateCount}` : "off"}
+                    className={cn("size-[22px]", rateCount > 0 && star <= rating && "star-pop")}
+                    style={{ "--i": star } as CSSProperties}
+                    fill={star <= rating ? "currentColor" : "none"}
+                    strokeWidth={1.6}
+                  />
+                </button>
+              ))}
             </div>
           </div>
-          <hr className="my-5 border-border" />
-          <p className="mb-1 text-[13px] text-subtle">Note</p>
-          <p className={cn("text-[15px] leading-[1.5]", !meal.note && "text-subtle")}>
-            {meal.note || "No note added"}
-          </p>
-          <hr className="my-5 border-border" />
-          <p className="text-[13px] text-subtle">Location</p>
-          <p className={cn("mt-1 truncate text-[15px]", !meal.location && "text-subtle")}>
-            {meal.location || "No location added"}
-          </p>
+          {meal.price ? <DetailRow label="Price" value={formatRupiah(meal.price)} /> : null}
+          {meal.location ? <DetailRow label="Place" value={meal.location} /> : null}
+          {menu.length > 0 ? (
+            <div className="border-t border-border py-5">
+              <p className="text-[15px] text-muted-foreground">Ordered</p>
+              <ul className="mt-3 space-y-2.5">
+                {menu.map((item, index) => (
+                  <li key={index} className="flex justify-between gap-4 text-[15px]">
+                    <span className="min-w-0 break-words">{item.name}</span>
+                    {item.price ? (
+                      <span className="shrink-0 text-muted-foreground tabular-nums">
+                        {formatRupiah(item.price)}
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {missing.length > 0 ? (
+            <button
+              type="button"
+              onClick={startEdit}
+              className="press flex min-h-[64px] w-full items-center gap-2 border-t border-border text-left text-[15px] text-muted-foreground"
+            >
+              <Plus className="size-[18px]" strokeWidth={1.8} />
+              Add a {missing.join(", ").replace(/, (\w+)$/, " or $1")}
+            </button>
+          ) : null}
         </section>
 
-        <div className="mt-4 grid gap-2">
+        <div className="mt-8 grid gap-4">
           <button
             type="button"
             onClick={share}
@@ -390,7 +465,7 @@ function MealDetailPage() {
           <button
             type="button"
             onClick={() => setDeleteOpen(true)}
-            className="press flex h-14 items-center justify-center gap-2 rounded-full bg-destructive/8 text-[15px] font-semibold text-destructive"
+            className="press mx-auto flex h-12 items-center justify-center gap-2 rounded-full px-6 text-[14.5px] font-medium text-destructive"
           >
             <Trash2 className="size-[18px]" strokeWidth={1.7} />
             Delete memory
@@ -447,15 +522,11 @@ function MealAction({
   );
 }
 
-function DetailItem({ label, value }: { label: string; value: string }) {
+function DetailRow({ label, value }: { label: string; value: string }) {
   return (
-    <div>
-      <p className="text-[13px] text-subtle">{label}</p>
-      <p className="mt-1 text-[15px]">{value}</p>
+    <div className="flex min-h-[64px] items-center justify-between gap-6 border-t border-border py-4 text-[15px]">
+      <p className="shrink-0 text-muted-foreground">{label}</p>
+      <p className="min-w-0 text-right font-medium break-words">{value}</p>
     </div>
   );
-}
-
-function formatPrice(value: number) {
-  return new Intl.NumberFormat("id-ID").format(value);
 }

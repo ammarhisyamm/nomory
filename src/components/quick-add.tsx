@@ -54,7 +54,7 @@ export function QuickAdd({
   return (
     <div className="quick-add" data-state={open ? "open" : "closed"}>
       <div aria-hidden className="quick-add-veil fixed inset-0 z-30" onClick={onClose} />
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-[calc(max(14px,env(safe-area-inset-bottom))+76px)]">
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-5 pb-[calc(max(14px,env(safe-area-inset-bottom))+78px)]">
         <div className="mx-auto flex max-w-[430px] justify-end">
           <div
             ref={panelRef}

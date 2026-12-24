@@ -28,6 +28,7 @@ export function SegmentedTabs<T extends string>({
         <button
           key={option.value}
           type="button"
+          data-sound="tab"
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
         >

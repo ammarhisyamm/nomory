@@ -16,6 +16,7 @@ import {
   useMeals,
   type Meal,
 } from "@/lib/meals";
+import { formatRupiah } from "@/lib/spending";
 
 export const Route = createFileRoute("/memories")({
   head: () => ({
@@ -86,19 +87,19 @@ function MemoriesPage() {
           </div>
         ) : null}
 
-        <section className="mt-7">
+        <section className="mt-2">
           <div className="stat-row px-1">
-            <SummaryStat label="Meals saved" value={`${meals.length}`} />
-            <SummaryStat label="Days logged" value={`${loggedDays}`} />
+            <SummaryStat label="Meals" value={`${meals.length}`} />
+            <SummaryStat label="Days" value={`${loggedDays}`} />
             <SummaryStat
-              label="Total spent"
-              value={formatRupiah(totalSpend)}
-              title={formatRupiahFull(totalSpend)}
+              label="Spent"
+              value={formatRupiah(totalSpend, true)}
+              title={formatRupiah(totalSpend)}
             />
           </div>
           <ExploreTiles photos={meals.slice(0, 3).map(mealThumb)} />
 
-          <div className="mt-11 space-y-10">
+          <div className="mt-14 space-y-14">
             {groups.map(([date, items]) => (
               <DayGroup
                 key={date}
@@ -127,8 +128,8 @@ function DayGroup({
   selectedMealId: string | null;
   onSelectMeal: (meal: Meal, origin: DOMRect) => void;
 }) {
-  const previews = items.length > 4 ? items.slice(0, 3) : items;
-  const overflow = items.length > 4 ? items.length - 3 : 0;
+  const previews = items.length > 3 ? items.slice(0, 2) : items;
+  const overflow = items.length > 3 ? items.length - 2 : 0;
   const names = items
     .slice(0, 3)
     .map((meal) => meal.mealName || "Saved meal")
@@ -140,7 +141,7 @@ function DayGroup({
         to="/memories/$date"
         params={{ date }}
         aria-label={`Open memories from ${formatDateLabel(date, { dateStyle: "full" })}`}
-        className="press mb-4 flex items-center justify-between gap-3 text-left"
+        className="press mb-5 flex items-center justify-between gap-3 text-left"
       >
         <h3 className="text-[15px] font-semibold tracking-[-0.01em]">
           {date === toDateKey(new Date())
@@ -178,7 +179,7 @@ function DayGroup({
           </Link>
         ) : null}
       </div>
-      <p className="mt-4 truncate text-[14px] text-muted-foreground">
+      <p className="mt-5 truncate text-[14.5px] text-muted-foreground">
         {names || "Saved meals"}
         {items.length > 3 ? " …" : ""}
       </p>
@@ -200,6 +201,7 @@ function FlipMealPreview({
       type="button"
       className="memory-thumb-button memory-print press text-left"
       data-selected={selected}
+      data-sound="swoosh"
       onClick={(event) => onSelect(event.currentTarget.getBoundingClientRect())}
       aria-label={`Open ${meal.mealName || "saved meal"} details`}
     >
@@ -312,7 +314,7 @@ function MemoryFlipDialog({
             <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-y border-border/70 py-4">
               <DetailCell label="Date" value={formatDateLabel(meal.mealDate)} />
               <DetailCell label="Time" value={formatTimeLabel(meal.mealTime)} />
-              <DetailCell label="Price" value={meal.price ? formatPrice(meal.price) : "—"} />
+              <DetailCell label="Price" value={meal.price ? formatRupiah(meal.price) : "—"} />
               <div>
                 <p className="text-[11px] font-semibold text-muted-foreground">Rating</p>
                 <div
@@ -373,26 +375,4 @@ function SummaryStat({ label, value, title }: { label: string; value: string; ti
       </p>
     </div>
   );
-}
-
-/** Short form ("Rp 854 rb") so the total always fits its column. */
-function formatRupiah(value: number) {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(value);
-}
-
-function formatRupiahFull(value: number) {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
-function formatPrice(value: number) {
-  return new Intl.NumberFormat("id-ID").format(value);
 }

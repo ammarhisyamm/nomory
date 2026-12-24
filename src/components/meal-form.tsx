@@ -260,6 +260,7 @@ export function MealForm({
                 key={star}
                 type="button"
                 role="radio"
+                data-sound={`note-${star}`}
                 aria-checked={values.rating === star}
                 aria-label={`${star} out of 5 stars`}
                 onClick={() => set("rating", values.rating === star ? 0 : star)}

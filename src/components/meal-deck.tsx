@@ -1,6 +1,7 @@
 import { useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { Heart } from "lucide-react";
+import { playSound } from "@/lib/sound";
 import { FoodSticker } from "@/components/food-sticker";
 import { MEAL_TYPES, formatTimeLabel, mealImage, mealImageFallback, type Meal } from "@/lib/meals";
 
@@ -41,6 +42,7 @@ export function MealDeck({ meals }: { meals: Meal[] }) {
     const next = meals[target];
     if (!next || target === index) return;
     deckRef.current?.style.setProperty("--from", `${from}px`);
+    playSound("swoosh");
     setLeaving({ id: meal.id, side });
     setFront(target);
     lastFrontId = next.id;
@@ -119,7 +121,7 @@ export function MealDeck({ meals }: { meals: Meal[] }) {
         })}
       </div>
 
-      <div key={meal.id} className="mt-5 px-1.5" aria-live="polite">
+      <div key={meal.id} className="mt-6 px-1.5" aria-live="polite">
         <div className="swap-in flex items-baseline justify-between gap-3">
           <p className="truncate text-[19px] font-semibold tracking-[-0.02em]">
             {meal.mealName || type}
@@ -152,6 +154,7 @@ export function MealDeck({ meals }: { meals: Meal[] }) {
               aria-label={`Show meal ${dot + 1} of ${count}`}
               aria-current={dot === index}
               onClick={() => show(dot)}
+              data-sound="none"
               className="carousel-dot"
             >
               <span />

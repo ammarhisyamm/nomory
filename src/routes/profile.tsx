@@ -49,7 +49,7 @@ function ProfilePage() {
         />
 
         <section
-          className="surface-card flex flex-col items-center px-5 pt-8 pb-6 text-center"
+          className="surface-card flex flex-col items-center px-6 pt-10 pb-8 text-center"
           aria-label="Profile account"
         >
           {user?.picture ? (
@@ -72,7 +72,7 @@ function ProfilePage() {
               ? `@${user.username}`
               : user?.email || "Saved privately on this device."}
           </p>
-          <div className="stat-row mt-7 w-full">
+          <div className="stat-row mt-9 w-full">
             <ProfileStat label="Meals" value={meals.length} />
             <ProfileStat label="Days" value={new Set(meals.map((m) => m.mealDate)).size} />
             <ProfileStat label="Favourites" value={meals.filter((m) => m.favorite).length} />
@@ -101,7 +101,7 @@ function ProfilePage() {
           </a>
         ) : null}
 
-        <section className="mt-10" aria-labelledby="saved-meals-title">
+        <section className="mt-14" aria-labelledby="saved-meals-title">
           <div className="mb-4 flex items-center justify-between gap-4">
             <h2 id="saved-meals-title" className="text-[19px] font-semibold">
               Saved meals
@@ -150,7 +150,7 @@ function ProfileStat({ label, value }: { label: string; value: number }) {
   return (
     <div>
       <p className="text-[20px] leading-tight font-medium tabular-nums">{value}</p>
-      <p className="mt-0.5 truncate text-[12.5px] text-subtle">{label}</p>
+      <p className="mt-1.5 truncate text-[13px] text-subtle">{label}</p>
     </div>
   );
 }

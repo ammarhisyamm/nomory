@@ -12,8 +12,10 @@ import {
   LogOut,
   Save,
   Trash2,
+  Volume2,
 } from "lucide-react";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
+import { isSoundOn, playSound, setSoundOn } from "@/lib/sound";
 import { ConfirmSheet } from "@/components/sheet";
 import { getAuthStatus } from "@/lib/auth";
 import { toast } from "@/lib/feedback";
@@ -101,7 +103,7 @@ function SettingsPage() {
       <Page>
         <PageHeader
           title="Settings"
-          subtitle="Manage your account, privacy, and diary."
+          subtitle="Your account, privacy and diary."
           left={<BackToProfile />}
         />
         <SettingsGroup title="General">
@@ -145,6 +147,9 @@ function SettingsPage() {
             </div>
             <span className="text-[13px] text-muted-foreground">Account</span>
           </div>
+        </SettingsGroup>
+        <SettingsGroup title="Feel">
+          <SoundSetting />
         </SettingsGroup>
         <SettingsGroup title="Account">
           {user?.username ? (
@@ -231,6 +236,41 @@ function SettingsPage() {
   );
 }
 
+function SoundSetting() {
+  // Read after mounting: the server can't know this device's choice.
+  const [on, setOn] = useState(true);
+  useEffect(() => setOn(isSoundOn()), []);
+  const toggle = () => {
+    const next = !on;
+    setSoundOn(next);
+    setOn(next);
+    if (next) playSound("success");
+  };
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      data-sound="none"
+      onClick={toggle}
+      className="press flex w-full items-center gap-4 p-5 text-left"
+    >
+      <span className="grid size-7 shrink-0 place-items-center">
+        <Volume2 className="size-5" strokeWidth={1.6} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-semibold">Sounds & vibration</span>
+        <span className="mt-1 block text-[13px] leading-5 text-muted-foreground">
+          Quiet clicks and notes as you use the app.
+        </span>
+      </span>
+      <span aria-hidden className="toggle" data-on={on}>
+        <span />
+      </span>
+    </button>
+  );
+}
+
 function BackToProfile() {
   return (
     <Link
@@ -286,7 +326,7 @@ function SettingsGroup({
   danger?: boolean;
 }) {
   return (
-    <section className="mt-7" aria-label={title}>
+    <section className="mt-10" aria-label={title}>
       <h2
         className={`mb-3 px-1 text-[14px] font-medium ${danger ? "text-destructive" : "text-muted-foreground"}`}
       >

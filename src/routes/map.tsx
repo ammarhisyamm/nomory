@@ -82,7 +82,7 @@ function MapPage() {
         />
 
         <div
-          className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1"
+          className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1"
           role="group"
           aria-label="Show"
         >
@@ -419,7 +419,7 @@ function PinSheet({ pin, onClose }: { pin: Pin; onClose: () => void }) {
 
 function MealStrip({ meals }: { meals: Meal[] }) {
   return (
-    <div className="no-scrollbar -mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-1">
+    <div className="no-scrollbar -mx-5 mt-3 flex gap-3 overflow-x-auto px-5 pb-1">
       {meals.slice(0, 12).map((meal) => (
         <Link
           key={meal.id}

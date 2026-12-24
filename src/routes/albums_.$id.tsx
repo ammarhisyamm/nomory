@@ -176,7 +176,7 @@ function AlbumPage() {
             ) : null}
           </div>
           <div
-            className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4"
+            className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5"
             role="group"
             aria-label="Show meals from"
           >

@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import type { FeedbackKind } from "@/lib/feedback";
+import { playSound, type SoundName } from "@/lib/sound";
 import { Sheet } from "./sheet";
 import { StatusIcon } from "./status-icon";
 
-type Feedback = { kind: FeedbackKind; message: string; title: string };
+type Feedback = { kind: FeedbackKind; message: string; title: string; sound?: SoundName };
 
 const TOAST_MS = 3600;
 
@@ -24,9 +25,11 @@ export function FeedbackModal() {
       const detail = (event as CustomEvent<Feedback>).detail;
       if (detail.kind === "error" || detail.kind === "warning") {
         setToast(null);
+        playSound("error");
         setProblem(detail);
         return;
       }
+      playSound(detail.sound ?? "success");
       setLeaving(false);
       setToast({ ...detail, id: ++id });
     };

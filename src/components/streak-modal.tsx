@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Share2 } from "lucide-react";
 import { toast } from "@/lib/feedback";
+import { playSound, type SoundName } from "@/lib/sound";
+import { RollingNumber } from "./rolling-number";
 import { Sheet } from "./sheet";
 
 export function StreakModal() {
@@ -14,6 +16,19 @@ export function StreakModal() {
     window.addEventListener("nomory:streak", onStreak);
     return () => window.removeEventListener("nomory:streak", onStreak);
   }, []);
+
+  // One note per lit day, climbing towards today.
+  useEffect(() => {
+    if (days === null) return;
+    const lit = Math.min(days, 5);
+    const timers = Array.from({ length: lit }, (_, index) =>
+      window.setTimeout(
+        () => playSound(`note-${5 - lit + index + 1}` as SoundName),
+        360 + index * 90,
+      ),
+    );
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [days]);
 
   const close = () => setDays(null);
   const count = days ?? 0;
@@ -47,8 +62,8 @@ export function StreakModal() {
   return (
     <Sheet open={days !== null} onClose={close} labelledBy="streak-title" layer="z-[110]">
       <div className="pt-6 pb-7 text-center">
-        <p className="text-[84px] leading-none font-medium tracking-[-0.05em] tabular-nums">
-          {count}
+        <p className="text-[84px] leading-none font-medium tracking-[-0.05em]">
+          <RollingNumber value={String(count)} />
         </p>
         <h2 id="streak-title" className="mt-3 text-[22px] font-semibold">
           {unit} in a row
@@ -60,7 +75,10 @@ export function StreakModal() {
       <div className="surface-card grid grid-cols-7 p-4" aria-hidden>
         {week.map((day, index) => (
           <span key={index} className="grid justify-items-center gap-3">
-            <span className={`h-8 w-[3px] rounded-full ${day.on ? "bg-accent" : "bg-border"}`} />
+            <span
+              className={`h-9 w-[3px] rounded-full ${day.on ? "week-mark bg-accent" : "bg-border"}`}
+              style={{ "--i": index } as CSSProperties}
+            />
             <span className="text-[11.5px] text-subtle">{day.label}</span>
           </span>
         ))}
