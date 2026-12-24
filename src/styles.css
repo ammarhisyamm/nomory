@@ -2107,75 +2107,29 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  container-type: size;
   border-radius: inherit;
   isolation: isolate;
-  transition: background-color 900ms var(--ease-out);
 }
 
-@property --blob-color {
-  syntax: "<color>";
-  inherits: false;
-  initial-value: transparent;
-}
-
-/* Soft radial falloff instead of filter: blur(), so it stays cheap to paint. */
-.grain-blob {
+.grain-image {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: calc(var(--s) * 1.6cqmax);
-  aspect-ratio: 1;
-  border-radius: 9999px;
-  background: radial-gradient(
-    closest-side,
-    var(--blob-color) 0%,
-    color-mix(in oklab, var(--blob-color) 82%, transparent) 30%,
-    color-mix(in oklab, var(--blob-color) 45%, transparent) 58%,
-    color-mix(in oklab, var(--blob-color) 14%, transparent) 80%,
-    transparent 100%
-  );
-  transform: translate(
-    calc(var(--x) * 1cqw - var(--s) * 0.3cqmax),
-    calc(var(--y) * 1cqh - var(--s) * 0.3cqmax)
-  );
-  transition:
-    transform 1100ms var(--ease-out),
-    --blob-color 900ms var(--ease-out),
-    width 1100ms var(--ease-out);
-  will-change: transform;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.grain-drift .grain-blob {
-  animation: grain-drift 14s ease-in-out infinite alternate;
-}
-.grain-drift .grain-blob:nth-child(2) {
-  animation-duration: 17s;
-  animation-delay: -6s;
-}
-.grain-drift .grain-blob:nth-child(3) {
-  animation-duration: 21s;
-  animation-delay: -11s;
-}
-
-.grain-noise {
-  position: absolute;
-  inset: -50%;
-  opacity: 0.32;
-  mix-blend-mode: overlay;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-  background-size: 240px;
+/* A very slow drift keeps the background alive without drawing attention. */
+.grain-drift .grain-image {
+  animation: grain-drift 18s ease-in-out infinite alternate;
 }
 
 @keyframes grain-drift {
   from {
-    translate: -4cqw -3cqh;
-    scale: 1;
+    transform: scale(1.04) translate(-1%, -1%);
   }
   to {
-    translate: 5cqw 4cqh;
-    scale: 1.08;
+    transform: scale(1.1) translate(1.5%, 1%);
   }
 }
 

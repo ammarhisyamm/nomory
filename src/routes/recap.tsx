@@ -354,8 +354,6 @@ function periodDays(period: RecapPeriod) {
   return Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1;
 }
 
-const TILE_PALETTES: GrainName[] = ["midnight", "sea", "ember", "moss"];
-
 function StatTile({
   icon: Icon,
   label,
@@ -398,8 +396,7 @@ function StatTile({
             {label}
           </span>
         </span>
-        <span className="flip-face flip-face-back relative block overflow-hidden rounded-lg p-4 text-white shadow-[var(--shadow-card)]">
-          <GrainGradient palette={TILE_PALETTES[index % TILE_PALETTES.length]!} drift={false} />
+        <span className="flip-face flip-face-back relative block overflow-hidden rounded-lg bg-foreground p-4 text-background shadow-[var(--shadow-card)]">
           <span className="relative flex h-full flex-col justify-between gap-2">
             <span className="text-[11px] font-bold tracking-[0.14em] uppercase opacity-70">
               {label}
@@ -868,7 +865,7 @@ function RecapStories({
               <Link
                 to="/memories"
                 onClick={onClose}
-                className="press pop-in flex min-h-12 flex-1 items-center justify-center rounded-full bg-white/20 text-[15px] font-bold text-white backdrop-blur"
+                className="press pop-in flex min-h-12 flex-1 items-center justify-center rounded-full bg-black/30 text-[15px] font-bold text-white backdrop-blur"
               >
                 See memories
               </Link>

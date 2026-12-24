@@ -362,7 +362,15 @@ function paintGrain(ctx: CanvasRenderingContext2D, opacity: number) {
   ctx.restore();
 }
 
-function paintBackground(ctx: CanvasRenderingContext2D) {
+function paintBackground(ctx: CanvasRenderingContext2D, backdrop?: HTMLImageElement | null) {
+  if (backdrop) {
+    // Codex-generated grain gradient, cropped to fill the 9:16 card.
+    const scale = Math.max(WIDTH / backdrop.width, HEIGHT / backdrop.height);
+    const w = backdrop.width * scale;
+    const h = backdrop.height * scale;
+    ctx.drawImage(backdrop, (WIDTH - w) / 2, (HEIGHT - h) / 2, w, h);
+    return;
+  }
   ctx.fillStyle = "#F6F1EC";
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   paintBlob(ctx, WIDTH * 0.92, 60, 980, [236, 90, 46], 0.62);
@@ -378,13 +386,16 @@ export async function renderRecapCard(recap: Recap): Promise<Blob> {
   const photos = await Promise.all(
     recap.collage.slice(0, 6).map((meal) => loadImage(mealThumb(meal) || mealImage(meal))),
   );
-  const logo = await loadImage("/icons/icon-192.png?v=3");
+  const [logo, backdrop] = await Promise.all([
+    loadImage("/icons/icon-192.png?v=3"),
+    loadImage("/recap-bg/bg-glow.jpg"),
+  ]);
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is unavailable");
-  paintBackground(ctx);
+  paintBackground(ctx, backdrop);
   const display = '"Baloo 2", "Satoshi", system-ui, sans-serif';
   const body = '"Satoshi", "Baloo 2", system-ui, sans-serif';
 
