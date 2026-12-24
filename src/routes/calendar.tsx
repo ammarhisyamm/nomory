@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useRef, useState, type TouchEvent } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type TouchEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
@@ -103,7 +103,10 @@ function CalendarPage() {
 
         <div className="min-w-0 max-w-full">
           <div className="mb-6 flex items-center justify-between gap-3">
-            <h2 className="font-display text-[18px] font-semibold capitalize">
+            <h2
+              key={toDateKey(cursor)}
+              className="swap-in font-display text-[18px] font-semibold capitalize"
+            >
               {cursor.toLocaleDateString(undefined, { month: "long", year: "numeric" })}
             </h2>
             <div className="flex items-center gap-2">
@@ -161,7 +164,7 @@ function CalendarPage() {
                   aria-pressed={isSelected}
                   aria-label={`${formatDateLabel(key)}, ${items.length} ${items.length === 1 ? "meal" : "meals"}`}
                   className={cn(
-                    "press relative grid aspect-square min-w-0 place-items-center rounded-full text-[13.5px] font-medium transition-shadow",
+                    "press relative grid aspect-square min-w-0 place-items-center rounded-full text-[13.5px] font-medium",
                     first
                       ? "text-white"
                       : "bg-card text-muted-foreground shadow-[inset_0_0_0_1px_var(--color-border)]",
@@ -195,8 +198,8 @@ function CalendarPage() {
           </div>
         </div>
 
-        <section key={selected} className="enter-card mt-10" aria-live="polite">
-          <h2 className="mb-4 text-[19px] font-semibold">{formatDateLabel(selected)}</h2>
+        <section key={selected} className="mt-10" aria-live="polite">
+          <h2 className="swap-in mb-4 text-[19px] font-semibold">{formatDateLabel(selected)}</h2>
           {dayMeals.length === 0 ? (
             <EmptyState
               kind="calendar"
@@ -211,14 +214,16 @@ function CalendarPage() {
             />
           ) : (
             <div className="space-y-3">
-              {dayMeals.map((meal) => (
+              {dayMeals.map((meal, index) => (
                 <Link
                   key={meal.id}
                   to="/meal/$id"
                   params={{ id: meal.id }}
-                  className="surface-card press enter-card flex items-center gap-4 p-4"
+                  style={{ "--i": index + 1 } as CSSProperties}
+                  className="surface-card press swap-in flex items-center gap-4 p-4"
                 >
                   <FoodSticker
+                    mealId={meal.id}
                     src={mealThumb(meal)}
                     shape={meal.stickerShape}
                     alt={meal.mealName || "Saved meal"}

@@ -229,7 +229,7 @@ function MealDetailPage() {
               </button>
             }
           />
-          <div className="w-full min-w-0 space-y-5">
+          <div className="swap-in w-full min-w-0 space-y-5">
             <MealForm values={values} onChange={setValues} />
             <button
               type="button"
@@ -275,14 +275,14 @@ function MealDetailPage() {
           }
         />
 
-        <section className="surface-card enter-card relative !rounded-[30px] p-2.5">
+        <section className="surface-card relative !rounded-[30px] p-2.5">
           <button
             type="button"
             onClick={toggleFavorite}
             aria-pressed={isFavorite}
             aria-label={isFavorite ? "Remove from favourites" : "Add to favourites"}
             className={cn(
-              "press absolute right-5 top-5 z-10 grid size-11 place-items-center rounded-full shadow-[var(--shadow-pill)] transition-colors duration-200",
+              "press absolute right-5 top-5 z-10 grid size-11 place-items-center rounded-full shadow-[var(--shadow-pill)]",
               "bg-card/90 backdrop-blur",
               isFavorite ? "text-foreground" : "text-subtle",
             )}
@@ -295,6 +295,7 @@ function MealDetailPage() {
             />
           </button>
           <div
+            data-meal-photo={meal.id}
             className={cn(
               "relative grid place-items-center overflow-hidden rounded-[22px] bg-accent-soft",
               framed ? "py-8" : "aspect-square",
@@ -319,7 +320,7 @@ function MealDetailPage() {
           </div>
         </section>
 
-        <section className="surface-card mt-4 p-5" aria-label="Meal details">
+        <section className="surface-card stagger-in mt-4 p-5" aria-label="Meal details">
           <div className="grid grid-cols-2 gap-x-4 gap-y-5">
             <DetailItem label="Date" value={formatDateLabel(meal.mealDate)} />
             <DetailItem label="Time" value={formatTimeLabel(meal.mealTime)} />

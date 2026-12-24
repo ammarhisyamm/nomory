@@ -1,5 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { AddMealDrawer } from "@/components/add-meal-drawer";
+import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/app-shell";
 
 export const Route = createFileRoute("/add")({
@@ -20,12 +19,7 @@ export const Route = createFileRoute("/add")({
   component: AddMealPage,
 });
 
+/** The shell opens the add-meal popover by itself on this path. */
 function AddMealPage() {
-  const navigate = useNavigate();
-
-  return (
-    <AppShell>
-      <AddMealDrawer open onClose={() => navigate({ to: "/" })} />
-    </AppShell>
-  );
+  return <AppShell>{null}</AppShell>;
 }

@@ -12,6 +12,7 @@ export function FoodSticker({
   className,
   rounded = "rounded-[26px]",
   shape,
+  mealId,
 }: {
   src: string;
   fallbackSrc?: string;
@@ -20,6 +21,8 @@ export function FoodSticker({
   rounded?: string;
   /** Custom frame chosen by the user. "rounded" / undefined keeps `rounded`. */
   shape?: StickerShape | undefined;
+  /** Set where tapping the photo opens its meal, so it can grow into the meal page. */
+  mealId?: string;
 }) {
   const [failed, setFailed] = useState(false);
   const [fallbackFailed, setFallbackFailed] = useState(false);
@@ -57,6 +60,7 @@ export function FoodSticker({
         role="img"
         aria-label={alt || undefined}
         aria-hidden={alt ? undefined : true}
+        data-meal-photo={mealId}
         className={cn("sticker-mask pop-in size-24", `sticker-mask-${shape}`, className)}
       >
         <span aria-hidden />
@@ -72,6 +76,7 @@ export function FoodSticker({
       alt={alt}
       loading="lazy"
       onError={onError}
+      data-meal-photo={mealId}
       className={cn(
         "food-sticker pop-in size-24 object-cover transition-[border-radius] duration-300",
         shapeClass,

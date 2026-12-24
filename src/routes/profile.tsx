@@ -130,6 +130,7 @@ function ProfilePage() {
                   className="press aspect-square overflow-hidden rounded-[16px] bg-muted"
                 >
                   <FoodSticker
+                    mealId={meal.id}
                     src={mealThumb(meal)}
                     fallbackSrc={meal.processedImage || meal.originalImage}
                     alt={meal.mealName || "Saved meal"}

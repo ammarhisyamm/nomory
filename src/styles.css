@@ -526,6 +526,7 @@
     transform 320ms cubic-bezier(0.3, 1.4, 0.5, 1),
     box-shadow 200ms ease-out,
     background-color 160ms ease-out,
+    color 160ms ease-out,
     opacity 160ms ease-out;
   &:active {
     transform: scale(0.97);
@@ -2718,9 +2719,13 @@ html.sheet-open {
   background: var(--color-muted);
   opacity: 0;
   transform: translateX(calc(var(--tab) * 100%));
-  transition:
-    transform 380ms var(--ease-drawer),
-    opacity 180ms ease-out;
+  animation: nav-pill 420ms var(--ease-drawer);
+}
+
+@keyframes nav-pill {
+  from {
+    transform: translateX(calc(var(--from-tab) * 100%));
+  }
 }
 
 .nav-indicator[data-visible="true"] {
@@ -2783,4 +2788,243 @@ html.sheet-open {
 .carousel-dot[aria-current="true"] > span {
   width: 18px;
   background: var(--color-foreground);
+}
+
+/* ---------------------------------------------------------------------
+ * Swaps: new content comes into focus in place, one line after another.
+ * ------------------------------------------------------------------- */
+@utility swap-in {
+  animation: swap-in 380ms calc(var(--i, 0) * 45ms) var(--ease-out) backwards;
+}
+
+.stagger-in > * {
+  animation: swap-in 380ms calc(60ms + var(--i, 0) * 45ms) var(--ease-out) backwards;
+}
+
+.stagger-in > :nth-child(n + 2) {
+  --i: 1;
+}
+
+.stagger-in > :nth-child(n + 5) {
+  --i: 2;
+}
+
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(8px);
+  }
+}
+
+/* ---------------------------------------------------------------------
+ * Meal deck: the front card follows the finger and tucks in behind.
+ * ------------------------------------------------------------------- */
+.meal-deck {
+  --x: 0px;
+  --p: 0;
+  --from: 0px;
+  display: grid;
+  padding-bottom: calc(var(--behind) * 13px);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.meal-deck-card {
+  --e: calc(var(--d) - var(--p));
+  grid-area: 1 / 1;
+  z-index: var(--z);
+  transform: translateY(calc(var(--e) * 13px)) scale(calc(1 - var(--e) * 0.055));
+  transform-origin: bottom;
+  transition:
+    transform 460ms var(--ease-drawer),
+    opacity 240ms ease-out;
+}
+
+.meal-deck-card[data-front="true"] {
+  transform: translateX(var(--x)) rotate(calc(var(--x) / 28px * 1deg));
+}
+
+.meal-deck-card[data-hidden="true"] {
+  opacity: 0;
+}
+
+.meal-deck[data-dragging="true"] .meal-deck-card {
+  transition: none;
+}
+
+.meal-deck-card[data-leaving="left"] {
+  --out: -106%;
+  --tilt: -7deg;
+  animation: deck-tuck 560ms var(--ease-in-out);
+}
+
+.meal-deck-card[data-leaving="right"] {
+  --out: 106%;
+  --tilt: 7deg;
+  animation: deck-tuck 560ms var(--ease-in-out);
+}
+
+@keyframes deck-tuck {
+  0% {
+    z-index: 40;
+    opacity: 1;
+    transform: translateX(var(--from));
+    animation-timing-function: ease-out;
+  }
+  44% {
+    z-index: 40;
+    opacity: 1;
+    transform: translateX(var(--out)) rotate(var(--tilt));
+  }
+  45% {
+    z-index: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------
+ * Add popover: grows out of the + button, which turns into a close button.
+ * ------------------------------------------------------------------- */
+.quick-add-veil {
+  background: oklch(0.984 0 0 / 0.55);
+  backdrop-filter: blur(6px);
+  touch-action: none;
+  animation: modal-backdrop-in 200ms ease-out both;
+  transition: opacity 180ms ease-out;
+}
+
+.quick-add-panel {
+  transform-origin: calc(100% - 28px) calc(100% + 38px);
+  box-shadow:
+    0 2px 6px oklch(0.2 0 0 / 0.04),
+    0 18px 48px oklch(0.2 0 0 / 0.12);
+  animation: quick-add-in 420ms cubic-bezier(0.3, 1.25, 0.5, 1) backwards;
+  transition:
+    opacity 160ms ease-out,
+    transform 180ms ease-in,
+    filter 160ms ease-out;
+}
+
+.quick-add-item {
+  animation: swap-in 340ms calc(50ms + var(--i, 0) * 45ms) var(--ease-out) backwards;
+}
+
+.quick-add[data-state="closed"] {
+  pointer-events: none;
+}
+
+.quick-add[data-state="closed"] .quick-add-veil {
+  opacity: 0;
+}
+
+.quick-add[data-state="closed"] .quick-add-panel {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.8);
+  pointer-events: none;
+}
+
+@keyframes quick-add-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(0.6);
+  }
+}
+
+.add-button svg {
+  transition: transform 420ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.add-button[aria-expanded="true"] {
+  background: var(--color-foreground);
+  color: var(--color-background);
+}
+
+.add-button[aria-expanded="true"] svg {
+  transform: rotate(45deg);
+}
+
+/* ---------------------------------------------------------------------
+ * Page transitions (types come from lib/page-transition.ts).
+ * ------------------------------------------------------------------- */
+html:not(.sheet-open) .app-nav {
+  view-transition-name: app-nav;
+}
+
+/* The photo itself moves between pages, so it doesn't also pop in. */
+[data-meal-photo],
+[data-meal-photo] .pop-in {
+  animation: none;
+}
+
+/* Taps go through to the new page while the old one is still leaving. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root) {
+  animation: page-out 140ms ease-out both;
+}
+
+::view-transition-new(root) {
+  animation: page-in 340ms var(--ease-out) both;
+}
+
+html:active-view-transition-type(tab-next) {
+  --page-in-x: 28px;
+  --page-out-x: -14px;
+}
+
+html:active-view-transition-type(tab-prev) {
+  --page-in-x: -28px;
+  --page-out-x: 14px;
+}
+
+html:active-view-transition-type(page-open) {
+  --page-in-scale: 0.97;
+  --page-out-scale: 1.015;
+}
+
+html:active-view-transition-type(page-back) {
+  --page-in-scale: 1.015;
+  --page-out-scale: 0.97;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateX(var(--page-out-x, 0)) scale(var(--page-out-scale, 1));
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--page-in-x, 0)) scale(var(--page-in-scale, 1));
+  }
+}
+
+/* The bar stays put; only its pill moves. */
+::view-transition-old(app-nav) {
+  display: none;
+}
+
+::view-transition-new(app-nav) {
+  animation: none;
+}
+
+::view-transition-group(meal-photo) {
+  overflow: hidden;
+  border-radius: 22px;
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-drawer);
+}
+
+::view-transition-old(meal-photo),
+::view-transition-new(meal-photo) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 260ms;
 }

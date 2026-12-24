@@ -256,7 +256,7 @@ function AlbumPage() {
             type="button"
             onClick={() => (confirmLeave ? void leave() : setConfirmLeave(true))}
             className={cn(
-              "press inline-flex h-11 items-center gap-2 rounded-full px-5 text-[14px] font-bold transition-colors",
+              "press inline-flex h-11 items-center gap-2 rounded-full px-5 text-[14px] font-bold",
               confirmLeave ? "bg-destructive text-destructive-foreground" : "text-muted-foreground",
             )}
           >
@@ -566,7 +566,7 @@ function InviteSheet({
           type="button"
           onClick={copy}
           className={cn(
-            "press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold transition-colors",
+            "press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold",
             copied ? "bg-foreground text-background" : "bg-muted",
           )}
         >

@@ -399,6 +399,7 @@ function SpendingPage() {
                       className="press flex items-center gap-3 rounded-2xl p-1.5"
                     >
                       <FoodSticker
+                        mealId={meal.id}
                         src={mealThumb(meal)}
                         shape={meal.stickerShape}
                         alt=""

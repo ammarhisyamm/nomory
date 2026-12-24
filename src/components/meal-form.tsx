@@ -188,7 +188,7 @@ export function MealForm({
                     ),
                   });
                 }}
-                className="rounded-[14px] bg-muted text-lg text-muted-foreground disabled:opacity-30"
+                className="press rounded-[14px] bg-muted text-lg text-muted-foreground disabled:opacity-30"
               >
                 −
               </button>
@@ -216,7 +216,7 @@ export function MealForm({
               onClick={() => set("mealType", type.value)}
               data-selected={values.mealType === type.value}
               className={cn(
-                "meal-type-option relative text-[13.5px] font-semibold",
+                "meal-type-option press relative text-[13.5px] font-semibold",
                 values.mealType === type.value ? "text-accent" : "text-muted-foreground",
               )}
             >
@@ -323,7 +323,7 @@ export function MealForm({
                 type="button"
                 aria-label="Remove map pin"
                 onClick={() => onChange({ ...values, latitude: null, longitude: null })}
-                className="grid size-7 place-items-center rounded-full hover:bg-foreground/10"
+                className="press grid size-7 place-items-center rounded-full hover:bg-foreground/10"
               >
                 <X className="size-3.5" strokeWidth={2.4} />
               </button>

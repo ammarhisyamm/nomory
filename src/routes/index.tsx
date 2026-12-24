@@ -1,25 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Heart, Plus } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { AppShell, Page } from "@/components/app-shell";
 import { NomoryLogo, NomoryMark } from "@/components/nomory-logo";
+import { MealDeck } from "@/components/meal-deck";
 import { EmptyState } from "@/components/empty-state";
 import { PageLoadingState } from "@/components/loading-state";
 import { getAuthStatus } from "@/lib/auth";
 import { FoodSticker } from "@/components/food-sticker";
-import {
-  MEAL_TYPES,
-  formatDateLabel,
-  formatTimeLabel,
-  mealImage,
-  mealImageFallback,
-  mealThumb,
-  mealThumbFallback,
-  toDateKey,
-  useMeals,
-  type Meal,
-} from "@/lib/meals";
+import { formatDateLabel, mealThumb, mealThumbFallback, toDateKey, useMeals } from "@/lib/meals";
 import { getOnThisDay, type OnThisDayMemory } from "@/lib/on-this-day";
 import { buildRecap } from "@/lib/recap";
 import { useWishlist } from "@/lib/wishlist";
@@ -132,7 +122,7 @@ function TodayPage() {
           <h2 className="mb-4 text-[21px] font-semibold">Today</h2>
           <div className="space-y-4">
             {!ready ? <PageLoadingState label="Loading today's meals…" rows={2} /> : null}
-            {todayMeals.length > 0 ? <TodayCarousel meals={todayMeals} /> : null}
+            {todayMeals.length > 0 ? <MealDeck meals={todayMeals} /> : null}
 
             {ready && todayMeals.length > 0 ? (
               <button
@@ -206,7 +196,10 @@ function HomeStat({ label, value }: { label: string; value: number }) {
   return (
     <div>
       <p className="truncate text-[13px] text-muted-foreground">{label}</p>
-      <p className="mt-4 text-[27px] leading-none font-medium tracking-[-0.03em] tabular-nums">
+      <p
+        key={value}
+        className="swap-in mt-4 text-[27px] leading-none font-medium tracking-[-0.03em] tabular-nums"
+      >
         {value}
       </p>
     </div>
@@ -242,106 +235,6 @@ function StreakCard({ meals, streak }: { meals: { mealDate: string }[]; streak: 
           <span key={day} data-on={loggedDays.has(day)} style={{ "--i": index } as CSSProperties} />
         ))}
       </div>
-    </Link>
-  );
-}
-
-/** Today's meals side by side, with dots that follow the swipe and jump on tap. */
-function TodayCarousel({ meals }: { meals: Meal[] }) {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [index, setIndex] = useState(0);
-  const current = Math.min(index, meals.length - 1);
-
-  const onScroll = () => {
-    const track = trackRef.current;
-    if (!track) return;
-    const end = track.scrollWidth - track.clientWidth;
-    setIndex(end > 0 ? Math.round((track.scrollLeft / end) * (meals.length - 1)) : 0);
-  };
-  const goTo = (target: number) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const end = track.scrollWidth - track.clientWidth;
-    track.scrollTo({ left: (end * target) / (meals.length - 1), behavior: "smooth" });
-  };
-
-  return (
-    <div>
-      <div
-        ref={trackRef}
-        onScroll={onScroll}
-        className="no-scrollbar -mx-4 -my-6 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 py-6"
-      >
-        {meals.map((meal) => (
-          <TodayPhotoCard key={meal.id} meal={meal} wide={meals.length === 1} />
-        ))}
-      </div>
-      {meals.length > 1 ? (
-        <div className="mt-2 flex justify-center">
-          {meals.map((meal, dot) => (
-            <button
-              key={meal.id}
-              type="button"
-              aria-label={`Show meal ${dot + 1} of ${meals.length}`}
-              aria-current={dot === current}
-              onClick={() => goTo(dot)}
-              className="carousel-dot"
-            >
-              <span />
-            </button>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-/** One of today's meals as a large print: photo first, a quiet caption below. */
-function TodayPhotoCard({ meal, wide }: { meal: Meal; wide: boolean }) {
-  const type = MEAL_TYPES.find((t) => t.value === meal.mealType)?.label ?? "Meal";
-  const framed = meal.stickerShape && meal.stickerShape !== "rounded";
-  return (
-    <Link
-      to="/meal/$id"
-      params={{ id: meal.id }}
-      className={`surface-card press enter-card shrink-0 snap-start !rounded-[30px] p-2.5 ${wide ? "w-full" : "w-[80%]"}`}
-    >
-      <span className="relative grid aspect-[5/4] place-items-center overflow-hidden rounded-[22px] bg-accent-soft">
-        <FoodSticker
-          src={mealImage(meal)}
-          fallbackSrc={mealImageFallback(meal)}
-          alt={meal.mealName || "Saved meal"}
-          shape={meal.stickerShape}
-          rounded="rounded-none"
-          className={
-            framed ? "size-[74%] !w-auto aspect-square" : "size-full !border-0 !shadow-none"
-          }
-        />
-        {meal.favorite ? (
-          <span
-            aria-label="Favourite"
-            className="absolute top-3 right-3 grid size-9 place-items-center rounded-full bg-card/85 backdrop-blur"
-          >
-            <Heart className="size-4" fill="currentColor" strokeWidth={2} />
-          </span>
-        ) : null}
-      </span>
-      <span className="block px-2.5 pt-3.5 pb-2">
-        <span className="flex items-baseline justify-between gap-3">
-          <span className="truncate text-[17px] font-semibold tracking-[-0.02em]">
-            {meal.mealName || type}
-          </span>
-          <span className="shrink-0 text-[13px] text-subtle">{formatTimeLabel(meal.mealTime)}</span>
-        </span>
-        <span className="mt-1 block truncate text-[13.5px] text-muted-foreground">
-          {[type, meal.location].filter(Boolean).join(" · ")}
-        </span>
-        {meal.note ? (
-          <span className="mt-1 block truncate text-[13.5px] text-muted-foreground">
-            {meal.note}
-          </span>
-        ) : null}
-      </span>
     </Link>
   );
 }

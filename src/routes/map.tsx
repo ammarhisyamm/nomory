@@ -428,6 +428,7 @@ function MealStrip({ meals }: { meals: Meal[] }) {
           className="press w-20 shrink-0 text-center"
         >
           <FoodSticker
+            mealId={meal.id}
             src={mealThumb(meal)}
             alt={meal.mealName || "Saved meal"}
             shape={meal.stickerShape}

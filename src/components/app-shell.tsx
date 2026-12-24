@@ -24,6 +24,10 @@ const mobileDestinations = [
   { to: "/profile", label: "Profile", icon: User },
 ] as const;
 
+// Every route renders its own shell, so the bar remembers where its pill was
+// and slides it from there on the next page.
+let lastTab = -1;
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
@@ -58,6 +62,21 @@ export function AppShell({ children }: { children: ReactNode }) {
   const activeTab = mobileDestinations.findIndex(({ to }) =>
     to === "/profile" ? isActive(to) || pathname.startsWith("/settings") : isActive(to),
   );
+
+  // Only recorded on mount: the outgoing page sees the new path too, before it leaves.
+  const [mountedTab] = useState(activeTab);
+  const [previousTab] = useState(() => (lastTab >= 0 ? lastTab : activeTab));
+  useEffect(() => {
+    if (mountedTab >= 0) lastTab = mountedTab;
+  }, [mountedTab]);
+
+  // /add is a link target for the same popover, over an empty page.
+  const isAddRoute = pathname === "/add";
+  const addOpen = addMealOpen || isAddRoute;
+  const closeAddMeal = () => {
+    setAddMealOpen(false);
+    if (isAddRoute) void navigate({ to: "/" });
+  };
 
   // Require login before showing any app content (also avoids a flash of
   // another user's cached meals on shared devices).
@@ -115,7 +134,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile bottom nav */}
       <nav
         aria-label="Primary navigation"
-        className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(14px,env(safe-area-inset-bottom))]"
+        className="app-nav fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(14px,env(safe-area-inset-bottom))]"
       >
         <div className="mx-auto flex max-w-[430px] items-center gap-2.5">
           <div className="grid min-h-[64px] min-w-0 flex-1 grid-cols-4 relative rounded-[28px] border border-border bg-card/95 p-2 shadow-[var(--shadow-card)] backdrop-blur-2xl">
@@ -123,7 +142,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               aria-hidden
               className="nav-indicator"
               data-visible={activeTab >= 0}
-              style={{ "--tab": Math.max(0, activeTab) } as CSSProperties}
+              style={
+                {
+                  "--tab": Math.max(0, activeTab),
+                  "--from-tab": Math.max(0, previousTab),
+                } as CSSProperties
+              }
             />
             {mobileDestinations.map((d, index) => (
               <NavItem key={d.to} {...d} active={index === activeTab} />
@@ -131,22 +155,18 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
           <button
             type="button"
-            onClick={requestAddMeal}
-            aria-label="Add a meal"
-            className="press grid size-14 shrink-0 touch-manipulation place-items-center rounded-full border border-border bg-card/95 text-foreground shadow-[var(--shadow-card)] backdrop-blur-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            onClick={addOpen ? closeAddMeal : requestAddMeal}
+            aria-label={addOpen ? "Close add meal" : "Add a meal"}
+            aria-expanded={addOpen}
+            aria-haspopup="dialog"
+            className="add-button press grid size-14 shrink-0 touch-manipulation place-items-center rounded-full border border-border bg-card/95 text-foreground shadow-[var(--shadow-card)] backdrop-blur-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <Plus className="size-7" strokeWidth={1.9} />
           </button>
         </div>
       </nav>
 
-      {pathname !== "/add" ? (
-        <AddMealDrawer
-          date={addMealDate}
-          open={addMealOpen}
-          onClose={() => setAddMealOpen(false)}
-        />
-      ) : null}
+      <AddMealDrawer date={addMealDate} open={addOpen} onClose={closeAddMeal} />
     </div>
   );
 }

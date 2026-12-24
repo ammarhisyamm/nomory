@@ -1,14 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowLeft,
-  Camera,
-  Crop,
-  ImageIcon,
-  Loader2,
-  RefreshCw,
-  TriangleAlert,
-  X,
-} from "lucide-react";
+import { ArrowLeft, Crop, Loader2, RefreshCw, TriangleAlert } from "lucide-react";
 import { toast } from "@/lib/feedback";
 import { FoodSticker } from "@/components/food-sticker";
 import { MealForm, type MealFormValues } from "@/components/meal-form";
@@ -17,6 +8,7 @@ import { PhotoStack } from "@/components/photo-stack";
 import { processPhoto } from "@/lib/image";
 import {
   calculateStreak,
+  formatDateLabel,
   suggestMealType,
   toDateKey,
   toTimeKey,
@@ -24,6 +16,7 @@ import {
   type Meal,
   type StickerShape,
 } from "@/lib/meals";
+import { QuickAdd } from "@/components/quick-add";
 import { Sheet } from "@/components/sheet";
 import { cn } from "@/lib/utils";
 
@@ -171,75 +164,22 @@ export function AddMealDrawer({
 
   return (
     <>
-      <Sheet
-        open={open}
+      <QuickAdd
+        open={open && step === "choose"}
+        title={date ? `Add a meal for ${formatDateLabel(date)}` : "Add a meal"}
         onClose={close}
-        dismissible={step === "choose"}
+        onCamera={() => cameraRef.current?.click()}
+        onGallery={() => galleryRef.current?.click()}
+      />
+
+      <Sheet
+        open={open && step !== "choose"}
+        onClose={close}
+        dismissible={false}
         suspended={studioOpen}
         labelledBy="add-meal-drawer-title"
         className="bg-background"
       >
-        {step === "choose" ? (
-          <>
-            <header className="flex items-start justify-between gap-3 py-5">
-              <div>
-                <h2
-                  id="add-meal-drawer-title"
-                  className="font-display text-[25px] leading-[1.15] font-semibold tracking-tight"
-                >
-                  Add a meal
-                </h2>
-                <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
-                  Take a photo or choose one from your gallery.
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label="Close add meal"
-                onClick={close}
-                className="press grid size-11 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
-              >
-                <X className="size-[19px]" strokeWidth={1.9} />
-              </button>
-            </header>
-            <div className="grid gap-3">
-              <button
-                type="button"
-                onClick={() => cameraRef.current?.click()}
-                className="surface-card press enter-card flex items-center gap-3 px-4 py-5 text-left"
-              >
-                <span className="grid size-10 shrink-0 place-items-center">
-                  <Camera className="size-6" strokeWidth={1.5} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[16.5px] font-semibold">Take a photo</span>
-                  <span className="mt-1 block text-[13.5px] text-muted-foreground">
-                    Use your camera.
-                  </span>
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => galleryRef.current?.click()}
-                className="surface-card press enter-card flex items-center gap-3 px-4 py-5 text-left"
-              >
-                <span className="grid size-10 shrink-0 place-items-center">
-                  <ImageIcon className="size-6" strokeWidth={1.5} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[16.5px] font-semibold">Choose from gallery</span>
-                  <span className="mt-1 block text-[13.5px] text-muted-foreground">
-                    Pick a saved photo.
-                  </span>
-                </span>
-              </button>
-            </div>
-            <p className="mt-6 pb-2 text-center text-[13.5px] text-subtle">
-              We save the date and time for you — just add a name if you feel like it.
-            </p>
-          </>
-        ) : null}
-
         {step === "processing" ? (
           <div className="enter-card flex flex-col items-center px-6 py-24 text-center">
             <PhotoStack size={96} className="processing-stack">

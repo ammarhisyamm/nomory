@@ -372,6 +372,7 @@ function SearchPage() {
                 className="surface-card press flex items-center gap-4 p-4"
               >
                 <FoodSticker
+                  mealId={meal.id}
                   src={mealThumb(meal)}
                   shape={meal.stickerShape}
                   alt={meal.mealName || "Saved meal"}
