@@ -2319,3 +2319,42 @@
 .tilt-card.is-tracking {
   transition-duration: 120ms;
 }
+
+/* Recap type scale: tighter display tracking, proportional figures. */
+.recap-eyebrow {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.recap-lead {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  opacity: 0.8;
+}
+.recap-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+.recap-figure {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  font-variant-numeric: lining-nums proportional-nums;
+}
+.recap-meta {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.recap-body {
+  max-width: 30ch;
+  font-size: 15px;
+  line-height: 1.5;
+  opacity: 0.78;
+}

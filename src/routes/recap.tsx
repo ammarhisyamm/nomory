@@ -216,14 +216,10 @@ function RecapPage() {
                   />
                 ))}
               </div>
-              <p className="relative mt-5 text-[12px] font-bold tracking-[0.16em] text-white/75 uppercase">
-                Your story is ready
-              </p>
-              <p className="relative mt-1 font-display text-[30px] leading-[1.05] font-extrabold">
-                {recap.label} in food
-              </p>
-              <span className="relative mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-bold text-[#24120d]">
-                <Play className="size-4" fill="currentColor" /> Play recap
+              <p className="recap-eyebrow relative mt-5">Your story is ready</p>
+              <p className="recap-title relative mt-1.5 text-[30px]">{recap.label} in food</p>
+              <span className="relative mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-white/95 px-4 text-[13.5px] font-semibold text-[#24120d]">
+                <Play className="size-3.5" fill="currentColor" /> Play recap
               </span>
             </button>
 
@@ -388,9 +384,11 @@ function StatTile({
             strokeWidth={2.4}
           />
           <Icon className="size-5 text-accent" strokeWidth={2} />
-          <span className="mt-3 block font-display text-[30px] leading-none font-extrabold tabular-nums">
+          <span className="recap-figure mt-3 block text-[30px]">
             {Math.round(animated)}
-            <span className="text-[15px] font-bold text-muted-foreground">{suffix}</span>
+            <span className="ml-0.5 font-sans text-[14px] font-bold tracking-normal text-muted-foreground">
+              {suffix}
+            </span>
           </span>
           <span className="mt-1 block text-[13px] font-semibold text-muted-foreground">
             {label}
@@ -398,9 +396,7 @@ function StatTile({
         </span>
         <span className="flip-face flip-face-back relative block overflow-hidden rounded-lg bg-foreground p-4 text-background shadow-[var(--shadow-card)]">
           <span className="relative flex h-full flex-col justify-between gap-2">
-            <span className="text-[11px] font-bold tracking-[0.14em] uppercase opacity-70">
-              {label}
-            </span>
+            <span className="recap-eyebrow">{label}</span>
             <span className="text-[14px] leading-snug font-semibold">{detail}</span>
           </span>
         </span>
@@ -450,15 +446,13 @@ function buildSlides(recap: Recap): Slide[] {
       palette: "ember",
       content: (
         <>
-          <p className="text-[14px] font-bold tracking-[0.18em] uppercase opacity-85">
-            Nomory recap
-          </p>
-          <h2 className="mt-3 font-display text-[44px] leading-[1.02] font-extrabold">
+          <p className="recap-eyebrow">Nomory recap</p>
+          <h2 className="recap-title mt-3 text-[42px]">
             {recap.label}
             <br />
             in food
           </h2>
-          <div className="float-soft mt-8 flex -space-x-6">
+          <div className="float-soft mt-7 flex -space-x-6">
             {recap.collage.slice(0, 3).map((meal, index) => (
               <FoodSticker
                 key={meal.id}
@@ -469,7 +463,7 @@ function buildSlides(recap: Recap): Slide[] {
               />
             ))}
           </div>
-          <p className="mt-8 text-[18px] font-semibold opacity-90">Tap to see how it went →</p>
+          <p className="recap-body mt-7">Tap to see how it went →</p>
         </>
       ),
     },
@@ -478,12 +472,12 @@ function buildSlides(recap: Recap): Slide[] {
       palette: "midnight",
       content: (
         <>
-          <p className="text-[18px] font-semibold opacity-85">You saved</p>
+          <p className="recap-lead">You saved</p>
           <BigNumber value={recap.totalMeals} />
-          <p className="text-[22px] font-bold">
+          <p className="recap-meta mt-1">
             {recap.totalMeals === 1 ? "food memory" : "food memories"}
           </p>
-          <p className="mt-6 text-[17px] opacity-85">
+          <p className="recap-body mt-5">
             across <strong>{recap.daysLogged}</strong> {recap.daysLogged === 1 ? "day" : "days"},
             with a best streak of <strong>{recap.longestStreak}</strong>{" "}
             {recap.longestStreak === 1 ? "day" : "days"} in a row.
@@ -500,17 +494,17 @@ function buildSlides(recap: Recap): Slide[] {
       palette: "glow",
       content: (
         <>
-          <p className="text-[18px] font-semibold opacity-85">
+          <p className="recap-lead">
             {recap.topDish ? "You couldn’t stop eating" : "You logged the most"}
           </p>
-          <h2 className="mt-3 font-display text-[42px] leading-[1.04] font-extrabold break-words">
+          <h2 className="recap-title mt-2 text-[40px] break-words">
             {recap.topDish?.name ?? typeLabel}
           </h2>
-          <p className="mt-3 text-[20px] font-bold">
+          <p className="recap-meta mt-2">
             {recap.topDish ? `${recap.topDish.count} times` : `${recap.topType?.count} times`}
           </p>
           {recap.topHour ? (
-            <p className="mt-8 text-[17px] opacity-90">
+            <p className="recap-body mt-5">
               Your favourite time to eat? <strong>{recap.topHour.label}</strong>.
             </p>
           ) : null}
@@ -525,12 +519,10 @@ function buildSlides(recap: Recap): Slide[] {
       palette: "sea",
       content: (
         <>
-          <MapPin className="size-12" strokeWidth={1.8} />
-          <p className="mt-4 text-[18px] font-semibold opacity-85">Your go-to spot</p>
-          <h2 className="mt-2 font-display text-[40px] leading-[1.05] font-extrabold break-words">
-            {recap.topPlace.place}
-          </h2>
-          <p className="mt-3 text-[20px] font-bold">
+          <MapPin className="size-9 opacity-90" strokeWidth={1.8} />
+          <p className="recap-lead mt-5">Your go-to spot</p>
+          <h2 className="recap-title mt-2 text-[40px] break-words">{recap.topPlace.place}</h2>
+          <p className="recap-meta mt-2">
             {recap.topPlace.count} {recap.topPlace.count === 1 ? "visit" : "visits"}
           </p>
         </>
@@ -545,28 +537,28 @@ function buildSlides(recap: Recap): Slide[] {
       palette: "bloom",
       content: (
         <>
-          <p className="text-[18px] font-semibold opacity-90">Best bite of {recap.label}</p>
+          <p className="recap-lead">Best bite of {recap.label}</p>
           <FoodSticker
             src={mealImage(meal)}
             alt={meal.mealName || "Top rated meal"}
             shape={meal.stickerShape}
-            className="float-soft mt-6 size-52"
+            className="float-soft mt-5 size-48"
             rounded="rounded-[36px]"
           />
-          <h2 className="mt-6 font-display text-[34px] leading-[1.05] font-extrabold break-words">
+          <h2 className="recap-title mt-6 text-[32px] break-words">
             {meal.mealName || "A meal to remember"}
           </h2>
-          <div className="mt-2 flex gap-1 text-accent">
+          <div className="mt-3 flex gap-0.5 text-accent">
             {Array.from({ length: 5 }, (_, index) => (
               <Star
                 key={index}
-                className="size-6"
+                className="size-5"
                 fill={index < meal.rating ? "currentColor" : "none"}
                 strokeWidth={1.8}
               />
             ))}
           </div>
-          <p className="mt-2 text-[15px] opacity-90">
+          <p className="recap-body mt-2">
             {formatDateLabel(meal.mealDate, { day: "numeric", month: "long" })}
             {meal.location ? ` · ${meal.location}` : ""}
           </p>
@@ -581,16 +573,14 @@ function buildSlides(recap: Recap): Slide[] {
       palette: "moss",
       content: (
         <>
-          <Wallet className="size-12" strokeWidth={1.8} />
-          <p className="mt-4 text-[18px] font-semibold opacity-90">You spent</p>
-          <p className="mt-1 font-display text-[46px] leading-none font-extrabold tabular-nums">
+          <Wallet className="size-9 opacity-90" strokeWidth={1.8} />
+          <p className="recap-lead mt-5">You spent</p>
+          <p className="recap-figure mt-2 text-[44px] tracking-[-0.03em]">
             {formatRupiah(recap.totalSpent)}
           </p>
-          <p className="mt-3 text-[18px] font-bold">
-            on food · avg {formatRupiah(recap.avgSpent)} a meal
-          </p>
+          <p className="recap-meta mt-3">on food · avg {formatRupiah(recap.avgSpent)} a meal</p>
           {recap.priciest ? (
-            <p className="mt-8 text-[17px] opacity-90">
+            <p className="recap-body mt-5">
               Biggest treat: <strong>{recap.priciest.mealName || "a special meal"}</strong> at{" "}
               {formatRupiah(recap.priciest.price)}.
             </p>
@@ -605,10 +595,8 @@ function buildSlides(recap: Recap): Slide[] {
     palette: "cobalt",
     content: (
       <>
-        <p className="text-[18px] font-semibold opacity-90">That’s a wrap on</p>
-        <h2 className="mt-1 font-display text-[40px] leading-[1.04] font-extrabold">
-          {recap.label}
-        </h2>
+        <p className="recap-lead">That’s a wrap on</p>
+        <h2 className="recap-title mt-2 text-[38px]">{recap.label}</h2>
         <div className="mt-6 grid grid-cols-3 gap-2">
           {recap.collage.slice(0, 9).map((meal, index) => (
             <FoodSticker
@@ -620,7 +608,7 @@ function buildSlides(recap: Recap): Slide[] {
             />
           ))}
         </div>
-        <p className="mt-6 text-[17px] opacity-90">
+        <p className="recap-body mt-6">
           Good food, brighter days. See you next {recap.period.kind}!
         </p>
       </>
@@ -631,11 +619,7 @@ function buildSlides(recap: Recap): Slide[] {
 
 function BigNumber({ value }: { value: number }) {
   const animated = useCountUp(value, 1100);
-  return (
-    <p className="font-display text-[110px] leading-[0.95] font-extrabold tabular-nums">
-      {Math.round(animated)}
-    </p>
-  );
+  return <p className="recap-figure mt-1 text-[104px]">{Math.round(animated)}</p>;
 }
 
 function DeckCard({ slide, className }: { slide: Slide; className?: string }) {
@@ -645,7 +629,7 @@ function DeckCard({ slide, className }: { slide: Slide; className?: string }) {
       <GrainGradient palette={slide.palette} />
       <div
         className={cn(
-          "story-slide relative flex h-full flex-col justify-center px-7 pt-20 pb-24",
+          "story-slide relative flex h-full flex-col justify-center px-8 pt-20 pb-28",
           light ? "text-white" : "text-[#1b1511]",
         )}
       >
@@ -673,7 +657,7 @@ function RecapStories({
   const [held, setHeld] = useState(false);
   const holdRef = useRef<number | null>(null);
   const heldRef = useRef(false);
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const index = deck.index;
 
   const go = useCallback(
@@ -701,7 +685,7 @@ function RecapStories({
   }, [deck.n, deck.from]);
 
   useEffect(() => {
-    closeRef.current?.focus();
+    dialogRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
       if (event.key === "ArrowRight") next();
@@ -759,7 +743,9 @@ function RecapStories({
 
   return (
     <div
-      className="modal-backdrop-in fixed inset-0 z-[120] flex items-center justify-center bg-black/80 backdrop-blur-md"
+      ref={dialogRef}
+      tabIndex={-1}
+      className="modal-backdrop-in fixed inset-0 z-[120] flex items-center justify-center bg-black/80 outline-none backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-label={`${recap.label} recap`}
@@ -805,28 +791,29 @@ function RecapStories({
             ))}
           </div>
           <div className="flex items-center justify-between px-4 pt-3">
-            <p className="text-[13px] font-bold opacity-90">nomory · {recap.label}</p>
+            <p className="text-[12px] font-semibold tracking-[0.01em] opacity-75">
+              nomory · {recap.label}
+            </p>
             <div className="pointer-events-auto flex gap-2">
               <button
                 type="button"
                 onClick={() => setPaused((value) => !value)}
                 aria-label={paused ? "Play" : "Pause"}
-                className="deck-chip press grid size-10 place-items-center rounded-full backdrop-blur"
+                className="deck-chip press grid size-9 place-items-center rounded-full backdrop-blur"
               >
                 {paused ? (
-                  <Play className="size-4" fill="currentColor" />
+                  <Play className="size-3.5" fill="currentColor" />
                 ) : (
-                  <Pause className="size-4" fill="currentColor" />
+                  <Pause className="size-3.5" fill="currentColor" />
                 )}
               </button>
               <button
-                ref={closeRef}
                 type="button"
                 onClick={onClose}
                 aria-label="Close recap"
-                className="deck-chip press grid size-10 place-items-center rounded-full backdrop-blur"
+                className="deck-chip press grid size-9 place-items-center rounded-full backdrop-blur"
               >
-                <X className="size-5" />
+                <X className="size-4" />
               </button>
             </div>
           </div>
@@ -852,20 +839,20 @@ function RecapStories({
           onPointerLeave={pressEnd}
         />
 
-        <div className="absolute inset-x-0 bottom-0 z-30 flex gap-2 px-5 pb-[max(20px,env(safe-area-inset-bottom))]">
+        <div className="absolute inset-x-0 bottom-0 z-30 flex gap-2 px-6 pb-[max(24px,env(safe-area-inset-bottom))]">
           {last ? (
             <>
               <button
                 type="button"
                 onClick={onShare}
-                className="press pop-in flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-white text-[15px] font-bold text-[#1b1511]"
+                className="press pop-in flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white text-[14px] font-semibold text-[#1b1511]"
               >
-                <Share2 className="size-5" /> Share
+                <Share2 className="size-4" /> Share
               </button>
               <Link
                 to="/memories"
                 onClick={onClose}
-                className="press pop-in flex min-h-12 flex-1 items-center justify-center rounded-full bg-black/30 text-[15px] font-bold text-white backdrop-blur"
+                className="press pop-in flex h-11 flex-1 items-center justify-center rounded-full bg-black/30 text-[14px] font-semibold text-white backdrop-blur"
               >
                 See memories
               </Link>

@@ -417,7 +417,9 @@ export async function renderRecapCard(recap: Recap): Promise<Blob> {
   ctx.fillText(recap.period.kind === "year" ? "MY YEAR IN FOOD" : "MY MONTH IN FOOD", 90, 330);
   ctx.fillStyle = COLORS.ink;
   ctx.font = `800 104px ${display}`;
+  ctx.letterSpacing = "-2.5px";
   ctx.fillText(fitText(ctx, recap.label, WIDTH - 180), 90, 440);
+  ctx.letterSpacing = "0px";
 
   // 3x2 tilted photo collage.
   const tile = 270;
@@ -470,7 +472,9 @@ export async function renderRecapCard(recap: Recap): Promise<Blob> {
     ctx.fill();
     ctx.fillStyle = index === 0 ? "#FFFFFF" : COLORS.ink;
     ctx.font = `800 76px ${display}`;
+    ctx.letterSpacing = "-3px";
     ctx.fillText(fitText(ctx, value, cardW - 60), x + 32, y + 92);
+    ctx.letterSpacing = "0px";
     ctx.font = `500 32px ${body}`;
     ctx.fillStyle = index === 0 ? "rgba(255,255,255,0.88)" : COLORS.muted;
     ctx.fillText(label, x + 32, y + 140);
