@@ -8,28 +8,24 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { RefreshCw, Search } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { MealsProvider } from "../lib/meals";
 import { FeedbackModal } from "../components/feedback-modal";
 import { StreakModal } from "../components/streak-modal";
+import { PhotoStack } from "../components/photo-stack";
 
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="surface-card relative w-full max-w-md overflow-hidden px-6 py-10 text-center">
-        <span
-          aria-hidden
-          className="absolute -top-16 -left-12 size-36 rounded-full bg-sunny-soft blur-2xl"
-        />
-        <img
-          src="/illustrations/search-meals.png"
-          alt=""
-          className="relative mx-auto h-40 w-auto object-contain"
-        />
-        <p className="section-label mt-2">404 · Lost bite</p>
-        <h1 className="mt-2 text-[26px] font-extrabold text-foreground">This page wandered off</h1>
+        <PhotoStack size={84}>
+          <Search className="size-[34%]" strokeWidth={1.6} />
+        </PhotoStack>
+        <p className="section-label mt-5">404 · Lost bite</p>
+        <h1 className="mt-2 text-[24px] font-semibold text-foreground">This page wandered off</h1>
         <p className="mx-auto mt-2 max-w-xs text-[15px] leading-6 text-muted-foreground">
           Let’s get you back to today’s meals.
         </p>
@@ -56,12 +52,10 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="surface-card w-full max-w-md px-6 py-10 text-center">
-        <img
-          src="/illustrations/empty-meals.png"
-          alt=""
-          className="mx-auto h-36 w-auto object-contain"
-        />
-        <h1 className="mt-3 text-[24px] font-extrabold tracking-tight text-foreground">
+        <PhotoStack size={84}>
+          <RefreshCw className="size-[32%]" strokeWidth={1.6} />
+        </PhotoStack>
+        <h1 className="mt-5 text-[24px] font-semibold tracking-tight text-foreground">
           We dropped this one
         </h1>
         <p className="mx-auto mt-2 max-w-xs text-[15px] leading-6 text-muted-foreground">
@@ -117,12 +111,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      // Baloo 2 (display) + Satoshi (body) per Nomory brand guidelines
+      // Plus Jakarta Sans (headings) + Satoshi (body); Baloo 2 is kept for the wordmark only
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap",
       },
       {
         rel: "stylesheet",

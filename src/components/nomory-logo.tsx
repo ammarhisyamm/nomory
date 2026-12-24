@@ -48,7 +48,7 @@ export function NomoryLogo({
   return (
     <span className={cn("inline-flex flex-col", className)}>
       <span
-        className="font-display relative inline-flex items-start leading-none font-extrabold tracking-tight text-nom"
+        className="font-brand relative inline-flex items-start leading-none font-extrabold tracking-tight text-nom"
         style={{ fontSize: "1em", transform: "rotate(-3deg)" }}
       >
         <span className="leading-none">N</span>

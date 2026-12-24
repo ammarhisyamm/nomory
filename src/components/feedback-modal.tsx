@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import type { FeedbackKind } from "@/lib/feedback";
+import { StatusIcon } from "./status-icon";
 
 type FeedbackState = {
   kind: FeedbackKind;
@@ -8,23 +9,11 @@ type FeedbackState = {
   title: string;
 } | null;
 
-const feedbackCopy: Record<FeedbackKind, { title: string; image: string }> = {
-  success: {
-    title: "Saved to your memories",
-    image: "/illustrations/toast-success.png",
-  },
-  error: {
-    title: "We couldn’t complete that",
-    image: "/illustrations/toast-error.png",
-  },
-  warning: {
-    title: "Take another look",
-    image: "/illustrations/toast-warning.png",
-  },
-  info: {
-    title: "Here’s what happened",
-    image: "/illustrations/toast-warning.png",
-  },
+const feedbackCopy: Record<FeedbackKind, { title: string }> = {
+  success: { title: "Saved to your memories" },
+  error: { title: "We couldn’t complete that" },
+  warning: { title: "Take another look" },
+  info: { title: "Here’s what happened" },
 };
 
 export function FeedbackModal() {
@@ -78,12 +67,10 @@ export function FeedbackModal() {
           <X className="size-5" strokeWidth={2} />
         </button>
         <span aria-hidden className="relative mx-auto mb-2 block h-1 w-10 rounded-full bg-border" />
-        <div className="relative mx-auto grid size-24 place-items-center">
-          <img src={copy.image} alt="" className="size-24 object-contain" />
-        </div>
+        <StatusIcon kind={feedback.kind} className="relative mx-auto mt-4 size-16" />
         <h2
           id="feedback-title"
-          className="relative mt-3 font-display text-[25px] font-extrabold tracking-tight"
+          className="relative mt-5 font-display text-[23px] font-semibold tracking-tight"
         >
           {feedback.title ?? copy.title}
         </h2>

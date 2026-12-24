@@ -1,10 +1,14 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { Clock3, MapPin } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import { getAuthStatus } from "@/lib/auth";
 import { completeGoogleUsername } from "@/lib/auth";
 import { NomoryLogo, NomoryMark } from "@/components/nomory-logo";
+import { GrainGradient } from "@/components/grain-gradient";
+import { PhotoStack } from "@/components/photo-stack";
+import { SAMPLE_PHOTOS } from "@/lib/sample-photos";
 
 export const Route = createFileRoute("/onboarding")({
   head: () => ({
@@ -27,32 +31,85 @@ export const Route = createFileRoute("/onboarding")({
 const steps = [
   {
     pill: "Capture",
-    pillClass: "bg-blush-soft text-[#c2437b]",
-    image: "/illustrations/onboarding/capture-mascot-optimized.png",
-    imageAlt: "Nomory tomato mascot holding a meal memory",
+    visual: "capture",
     title: "Start with a photo.",
     body: "Capture a meal in the moment. No calorie counting or long forms—just a simple food diary.",
-    detail: "Save the moment · keep it simple",
   },
   {
     pill: "Remember",
-    pillClass: "bg-sunny-soft text-[#8a6100]",
-    image: "/illustrations/onboarding/remember-mascots-optimized.png",
-    imageAlt: "Nomory toast and clover mascots arranging memory cards",
+    visual: "remember",
     title: "Your meals find their place.",
     body: "Nomory organizes each meal by date and time, so the details are easy to find later.",
-    detail: "Organized by day · ready to revisit",
   },
   {
-    pill: "Look Back",
-    pillClass: "bg-sky-soft text-sky",
-    image: "/illustrations/onboarding/lookback-mascot-optimized.png",
-    imageAlt: "Nomory flower mascot looking at a collage of meal memories",
+    pill: "Look back",
+    visual: "lookback",
     title: "Come back to what mattered.",
     body: "Browse your meals by day or month and revisit the food moments that made your days feel good.",
-    detail: "Your food diary · ready when you are",
   },
-];
+] as const;
+
+type Visual = (typeof steps)[number]["visual"];
+
+/** Photo-led scene for each step, built from sample food photos. */
+function StepVisual({ visual }: { visual: Visual }) {
+  if (visual === "capture") {
+    return (
+      <div className="onboarding-capture" aria-hidden>
+        <div
+          className="photo-print onboarding-capture-print"
+          style={{ "--r": "-3deg" } as CSSProperties}
+        >
+          <span className="photo-print-image">
+            <img src={SAMPLE_PHOTOS[0]} alt="" />
+          </span>
+          <span className="onboarding-capture-caption">Garden salad</span>
+        </div>
+        <span className="onboarding-chip onboarding-chip-top">
+          <Clock3 className="size-3.5" strokeWidth={2} /> 12:30 · Lunch
+        </span>
+        <span className="onboarding-chip onboarding-chip-bottom">
+          <MapPin className="size-3.5" strokeWidth={2} /> Kopi Tuku
+        </span>
+      </div>
+    );
+  }
+  if (visual === "remember") {
+    return <PhotoStack photos={SAMPLE_PHOTOS} size={112} />;
+  }
+  const filled = new Map([
+    [2, 1],
+    [4, 2],
+    [5, 3],
+    [8, 4],
+    [10, 0],
+    [11, 1],
+    [13, 2],
+    [15, 3],
+    [17, 4],
+    [18, 0],
+  ]);
+  return (
+    <div className="onboarding-calendar" aria-hidden>
+      <p className="onboarding-calendar-title">December</p>
+      <div className="onboarding-calendar-grid">
+        {Array.from({ length: 21 }, (_, day) => {
+          const photo = filled.get(day);
+          return (
+            <span
+              key={day}
+              className="onboarding-calendar-day"
+              style={{ "--i": day } as CSSProperties}
+            >
+              {photo !== undefined ? <img src={SAMPLE_PHOTOS[photo]} alt="" /> : null}
+              <span>{day + 1}</span>
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 function Onboarding() {
   const navigate = useNavigate();
@@ -101,13 +158,14 @@ function Onboarding() {
   };
 
   return (
-    <div className="onboarding-page mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+    <div className="onboarding-page relative mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col overflow-hidden px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <GrainGradient palette="glow" className="onboarding-glow" />
+      <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col">
         {needsUsername ? (
           <form onSubmit={saveUsername} className="flex flex-1 flex-col justify-center">
             <NomoryLogo className="text-[35px]" />
             <p className="section-label mt-12">Make it yours</p>
-            <h1 className="font-display mt-2 text-[34px] leading-[1.04] font-extrabold tracking-tight">
+            <h1 className="font-display mt-2 text-[32px] leading-[1.06] font-semibold tracking-tight">
               Choose a username.
             </h1>
             <p className="mt-4 text-[16px] leading-[1.5] text-muted-foreground">
@@ -140,34 +198,30 @@ function Onboarding() {
           </form>
         ) : (
           <>
-            <div className="flex items-center justify-between gap-4">
-              <NomoryLogo className="text-[35px]" />
+            <div className="flex items-center justify-center gap-4">
+              <NomoryLogo className="text-[28px]" />
             </div>
 
-            <div key={step.pill} className="onboarding-step flex flex-1 flex-col">
-              <div className="relative mt-8 grid min-h-[250px] place-items-center px-4">
-                <img
-                  src={step.image}
-                  alt={step.imageAlt}
-                  className="onboarding-illustration max-h-[235px] w-auto max-w-[94%] object-contain"
-                />
+            <div
+              key={step.pill}
+              className="onboarding-step flex flex-1 flex-col items-center text-center"
+            >
+              <div className="onboarding-illustration relative mt-6 grid min-h-[300px] w-full place-items-center">
+                <StepVisual visual={step.visual} />
               </div>
-              <span className="mt-6 inline-flex w-fit text-[13px] font-bold">
-                <span className={cn("rounded-full px-3 py-1.5", step.pillClass)}>{step.pill}</span>
+              <span className="onboarding-copy mt-4 inline-flex items-center gap-1.5 rounded-full bg-card/70 px-3 py-1.5 text-[12.5px] font-medium text-muted-foreground backdrop-blur">
+                {index + 1} of {steps.length} · {step.pill}
               </span>
-              <p className="onboarding-copy mt-5 text-[13px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
-                {step.detail}
-              </p>
-              <h1 className="onboarding-copy font-display mt-2 text-balance text-[34px] leading-[1.04] font-extrabold tracking-tight">
+              <h1 className="onboarding-copy font-display mt-4 text-balance text-[31px] leading-[1.08] font-semibold tracking-tight">
                 {step.title}
               </h1>
-              <p className="onboarding-copy mt-4 max-w-[34rem] text-[16px] leading-[1.5] text-muted-foreground">
+              <p className="onboarding-copy mt-3 max-w-[22rem] text-[15.5px] leading-[1.5] text-muted-foreground">
                 {step.body}
               </p>
             </div>
 
             <div
-              className="mt-6 flex items-center gap-2"
+              className="mt-6 flex items-center justify-center gap-2"
               role="group"
               aria-label={`Onboarding step ${index + 1} of ${steps.length}`}
             >
@@ -177,7 +231,7 @@ function Onboarding() {
                   aria-hidden="true"
                   className={cn(
                     "rounded-full transition-all",
-                    itemIndex === index ? "size-2.5 bg-accent" : "size-2 bg-border",
+                    itemIndex === index ? "h-2 w-6 bg-foreground" : "size-2 bg-foreground/15",
                   )}
                 />
               ))}

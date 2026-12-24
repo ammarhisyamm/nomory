@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { UtensilsCrossed } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { StickerShape } from "@/lib/meals";
 
@@ -32,6 +33,24 @@ export function FoodSticker({
     else setFallbackFailed(true);
   };
 
+  if (!imageSrc) {
+    // No photo (or it failed to load): a quiet placeholder instead of art.
+    return (
+      <span
+        role="img"
+        aria-label={alt || undefined}
+        aria-hidden={alt ? undefined : true}
+        className={cn(
+          "food-sticker grid size-24 place-items-center bg-muted text-subtle",
+          rounded,
+          className,
+        )}
+      >
+        <UtensilsCrossed className="size-[32%]" strokeWidth={1.6} />
+      </span>
+    );
+  }
+
   if (shape && MASKED_SHAPES.has(shape)) {
     return (
       <span
@@ -41,12 +60,7 @@ export function FoodSticker({
         className={cn("sticker-mask pop-in size-24", `sticker-mask-${shape}`, className)}
       >
         <span aria-hidden />
-        <img
-          src={imageSrc || "/illustrations/empty-meals.png"}
-          alt=""
-          loading="lazy"
-          onError={onError}
-        />
+        <img src={imageSrc} alt="" loading="lazy" onError={onError} />
       </span>
     );
   }
@@ -54,7 +68,7 @@ export function FoodSticker({
   const shapeClass = shape && shape !== "rounded" ? `sticker-shape-${shape}` : rounded;
   return (
     <img
-      src={imageSrc || "/illustrations/empty-meals.png"}
+      src={imageSrc}
       alt={alt}
       loading="lazy"
       onError={onError}

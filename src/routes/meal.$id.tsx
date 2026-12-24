@@ -501,12 +501,15 @@ function DeleteMemoryModal({
           <X className="size-5" />
         </button>
         <span aria-hidden className="relative mx-auto mb-2 block h-1 w-10 rounded-full bg-border" />
-        <div className="relative mx-auto grid size-24 place-items-center">
-          <img src="/illustrations/toast-warning.png" alt="" className="size-24 object-contain" />
-        </div>
+        <span
+          aria-hidden
+          className="relative mx-auto mt-4 grid size-16 place-items-center rounded-full bg-destructive/10 text-destructive"
+        >
+          <Trash2 className="size-7" strokeWidth={1.8} />
+        </span>
         <h2
           id="delete-memory-title"
-          className="relative mt-3 font-display text-[25px] font-extrabold tracking-tight"
+          className="relative mt-5 font-display text-[23px] font-semibold tracking-tight"
         >
           Delete this memory?
         </h2>

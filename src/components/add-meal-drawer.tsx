@@ -1,9 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Crop, Loader2, RefreshCw, TriangleAlert, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Camera,
+  Crop,
+  ImageIcon,
+  Loader2,
+  RefreshCw,
+  TriangleAlert,
+  X,
+} from "lucide-react";
 import { toast } from "@/lib/feedback";
 import { FoodSticker } from "@/components/food-sticker";
 import { MealForm, type MealFormValues } from "@/components/meal-form";
 import { PhotoStudio } from "@/components/photo-studio";
+import { PhotoStack } from "@/components/photo-stack";
 import { processPhoto } from "@/lib/image";
 import {
   calculateStreak,
@@ -197,15 +207,13 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
               <button
                 type="button"
                 onClick={() => cameraRef.current?.click()}
-                className="surface-card press enter-card flex min-h-[170px] flex-col items-center justify-center gap-3 p-5 text-center"
+                className="surface-card press enter-card flex items-center gap-4 p-4 text-left"
               >
-                <img
-                  src="/illustrations/capture-photo.png"
-                  alt=""
-                  className="size-24 object-contain"
-                />
-                <span>
-                  <span className="block text-[17px] font-bold">Take a photo</span>
+                <span className="grid size-14 shrink-0 place-items-center rounded-full bg-foreground text-background">
+                  <Camera className="size-6" strokeWidth={1.8} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[16.5px] font-semibold">Take a photo</span>
                   <span className="mt-1 block text-[13.5px] text-muted-foreground">
                     Use your camera.
                   </span>
@@ -214,15 +222,13 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
               <button
                 type="button"
                 onClick={() => galleryRef.current?.click()}
-                className="surface-card press enter-card flex min-h-[170px] flex-col items-center justify-center gap-3 p-5 text-center"
+                className="surface-card press enter-card flex items-center gap-4 p-4 text-left"
               >
-                <img
-                  src="/illustrations/upload-gallery.png"
-                  alt=""
-                  className="size-24 object-contain"
-                />
-                <span>
-                  <span className="block text-[17px] font-bold">Choose from gallery</span>
+                <span className="grid size-14 shrink-0 place-items-center rounded-full bg-muted text-foreground">
+                  <ImageIcon className="size-6" strokeWidth={1.8} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[16.5px] font-semibold">Choose from gallery</span>
                   <span className="mt-1 block text-[13.5px] text-muted-foreground">
                     Pick a saved photo.
                   </span>
@@ -237,15 +243,10 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
 
         {step === "processing" ? (
           <div className="enter-card flex flex-col items-center px-6 py-24 text-center">
-            <div className="relative">
-              <span aria-hidden className="absolute inset-6 rounded-full bg-sunny-soft blur-2xl" />
-              <img
-                src="/illustrations/empty-meals.png"
-                alt=""
-                className="pop-in relative h-40 w-auto object-contain"
-              />
-            </div>
-            <h2 className="mt-8 text-[22px] font-bold">Making your meal look nice…</h2>
+            <PhotoStack size={96} className="processing-stack">
+              <Loader2 className="size-[30%] animate-spin text-subtle" strokeWidth={1.6} />
+            </PhotoStack>
+            <h2 className="mt-8 text-[22px] font-semibold">Making your meal look nice…</h2>
             <p
               className="mt-2 flex max-w-xs items-center gap-2 text-[14.5px] text-muted-foreground"
               aria-live="polite"

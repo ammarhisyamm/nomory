@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Bookmark, ChevronRight, Flame, History, Images, Plus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { MenuArt } from "@/components/menu-art";
+import { FeatureIcon } from "@/components/feature-icon";
+import { GrainGradient } from "@/components/grain-gradient";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { NomoryLogo, NomoryMark } from "@/components/nomory-logo";
 import { EmptyState } from "@/components/empty-state";
@@ -294,21 +295,22 @@ function RecapTeaser({ label, count }: { label: string; count: number }) {
   return (
     <Link
       to="/recap"
-      className="press enter-card relative mt-4 flex items-center gap-4 overflow-hidden rounded-[26px] bg-foreground p-4 text-background shadow-[var(--shadow-card)]"
+      className="press enter-card relative mt-4 flex items-center gap-4 overflow-hidden rounded-[26px] p-4 text-white shadow-[var(--shadow-card)]"
     >
-      <span
-        aria-hidden
-        className="absolute -right-6 -top-8 size-28 rounded-full bg-accent/70 blur-2xl"
+      <GrainGradient palette="ember" drift={false} className="absolute inset-0" />
+      <FeatureIcon
+        name="recap"
+        tinted={false}
+        className="relative size-12 bg-white/12 text-white backdrop-blur-sm"
       />
-      <span className="relative grid size-14 shrink-0 place-items-center rounded-[18px] bg-background/10">
-        <MenuArt name="recap" className="float-soft size-[64px]" />
-      </span>
       <span className="relative min-w-0 flex-1">
-        <span className="block text-[12px] font-bold tracking-[0.14em] text-sunny uppercase">
+        <span className="block text-[11.5px] font-semibold tracking-[0.14em] text-white/65 uppercase">
           Recap ready
         </span>
-        <span className="block truncate text-[16px] font-bold">Your {label} in food</span>
-        <span className="block text-[13px] opacity-75">{count} memories wrapped up for you</span>
+        <span className="mt-0.5 block truncate text-[16px] font-semibold">
+          Your {label} in food
+        </span>
+        <span className="block text-[13px] text-white/70">{count} memories wrapped up for you</span>
       </span>
       <ChevronRight className="relative size-5 shrink-0 opacity-70" />
     </Link>
@@ -320,15 +322,10 @@ function WishlistTeaser() {
   if (!ready) return null;
   const waiting = items.filter((item) => item.status === "want");
   return (
-    <Link
-      to="/wishlist"
-      className="press mt-4 flex items-center gap-3 rounded-[22px] border border-dashed border-accent/35 bg-accent-soft/45 px-4 py-3.5"
-    >
-      <span className="grid size-12 shrink-0 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]">
-        <MenuArt name="want-to-try" className="size-[54px]" />
-      </span>
+    <Link to="/wishlist" className="surface-card press mt-4 flex items-center gap-3 px-4 py-3.5">
+      <FeatureIcon name="want-to-try" className="size-11" />
       <div className="min-w-0 flex-1">
-        <p className="text-[15px] font-bold">Want to try</p>
+        <p className="text-[15px] font-semibold">Want to try</p>
         <p className="truncate text-[13px] text-muted-foreground">
           {waiting.length > 0
             ? `${waiting.length} ${waiting.length === 1 ? "spot" : "spots"} saved from your feed`

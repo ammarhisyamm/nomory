@@ -1,48 +1,23 @@
 import { Link } from "@tanstack/react-router";
+import { ArrowUpRight } from "lucide-react";
 import type { CSSProperties } from "react";
-import { MenuArt, type MenuArtName } from "@/components/menu-art";
+import { FeatureIcon, type FeatureName } from "@/components/feature-icon";
 
 const TILES: {
   to: "/recap" | "/spending" | "/map" | "/wishlist" | "/albums";
   label: string;
   hint: string;
-  art: MenuArtName;
-  tone: string;
+  feature: FeatureName;
 }[] = [
-  {
-    to: "/recap",
-    label: "Recap",
-    hint: "Your month in food",
-    art: "recap",
-    tone: "bg-accent-soft",
-  },
-  {
-    to: "/spending",
-    label: "Spending",
-    hint: "Budget & totals",
-    art: "spending",
-    tone: "bg-leaf-soft",
-  },
-  {
-    to: "/map",
-    label: "Food map",
-    hint: "Places you’ve eaten",
-    art: "food-map",
-    tone: "bg-sky-soft",
-  },
-  {
-    to: "/wishlist",
-    label: "Want to try",
-    hint: "Saved from socials",
-    art: "want-to-try",
-    tone: "bg-blush-soft",
-  },
+  { to: "/recap", label: "Recap", hint: "Your month in food", feature: "recap" },
+  { to: "/spending", label: "Spending", hint: "Budget & totals", feature: "spending" },
+  { to: "/map", label: "Food map", hint: "Places you’ve eaten", feature: "food-map" },
+  { to: "/wishlist", label: "Want to try", hint: "Saved from socials", feature: "want-to-try" },
   {
     to: "/albums",
     label: "Shared albums",
     hint: "Food memories with friends",
-    art: "shared-albums",
-    tone: "bg-sunny-soft",
+    feature: "shared-albums",
   },
 ];
 
@@ -50,27 +25,35 @@ const TILES: {
 export function ExploreTiles() {
   return (
     <nav aria-label="Explore your diary" className="stagger-in mt-4 grid grid-cols-2 gap-2.5">
-      {TILES.map(({ to, label, hint, art, tone }, index) => (
-        <Link
-          key={to}
-          to={to}
-          style={{ "--i": index } as CSSProperties}
-          className={`surface-card press group flex items-center gap-3 p-3 ${index === TILES.length - 1 && TILES.length % 2 ? "col-span-2" : ""}`}
-        >
-          <span className={`grid size-[52px] shrink-0 place-items-center rounded-[18px] ${tone}`}>
-            <MenuArt
-              name={art}
-              className="menu-art size-[60px] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 group-active:scale-90"
+      {TILES.map(({ to, label, hint, feature }, index) => {
+        const wide = index === TILES.length - 1 && TILES.length % 2 === 1;
+        return (
+          <Link
+            key={to}
+            to={to}
+            style={{ "--i": index } as CSSProperties}
+            className={`explore-tile surface-card press group relative flex p-4 ${wide ? "col-span-2 flex-row items-center gap-3" : "min-h-[112px] flex-col justify-between"}`}
+          >
+            <FeatureIcon
+              name={feature}
+              className="size-10 transition-transform duration-300 group-active:scale-90"
             />
-          </span>
-          <span className="min-w-0">
-            <span className="block truncate text-[14.5px] font-bold">{label}</span>
-            <span className="line-clamp-2 block text-[12px] leading-[1.3] text-muted-foreground">
-              {hint}
+            <span className={`min-w-0 ${wide ? "flex-1" : "mt-4"}`}>
+              <span className="block truncate text-[15px] font-semibold tracking-[-0.01em]">
+                {label}
+              </span>
+              <span className="mt-0.5 line-clamp-2 block text-[12.5px] leading-[1.3] text-muted-foreground">
+                {hint}
+              </span>
             </span>
-          </span>
-        </Link>
-      ))}
+            <ArrowUpRight
+              aria-hidden
+              className={`size-4 text-subtle transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${wide ? "" : "absolute right-4 top-4"}`}
+              strokeWidth={1.8}
+            />
+          </Link>
+        );
+      })}
     </nav>
   );
 }

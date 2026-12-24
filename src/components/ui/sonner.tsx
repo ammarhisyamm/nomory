@@ -1,4 +1,5 @@
 import { Toaster as Sonner } from "sonner";
+import { StatusIcon } from "@/components/status-icon";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
@@ -9,18 +10,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
       closeButton
       duration={3600}
       icons={{
-        success: (
-          <img src="/illustrations/toast-success.png" alt="" className="size-7 object-contain" />
-        ),
-        error: (
-          <img src="/illustrations/toast-error.png" alt="" className="size-7 object-contain" />
-        ),
-        warning: (
-          <img src="/illustrations/toast-warning.png" alt="" className="size-7 object-contain" />
-        ),
-        info: (
-          <img src="/illustrations/toast-warning.png" alt="" className="size-7 object-contain" />
-        ),
+        success: <StatusIcon kind="success" className="size-7" />,
+        error: <StatusIcon kind="error" className="size-7" />,
+        warning: <StatusIcon kind="warning" className="size-7" />,
+        info: <StatusIcon kind="info" className="size-7" />,
       }}
       richColors
       toastOptions={{
