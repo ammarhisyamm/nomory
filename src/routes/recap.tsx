@@ -218,8 +218,8 @@ function RecapPage() {
               </div>
               <p className="recap-eyebrow relative mt-5">Your story is ready</p>
               <p className="recap-title relative mt-1.5 text-[30px]">{recap.label} in food</p>
-              <span className="relative mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-white/95 px-4 text-[13.5px] font-semibold text-[#24120d]">
-                <Play className="size-3.5" fill="currentColor" /> Play recap
+              <span className="relative mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-bold text-[#24120d]">
+                <Play className="size-4" fill="currentColor" /> Play recap
               </span>
             </button>
 
@@ -799,21 +799,21 @@ function RecapStories({
                 type="button"
                 onClick={() => setPaused((value) => !value)}
                 aria-label={paused ? "Play" : "Pause"}
-                className="deck-chip press grid size-9 place-items-center rounded-full backdrop-blur"
+                className="deck-chip press grid size-10 place-items-center rounded-full backdrop-blur"
               >
                 {paused ? (
-                  <Play className="size-3.5" fill="currentColor" />
+                  <Play className="size-4" fill="currentColor" />
                 ) : (
-                  <Pause className="size-3.5" fill="currentColor" />
+                  <Pause className="size-4" fill="currentColor" />
                 )}
               </button>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close recap"
-                className="deck-chip press grid size-9 place-items-center rounded-full backdrop-blur"
+                className="deck-chip press grid size-10 place-items-center rounded-full backdrop-blur"
               >
-                <X className="size-4" />
+                <X className="size-5" />
               </button>
             </div>
           </div>
@@ -845,14 +845,14 @@ function RecapStories({
               <button
                 type="button"
                 onClick={onShare}
-                className="press pop-in flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white text-[14px] font-semibold text-[#1b1511]"
+                className="press pop-in flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-white text-[15px] font-bold text-[#1b1511]"
               >
-                <Share2 className="size-4" /> Share
+                <Share2 className="size-5" /> Share
               </button>
               <Link
                 to="/memories"
                 onClick={onClose}
-                className="press pop-in flex h-11 flex-1 items-center justify-center rounded-full bg-black/30 text-[14px] font-semibold text-white backdrop-blur"
+                className="press pop-in flex min-h-12 flex-1 items-center justify-center rounded-full bg-black/30 text-[15px] font-bold text-white backdrop-blur"
               >
                 See memories
               </Link>
