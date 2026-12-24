@@ -4,6 +4,7 @@ import { LogIn, Settings } from "lucide-react";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
 import { FoodSticker } from "@/components/food-sticker";
+import { GrainGradient } from "@/components/grain-gradient";
 import { getAuthStatus } from "@/lib/auth";
 import { mealThumb, useMeals } from "@/lib/meals";
 
@@ -48,28 +49,35 @@ function ProfilePage() {
           }
         />
 
-        <section className="surface-card flex items-center gap-4 p-5" aria-label="Profile account">
+        <section
+          className="surface-card flex flex-col items-center px-5 pt-8 pb-6 text-center"
+          aria-label="Profile account"
+        >
           {user?.picture ? (
             <img
               src={user.picture}
               alt={user.name}
               referrerPolicy="no-referrer"
-              className="size-16 rounded-full border border-border object-cover"
+              className="size-24 rounded-full object-cover"
             />
           ) : (
-            <span className="grid size-16 place-items-center rounded-full bg-accent-soft text-[22px] font-bold text-accent">
-              {initial}
+            <span className="relative grid size-24 place-items-center overflow-hidden rounded-full text-[30px] font-medium">
+              <GrainGradient palette="glow" drift={false} />
+              <span className="relative">{initial}</span>
             </span>
           )}
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[18px] font-bold">
-              {user?.name || (user?.username ? `@${user.username}` : "My Nomory diary")}
-            </p>
-            <p className="mt-1 truncate text-[14px] text-muted-foreground">
-              {user?.username
-                ? `@${user.username}`
-                : user?.email || "Saved privately on this device."}
-            </p>
+          <p className="mt-4 max-w-full truncate text-[20px] font-semibold tracking-[-0.02em]">
+            {user?.name || (user?.username ? `@${user.username}` : "My Nomory diary")}
+          </p>
+          <p className="mt-0.5 max-w-full truncate text-[14px] text-subtle">
+            {user?.username
+              ? `@${user.username}`
+              : user?.email || "Saved privately on this device."}
+          </p>
+          <div className="stat-row mt-7 w-full">
+            <ProfileStat label="Meals" value={meals.length} />
+            <ProfileStat label="Days" value={new Set(meals.map((m) => m.mealDate)).size} />
+            <ProfileStat label="Favourites" value={meals.filter((m) => m.favorite).length} />
           </div>
         </section>
 
@@ -95,16 +103,13 @@ function ProfilePage() {
           </a>
         ) : null}
 
-        <section className="mt-7" aria-labelledby="saved-meals-title">
+        <section className="mt-10" aria-labelledby="saved-meals-title">
           <div className="mb-4 flex items-center justify-between gap-4">
-            <h2 id="saved-meals-title" className="text-[22px] font-bold">
+            <h2 id="saved-meals-title" className="text-[19px] font-semibold">
               Saved meals
             </h2>
             {meals.length > 0 ? (
-              <Link
-                to="/memories"
-                className="text-[13px] font-semibold text-accent hover:underline"
-              >
+              <Link to="/memories" className="text-[13.5px] text-muted-foreground hover:underline">
                 View all
               </Link>
             ) : null}
@@ -117,14 +122,14 @@ function ProfilePage() {
               cta="Add your first meal"
             />
           ) : (
-            <div className="grid grid-cols-3 gap-0" aria-label="Saved meal photos">
+            <div className="grid grid-cols-3 gap-1.5" aria-label="Saved meal photos">
               {meals.map((meal) => (
                 <Link
                   key={meal.id}
                   to="/meal/$id"
                   params={{ id: meal.id }}
                   aria-label={`Open ${meal.mealName || "saved meal"}`}
-                  className="press aspect-square overflow-hidden bg-muted"
+                  className="press aspect-square overflow-hidden rounded-[16px] bg-muted"
                 >
                   <FoodSticker
                     src={mealThumb(meal)}
@@ -139,5 +144,14 @@ function ProfilePage() {
         </section>
       </Page>
     </AppShell>
+  );
+}
+
+function ProfileStat({ label, value }: { label: string; value: number }) {
+  return (
+    <div>
+      <p className="text-[20px] leading-tight font-medium tabular-nums">{value}</p>
+      <p className="mt-0.5 truncate text-[12.5px] text-subtle">{label}</p>
+    </div>
   );
 }

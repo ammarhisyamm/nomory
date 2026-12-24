@@ -39,7 +39,13 @@ export const Route = createFileRoute("/albums_/$id")({
   component: AlbumPage,
 });
 
-const AVATAR_TONES = ["bg-accent", "bg-sky", "bg-leaf", "bg-[oklch(0.62_0.2_15)]", "bg-sunny"];
+const AVATAR_TONES = [
+  "bg-[oklch(0.93_0.05_50)]",
+  "bg-[oklch(0.94_0.035_350)]",
+  "bg-[oklch(0.95_0.03_80)]",
+  "bg-[oklch(0.93_0.02_260)]",
+  "bg-[oklch(0.94_0.025_160)]",
+];
 
 function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -145,7 +151,7 @@ function AlbumPage() {
                   title={member.name}
                   style={{ "--i": index } as CSSProperties}
                   className={cn(
-                    "pop-in grid size-10 place-items-center rounded-full border-2 border-card text-[13px] font-extrabold text-white",
+                    "pop-in grid size-10 place-items-center rounded-full border-2 border-card text-[13px] font-semibold text-foreground",
                     toneFor(member.userId),
                   )}
                 >
@@ -339,7 +345,7 @@ function BottomSheet({
   }, [onClose]);
   return (
     <div
-      className="modal-backdrop-in fixed inset-0 z-[110] flex items-end justify-center bg-foreground/30 backdrop-blur-[3px]"
+      className="modal-backdrop-in fixed inset-0 z-[110] flex items-end justify-center bg-background/60 backdrop-blur-[14px]"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -396,7 +402,7 @@ function SharedMealSheet({
           {formatDateLabel(meal.mealDate, { day: "numeric", month: "short", year: "numeric" })}
         </p>
         {meal.rating ? (
-          <div className="mt-2 flex gap-0.5 text-sunny" aria-label={`${meal.rating} out of 5`}>
+          <div className="mt-2 flex gap-0.5 text-foreground" aria-label={`${meal.rating} out of 5`}>
             {Array.from({ length: 5 }, (_, index) => (
               <Star
                 key={index}
@@ -408,7 +414,7 @@ function SharedMealSheet({
         ) : null}
         {meal.location ? (
           <p className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold">
-            <MapPin className="size-4 text-accent" /> {meal.location}
+            <MapPin className="size-4" /> {meal.location}
           </p>
         ) : null}
         {meal.note ? (
@@ -581,7 +587,7 @@ function InviteSheet({
           onClick={copy}
           className={cn(
             "press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold transition-colors",
-            copied ? "bg-leaf text-white" : "bg-muted",
+            copied ? "bg-foreground text-background" : "bg-muted",
           )}
         >
           {copied ? <Check className="check-pop size-4" /> : <Copy className="size-4" />}

@@ -259,7 +259,7 @@ function SearchPage() {
                       aria-checked={filters.minRating === value}
                       aria-label={`${value} stars and up`}
                       onClick={() => set("minRating", filters.minRating === value ? 0 : value)}
-                      className="press grid size-10 place-items-center rounded-full text-sunny"
+                      className="press grid size-10 place-items-center rounded-full text-foreground"
                     >
                       <Star
                         className={cn(

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ChevronLeft, ChevronRight, MapPin, Pencil, Wallet } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, MapPin, Pencil } from "lucide-react";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
 import { FoodSticker } from "@/components/food-sticker";
@@ -30,11 +30,11 @@ export const Route = createFileRoute("/spending")({
 });
 
 const TYPE_COLORS: Record<string, string> = {
-  breakfast: "bg-sunny",
-  lunch: "bg-accent",
-  dinner: "bg-sky",
-  snack: "bg-blush",
-  drink: "bg-leaf",
+  breakfast: "bg-accent",
+  lunch: "bg-accent/75",
+  dinner: "bg-accent/55",
+  snack: "bg-accent/40",
+  drink: "bg-accent/25",
 };
 
 function SpendingPage() {
@@ -145,12 +145,10 @@ function SpendingPage() {
         >
           <div
             aria-hidden
-            className="pointer-events-none absolute -right-10 -top-12 size-40 rounded-full bg-sunny-soft blur-2xl"
+            className="pointer-events-none absolute -top-16 -right-12 size-52 rounded-full bg-[oklch(0.93_0.06_50)] opacity-70 blur-3xl"
           />
-          <p className="relative flex items-center gap-1.5 text-[12px] font-bold tracking-[0.14em] text-accent uppercase">
-            <Wallet className="size-3.5" strokeWidth={2.2} /> Spent this month
-          </p>
-          <p className="relative mt-2 font-display text-[40px] leading-none font-extrabold tracking-tight tabular-nums">
+          <p className="relative text-[13.5px] text-muted-foreground">Spent this month</p>
+          <p className="relative mt-2 font-display text-[38px] leading-none font-medium tracking-tight tabular-nums">
             {formatRupiah(animatedTotal)}
           </p>
           <p className="relative mt-2 text-[13.5px] text-muted-foreground">
@@ -159,7 +157,12 @@ function SpendingPage() {
               ? ` · avg ${formatRupiah(spending.total / spending.paidMeals)}`
               : ""}
             {change !== null ? (
-              <span className={cn("ml-1 font-bold", change > 0 ? "text-destructive" : "text-leaf")}>
+              <span
+                className={cn(
+                  "ml-1 font-bold",
+                  change > 0 ? "text-destructive" : "text-foreground",
+                )}
+              >
                 · {change > 0 ? "▲" : "▼"} {Math.abs(Math.round(change * 100))}% vs last month
               </span>
             ) : null}
@@ -175,7 +178,7 @@ function SpendingPage() {
                       ? "text-destructive"
                       : status.tone === "watch"
                         ? "text-accent"
-                        : "text-leaf",
+                        : "text-foreground",
                   )}
                 >
                   {status.remaining >= 0
@@ -192,7 +195,7 @@ function SpendingPage() {
                       ? "bg-destructive"
                       : status.tone === "watch"
                         ? "bg-accent"
-                        : "bg-leaf",
+                        : "bg-foreground",
                   )}
                   style={{ width: `${Math.min(100, status.ratio * 100)}%` }}
                 />
@@ -369,7 +372,7 @@ function SpendingPage() {
                       style={{ "--i": index } as CSSProperties}
                       className="flex items-center gap-3 py-3"
                     >
-                      <span className="location-icon-tile size-9 rounded-[12px]">
+                      <span className="location-icon-tile size-6">
                         <MapPin className="size-4" strokeWidth={2} />
                       </span>
                       <div className="min-w-0 flex-1">

@@ -15,7 +15,6 @@ import {
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
 import { FoodSticker } from "@/components/food-sticker";
-import { FeatureIcon } from "@/components/feature-icon";
 import { requestAddMeal } from "@/lib/add-meal";
 import { toast } from "@/lib/feedback";
 import { formatDateLabel, mealThumb, toDateKey, useMeals, type Meal } from "@/lib/meals";
@@ -363,7 +362,7 @@ function FoodMap({
       </div>
       {loaded && pins.length === 0 ? (
         <div className="pop-in absolute inset-x-4 bottom-4 z-[5] rounded-[22px] bg-card/95 p-4 text-center shadow-[var(--shadow-card)] backdrop-blur">
-          <FeatureIcon name="food-map" className="mx-auto mb-2 size-12" />
+          <MapPin aria-hidden className="mx-auto mb-2 size-6" strokeWidth={1.5} />
           <p className="text-[15px] font-bold">No pins here yet</p>
           <p className="mt-1 text-[13px] text-muted-foreground">
             Tap “Pin my current location” when you save a meal and it shows up on your map.
@@ -462,7 +461,7 @@ function PlaceRow({
         aria-expanded={open}
         className="press flex w-full items-center gap-3 p-4 text-left"
       >
-        <span className="location-icon-tile size-11 shrink-0 rounded-[14px]">
+        <span className="location-icon-tile size-6 shrink-0">
           <MapPin className="size-5" strokeWidth={2} />
         </span>
         <div className="min-w-0 flex-1">
@@ -473,7 +472,7 @@ function PlaceRow({
             </span>
             {place.avgRating ? (
               <span className="inline-flex items-center gap-0.5">
-                <Star className="size-3 text-sunny" fill="currentColor" />
+                <Star className="size-3 text-foreground" fill="currentColor" />
                 {place.avgRating.toFixed(1)}
               </span>
             ) : null}

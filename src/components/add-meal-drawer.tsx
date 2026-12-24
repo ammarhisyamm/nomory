@@ -166,7 +166,7 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-foreground/25 p-0 backdrop-blur-[3px] sm:items-center sm:p-5">
+    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-background/60 p-0 backdrop-blur-[14px] sm:items-center sm:p-5">
       <button
         type="button"
         aria-label="Close add meal"
@@ -207,10 +207,10 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
               <button
                 type="button"
                 onClick={() => cameraRef.current?.click()}
-                className="surface-card press enter-card flex items-center gap-4 p-4 text-left"
+                className="surface-card press enter-card flex items-center gap-3 px-4 py-5 text-left"
               >
-                <span className="grid size-14 shrink-0 place-items-center rounded-full bg-foreground text-background">
-                  <Camera className="size-6" strokeWidth={1.8} />
+                <span className="grid size-10 shrink-0 place-items-center">
+                  <Camera className="size-6" strokeWidth={1.5} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[16.5px] font-semibold">Take a photo</span>
@@ -222,10 +222,10 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
               <button
                 type="button"
                 onClick={() => galleryRef.current?.click()}
-                className="surface-card press enter-card flex items-center gap-4 p-4 text-left"
+                className="surface-card press enter-card flex items-center gap-3 px-4 py-5 text-left"
               >
-                <span className="grid size-14 shrink-0 place-items-center rounded-full bg-muted text-foreground">
-                  <ImageIcon className="size-6" strokeWidth={1.8} />
+                <span className="grid size-10 shrink-0 place-items-center">
+                  <ImageIcon className="size-6" strokeWidth={1.5} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[16.5px] font-semibold">Choose from gallery</span>

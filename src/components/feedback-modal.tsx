@@ -44,7 +44,7 @@ export function FeedbackModal() {
 
   return (
     <div
-      className="modal-backdrop-in fixed inset-0 z-[100] flex items-end justify-center bg-foreground/18 p-0 backdrop-blur-[3px]"
+      className="modal-backdrop-in fixed inset-0 z-[100] flex items-end justify-center bg-background/60 p-0 backdrop-blur-[14px]"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) setFeedback(null);

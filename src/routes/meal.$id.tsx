@@ -13,6 +13,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { toast } from "@/lib/feedback";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
@@ -93,6 +94,7 @@ function MealDetailPage() {
   }
 
   const typeLabel = MEAL_TYPES.find((t) => t.value === meal.mealType)?.label ?? "Meal";
+  const framed = Boolean(meal.stickerShape && meal.stickerShape !== "rounded");
   const startEdit = () => {
     setValues(mealToForm(meal));
     setEditing(true);
@@ -271,15 +273,16 @@ function MealDetailPage() {
           }
         />
 
-        <section className="surface-card enter-card relative flex flex-col items-center p-6">
+        <section className="surface-card enter-card relative !rounded-[30px] p-2.5">
           <button
             type="button"
             onClick={toggleFavorite}
             aria-pressed={isFavorite}
             aria-label={isFavorite ? "Remove from favourites" : "Add to favourites"}
             className={cn(
-              "press absolute right-4 top-4 grid size-11 place-items-center rounded-full shadow-[var(--shadow-pill)] transition-colors duration-200",
-              isFavorite ? "bg-blush-soft text-[oklch(0.62_0.2_15)]" : "bg-card text-subtle",
+              "press absolute right-5 top-5 z-10 grid size-11 place-items-center rounded-full shadow-[var(--shadow-pill)] transition-colors duration-200",
+              "bg-card/90 backdrop-blur",
+              isFavorite ? "text-foreground" : "text-subtle",
             )}
           >
             <Heart
@@ -289,14 +292,22 @@ function MealDetailPage() {
               strokeWidth={2}
             />
           </button>
-          <div className="relative">
+          <div
+            className={cn(
+              "relative grid place-items-center overflow-hidden rounded-[22px] bg-accent-soft",
+              framed ? "py-8" : "aspect-square",
+            )}
+          >
             <FoodSticker
               src={mealImage(meal)}
               shape={meal.stickerShape}
               fallbackSrc={mealImageFallback(meal)}
               alt={meal.mealName || "Saved meal"}
-              className={cn("size-48", replacing && "opacity-50")}
-              rounded="rounded-[36px]"
+              className={cn(
+                framed ? "size-60" : "size-full !border-0 !shadow-none",
+                replacing && "opacity-50",
+              )}
+              rounded="rounded-none"
             />
             {replacing ? (
               <span className="absolute inset-0 grid place-items-center">
@@ -304,10 +315,6 @@ function MealDetailPage() {
               </span>
             ) : null}
           </div>
-
-          <span className="mt-5 rounded-full bg-accent-soft px-4 py-1.5 text-[13px] font-semibold text-accent">
-            {typeLabel}
-          </span>
         </section>
 
         <section className="surface-card mt-4 p-5" aria-label="Meal details">
@@ -316,9 +323,9 @@ function MealDetailPage() {
             <DetailItem label="Time" value={formatTimeLabel(meal.mealTime)} />
             <DetailItem label="Price" value={meal.price ? formatPrice(meal.price) : "—"} />
             <div>
-              <p className="text-[13px] font-semibold text-muted-foreground">Rating</p>
+              <p className="text-[13px] text-subtle">Rating</p>
               <div
-                className="mt-1 flex items-center gap-0.5 text-sunny"
+                className="mt-1 flex items-center gap-0.5 text-foreground"
                 aria-label={meal.rating ? `${meal.rating} out of 5 stars` : "Not rated"}
               >
                 {meal.rating ? (
@@ -336,25 +343,16 @@ function MealDetailPage() {
               </div>
             </div>
           </div>
-        </section>
-
-        <section className="surface-card mt-4 p-5">
-          <p className="mb-2 text-[13px] font-semibold text-muted-foreground">Note</p>
+          <hr className="my-5 border-border" />
+          <p className="mb-1 text-[13px] text-subtle">Note</p>
           <p className={cn("text-[15px] leading-[1.5]", !meal.note && "text-subtle")}>
             {meal.note || "No note added"}
           </p>
-        </section>
-
-        <section className="surface-card mt-4 flex items-center gap-3 p-5">
-          <span className="location-icon-tile size-10 rounded-[13px]">
-            <MapPin className="size-[18px]" strokeWidth={1.9} />
-          </span>
-          <div className="min-w-0">
-            <p className="text-[13px] font-semibold text-muted-foreground">Location</p>
-            <p className={cn("mt-1 truncate text-[15px]", !meal.location && "text-subtle")}>
-              {meal.location || "No location added"}
-            </p>
-          </div>
+          <hr className="my-5 border-border" />
+          <p className="text-[13px] text-subtle">Location</p>
+          <p className={cn("mt-1 truncate text-[15px]", !meal.location && "text-subtle")}>
+            {meal.location || "No location added"}
+          </p>
         </section>
 
         <div className="mt-4 grid gap-2">
@@ -371,38 +369,27 @@ function MealDetailPage() {
             )}
             {sharing ? "Making your card…" : "Share meal card"}
           </button>
-          <button
-            type="button"
-            onClick={startEdit}
-            className="surface-card press flex h-14 items-center justify-center gap-2 rounded-[20px] text-[15px] font-semibold"
-          >
-            <Pencil className="size-[18px] text-accent" strokeWidth={1.9} />
-            Edit
-          </button>
-          <button
-            type="button"
-            onClick={() => setStudioOpen(true)}
-            disabled={replacing}
-            className="surface-card press flex h-14 items-center justify-center gap-2 rounded-[20px] text-[15px] font-semibold disabled:opacity-60"
-          >
-            <Crop className="size-[18px] text-accent" strokeWidth={1.9} />
-            Crop &amp; style
-          </button>
-          <button
-            type="button"
-            onClick={() => fileRef.current?.click()}
-            disabled={replacing}
-            className="surface-card press flex h-14 items-center justify-center gap-2 rounded-[20px] text-[15px] font-semibold disabled:opacity-60"
-          >
-            <RefreshCw className="size-[18px] text-accent" strokeWidth={1.9} />
-            Change photo
-          </button>
+          <div className="grid grid-cols-3 py-4">
+            <MealAction icon={Pencil} label="Edit" onClick={startEdit} />
+            <MealAction
+              icon={Crop}
+              label="Crop & style"
+              onClick={() => setStudioOpen(true)}
+              disabled={replacing}
+            />
+            <MealAction
+              icon={RefreshCw}
+              label="Change photo"
+              onClick={() => fileRef.current?.click()}
+              disabled={replacing}
+            />
+          </div>
           <button
             type="button"
             onClick={() => setDeleteOpen(true)}
-            className="surface-card press flex h-14 items-center justify-center gap-2 rounded-[20px] text-[15px] font-semibold text-destructive"
+            className="press flex h-14 items-center justify-center gap-2 rounded-full bg-destructive/8 text-[15px] font-semibold text-destructive"
           >
-            <Trash2 className="size-[18px]" strokeWidth={1.9} />
+            <Trash2 className="size-[18px]" strokeWidth={1.7} />
             Delete memory
           </button>
         </div>
@@ -427,10 +414,36 @@ function MealDetailPage() {
   );
 }
 
+function MealAction({
+  icon: Icon,
+  label,
+  onClick,
+  disabled = false,
+}: {
+  icon: LucideIcon;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="press flex flex-col items-center gap-2 text-[13px] text-muted-foreground disabled:opacity-60"
+    >
+      <span className="grid size-14 place-items-center rounded-full bg-card text-foreground shadow-[var(--shadow-pill)]">
+        <Icon className="size-5" strokeWidth={1.6} />
+      </span>
+      {label}
+    </button>
+  );
+}
+
 function DetailItem({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[13px] font-semibold text-muted-foreground">{label}</p>
+      <p className="text-[13px] text-subtle">{label}</p>
       <p className="mt-1 text-[15px]">{value}</p>
     </div>
   );
@@ -477,7 +490,7 @@ function DeleteMemoryModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-foreground/20 p-0 backdrop-blur-[3px]"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-background/60 p-0 backdrop-blur-[14px]"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !deleting) onClose();

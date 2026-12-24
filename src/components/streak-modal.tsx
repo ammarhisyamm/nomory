@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Flame, Share2, X } from "lucide-react";
+import { Share2, X } from "lucide-react";
 
 type StreakState = { days: number } | null;
 
@@ -34,7 +34,7 @@ export function StreakModal() {
 
   return (
     <div
-      className="modal-backdrop-in fixed inset-0 z-[110] flex items-end justify-center bg-foreground/25 p-0 backdrop-blur-[4px]"
+      className="modal-backdrop-in fixed inset-0 z-[110] flex items-end justify-center bg-background/60 p-0 backdrop-blur-[14px]"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) setStreak(null);
@@ -58,15 +58,15 @@ export function StreakModal() {
         </button>
 
         <div className="relative rounded-[26px] bg-card/35 px-4 pb-5 pt-4 text-center">
-          <div className="mx-auto grid size-28 place-items-center rounded-full bg-accent-soft shadow-[var(--shadow-sticker)]">
-            <Flame className="size-20 fill-accent text-accent" strokeWidth={1.4} />
-          </div>
-          <p className="mt-4 text-[12px] font-bold tracking-[0.16em] text-accent uppercase">
-            Day {days}
+          <p className="text-[84px] leading-none font-medium tracking-[-0.05em] tabular-nums">
+            {days}
+          </p>
+          <p className="mt-2 text-[14px] text-muted-foreground">
+            {days === 1 ? "day" : "days"} in a row
           </p>
           <h2
             id="streak-title"
-            className="mt-1 font-display text-[30px] font-extrabold tracking-tight"
+            className="mt-5 font-display text-[25px] font-semibold tracking-tight"
           >
             You’re on a streak!
           </h2>
@@ -88,10 +88,8 @@ export function StreakModal() {
             {week.map((day, index) => (
               <span
                 key={`${day}-dot`}
-                className={`mx-auto grid size-9 place-items-center rounded-full ${index >= 7 - activeCount ? "bg-accent text-accent-foreground shadow-[var(--shadow-sticker)]" : "bg-muted text-subtle"}`}
-              >
-                {index >= 7 - activeCount ? <Flame className="size-4 fill-current" /> : ""}
-              </span>
+                className={`mx-auto h-9 w-[3px] rounded-full ${index >= 7 - activeCount ? "bg-accent" : "bg-foreground/10"}`}
+              />
             ))}
           </div>
         </div>

@@ -1,18 +1,26 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Bookmark, ChevronRight, Flame, History, Images, Plus } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { FeatureIcon } from "@/components/feature-icon";
+import { ChevronRight, Heart, Plus } from "lucide-react";
 import { GrainGradient } from "@/components/grain-gradient";
-import { AppShell, Page, PageHeader } from "@/components/app-shell";
+import { AppShell, Page } from "@/components/app-shell";
 import { NomoryLogo, NomoryMark } from "@/components/nomory-logo";
 import { EmptyState } from "@/components/empty-state";
-import { MealCard } from "@/components/meal-card";
 import { PageLoadingState } from "@/components/loading-state";
 import { getAuthStatus } from "@/lib/auth";
 import { FoodSticker } from "@/components/food-sticker";
-import { formatDateLabel, mealThumb, mealThumbFallback, toDateKey, useMeals } from "@/lib/meals";
+import {
+  MEAL_TYPES,
+  formatDateLabel,
+  formatTimeLabel,
+  mealImage,
+  mealImageFallback,
+  mealThumb,
+  mealThumbFallback,
+  toDateKey,
+  useMeals,
+  type Meal,
+} from "@/lib/meals";
 import { getOnThisDay, type OnThisDayMemory } from "@/lib/on-this-day";
 import { buildRecap } from "@/lib/recap";
 import { useWishlist } from "@/lib/wishlist";
@@ -86,41 +94,59 @@ function TodayPage() {
   return (
     <AppShell>
       <Page>
-        <p className="section-label mb-2">Nomory</p>
-        <PageHeader title={`${greeting}, ${displayName}.`} />
-
-        <p className="mt-1 max-w-3xl text-[19px] leading-[1.45] text-muted-foreground">
-          You&apos;ve captured{" "}
-          <InlineStat
-            icon={Images}
-            value={`${todayMeals.length} ${todayMeals.length === 1 ? "memory" : "memories"}`}
-          />{" "}
-          today, saved{" "}
-          <InlineStat
-            icon={Bookmark}
-            value={`${meals.length} ${meals.length === 1 ? "meal" : "meals"}`}
-          />
-          , and built a <InlineStat icon={Flame} value={`${streak} day streak`} />.
-        </p>
-        <WeekStreak meals={meals} streak={streak} />
+        <header className="flex items-start justify-between gap-4 pt-10 pb-12">
+          <h1 className="min-w-0 text-[32px] leading-[1.12] font-medium break-words">
+            <span className="block text-subtle">{greeting}</span>
+            {displayName}
+          </h1>
+          <Link
+            to="/profile"
+            aria-label="Open your profile"
+            className="press relative mt-1 grid size-11 shrink-0 place-items-center overflow-hidden rounded-full text-[15px] font-semibold shadow-[var(--shadow-pill)]"
+          >
+            {user.picture ? (
+              <img
+                src={user.picture}
+                alt=""
+                referrerPolicy="no-referrer"
+                className="size-full object-cover"
+              />
+            ) : (
+              <>
+                <GrainGradient palette="glow" drift={false} />
+                <span className="relative">{displayName.charAt(0).toUpperCase()}</span>
+              </>
+            )}
+          </Link>
+        </header>
+        <StreakCard meals={meals} streak={streak} />
+        <div className="stat-row mt-7 px-1">
+          <HomeStat label="Today" value={todayMeals.length} />
+          <HomeStat label="Meals saved" value={meals.length} />
+          <HomeStat label="Days logged" value={new Set(meals.map((m) => m.mealDate)).size} />
+        </div>
         {recapTeaser ? (
           <RecapTeaser label={recapTeaser.label} count={recapTeaser.totalMeals} />
         ) : null}
         {onThisDay ? <OnThisDayCard memory={onThisDay} /> : null}
         <WishlistTeaser />
-        <section className="mt-9">
-          <h2 className="mb-4 text-[22px] font-bold">Today</h2>
+        <section className="mt-10">
+          <h2 className="mb-4 text-[21px] font-semibold">Today</h2>
           <div className="space-y-4">
             {!ready ? <PageLoadingState label="Loading today's meals…" rows={2} /> : null}
-            {todayMeals.map((meal) => (
-              <MealCard key={meal.id} meal={meal} />
-            ))}
+            {todayMeals.length > 0 ? (
+              <div className="no-scrollbar -mx-4 -my-6 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 py-6">
+                {todayMeals.map((meal) => (
+                  <TodayPhotoCard key={meal.id} meal={meal} wide={todayMeals.length === 1} />
+                ))}
+              </div>
+            ) : null}
 
             {ready && todayMeals.length > 0 ? (
               <button
                 type="button"
                 onClick={requestAddMeal}
-                className="press flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-dashed border-accent/35 bg-accent-soft/55 px-5 text-[15px] font-bold text-accent"
+                className="press flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-card px-5 text-[15px] font-semibold shadow-[var(--shadow-pill)]"
               >
                 <Plus className="size-5" strokeWidth={2.2} />
                 Add another meal
@@ -184,67 +210,97 @@ function formatDisplayName(name: string) {
   return `${parts[0]} ${parts[parts.length - 1]?.charAt(0).toUpperCase()}.`;
 }
 
-function InlineStat({ icon: Icon, value }: { icon: LucideIcon; value: string }) {
+function HomeStat({ label, value }: { label: string; value: number }) {
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-bold text-foreground">
-      <Icon className="inline size-5 text-accent" strokeWidth={2.1} />
-      {value}
-    </span>
+    <div>
+      <p className="truncate text-[13px] text-muted-foreground">{label}</p>
+      <p className="mt-4 text-[27px] leading-none font-medium tracking-[-0.03em] tabular-nums">
+        {value}
+      </p>
+    </div>
   );
 }
 
-function WeekStreak({ meals, streak }: { meals: { mealDate: string }[]; streak: number }) {
+const STREAK_DAYS = 30;
+
+function StreakCard({ meals, streak }: { meals: { mealDate: string }[]; streak: number }) {
   const today = new Date();
-  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
   const loggedDays = new Set(meals.map((meal) => meal.mealDate));
-  const days = Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(monday);
-    date.setDate(monday.getDate() + index);
-    return {
-      key: toDateKey(date),
-      label: date.toLocaleDateString(undefined, { weekday: "short" }),
-      active: loggedDays.has(toDateKey(date)),
-      today: toDateKey(date) === toDateKey(today),
-    };
+  const days = Array.from({ length: STREAK_DAYS }, (_, index) => {
+    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    date.setDate(date.getDate() - (STREAK_DAYS - 1 - index));
+    return toDateKey(date);
   });
+  const logged = days.filter((day) => loggedDays.has(day)).length;
 
   return (
-    <section
-      className="mt-7 rounded-[28px] border border-border bg-card/65 px-4 py-5 shadow-[var(--shadow-card)]"
-      aria-label="Daily streak"
-    >
+    <section className="surface-card p-5" aria-label="Daily streak">
       <div className="flex items-center justify-between gap-4">
-        <div>
-          <p className="text-[12px] font-bold tracking-[0.14em] text-accent uppercase">
-            Daily streak
-          </p>
-          <p className="mt-1 text-[18px] font-bold">
-            {streak > 0 ? `${streak} ${streak === 1 ? "day" : "days"} in a row` : "Start today"}
-          </p>
-        </div>
-        <span className="grid size-11 place-items-center rounded-full bg-accent-soft text-accent">
-          <Flame className="size-6" fill="currentColor" strokeWidth={1.8} />
+        <p className="text-[15.5px] font-semibold">Daily streak</p>
+        <span className="rounded-full bg-muted px-3.5 py-1.5 text-[13px] font-medium">
+          {streak > 0 ? `${streak} ${streak === 1 ? "day" : "days"}` : "Start today"}
         </span>
       </div>
-      <div className="mt-5 grid grid-cols-7 gap-1.5">
+      <div
+        className="streak-ticks mt-5"
+        role="img"
+        aria-label={`Meals logged on ${logged} of the last ${STREAK_DAYS} days`}
+      >
         {days.map((day) => (
-          <div key={day.key} className="min-w-0 text-center">
-            <p
-              className={`mb-2 text-[11px] font-bold ${day.today ? "text-accent" : "text-subtle"}`}
-            >
-              {day.label}
-            </p>
-            <span
-              className={`mx-auto grid size-9 place-items-center rounded-full ${day.active ? "bg-accent text-accent-foreground shadow-[var(--shadow-pill)]" : "border border-border bg-background text-subtle"}`}
-              aria-label={`${day.label}: ${day.active ? "meal logged" : "no meal logged"}`}
-            >
-              {day.active ? <Flame className="size-4 fill-current" strokeWidth={2} /> : null}
-            </span>
-          </div>
+          <span key={day} data-on={loggedDays.has(day)} />
         ))}
       </div>
     </section>
+  );
+}
+
+/** One of today's meals as a large print: photo first, a quiet caption below. */
+function TodayPhotoCard({ meal, wide }: { meal: Meal; wide: boolean }) {
+  const type = MEAL_TYPES.find((t) => t.value === meal.mealType)?.label ?? "Meal";
+  const framed = meal.stickerShape && meal.stickerShape !== "rounded";
+  return (
+    <Link
+      to="/meal/$id"
+      params={{ id: meal.id }}
+      className={`surface-card press enter-card shrink-0 snap-start !rounded-[30px] p-2.5 ${wide ? "w-full" : "w-[80%]"}`}
+    >
+      <span className="relative grid aspect-[5/4] place-items-center overflow-hidden rounded-[22px] bg-accent-soft">
+        <FoodSticker
+          src={mealImage(meal)}
+          fallbackSrc={mealImageFallback(meal)}
+          alt={meal.mealName || "Saved meal"}
+          shape={meal.stickerShape}
+          rounded="rounded-none"
+          className={
+            framed ? "size-[74%] !w-auto aspect-square" : "size-full !border-0 !shadow-none"
+          }
+        />
+        {meal.favorite ? (
+          <span
+            aria-label="Favourite"
+            className="absolute top-3 right-3 grid size-9 place-items-center rounded-full bg-card/85 backdrop-blur"
+          >
+            <Heart className="size-4" fill="currentColor" strokeWidth={2} />
+          </span>
+        ) : null}
+      </span>
+      <span className="block px-2.5 pt-3.5 pb-2">
+        <span className="flex items-baseline justify-between gap-3">
+          <span className="truncate text-[17px] font-semibold tracking-[-0.02em]">
+            {meal.mealName || type}
+          </span>
+          <span className="shrink-0 text-[13px] text-subtle">{formatTimeLabel(meal.mealTime)}</span>
+        </span>
+        <span className="mt-1 block truncate text-[13.5px] text-muted-foreground">
+          {[type, meal.location].filter(Boolean).join(" · ")}
+        </span>
+        {meal.note ? (
+          <span className="mt-1 block truncate text-[13.5px] text-muted-foreground">
+            {meal.note}
+          </span>
+        ) : null}
+      </span>
+    </Link>
   );
 }
 
@@ -275,11 +331,8 @@ function OnThisDayCard({ memory }: { memory: OnThisDayMemory }) {
         ))}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-1.5 text-[12px] font-bold tracking-[0.14em] text-accent uppercase">
-          <History className="size-3.5" strokeWidth={2.2} />
-          On this day
-        </p>
-        <p className="mt-1 text-[16px] font-bold">{memory.label}</p>
+        <p className="text-[13.5px] text-subtle">On this day</p>
+        <p className="mt-0.5 text-[16px] font-semibold">{memory.label}</p>
         <p className="mt-0.5 truncate text-[13.5px] text-muted-foreground">
           {names || `${memory.meals.length} ${memory.meals.length === 1 ? "meal" : "meals"} saved`}
           {" · "}
@@ -295,24 +348,15 @@ function RecapTeaser({ label, count }: { label: string; count: number }) {
   return (
     <Link
       to="/recap"
-      className="press enter-card relative mt-4 flex items-center gap-4 overflow-hidden rounded-[26px] p-4 text-white shadow-[var(--shadow-card)]"
+      className="press enter-card relative mt-4 flex items-center gap-4 overflow-hidden rounded-[26px] bg-card p-5 shadow-[var(--shadow-card)]"
     >
-      <GrainGradient palette="ember" drift={false} className="absolute inset-0" />
-      <FeatureIcon
-        name="recap"
-        tinted={false}
-        className="relative size-12 bg-white/12 text-white backdrop-blur-sm"
-      />
+      <GrainGradient palette="glow" drift={false} className="opacity-60" />
       <span className="relative min-w-0 flex-1">
-        <span className="block text-[11.5px] font-semibold tracking-[0.14em] text-white/65 uppercase">
-          Recap ready
-        </span>
-        <span className="mt-0.5 block truncate text-[16px] font-semibold">
-          Your {label} in food
-        </span>
-        <span className="block text-[13px] text-white/70">{count} memories wrapped up for you</span>
+        <span className="block text-[13.5px] text-foreground/60">Your recap is ready</span>
+        <span className="mt-0.5 block truncate text-[16px] font-semibold">{label} in food</span>
+        <span className="mt-0.5 block text-[13px] text-foreground/60">{count} memories</span>
       </span>
-      <ChevronRight className="relative size-5 shrink-0 opacity-70" />
+      <OpenPill />
     </Link>
   );
 }
@@ -322,17 +366,24 @@ function WishlistTeaser() {
   if (!ready) return null;
   const waiting = items.filter((item) => item.status === "want");
   return (
-    <Link to="/wishlist" className="surface-card press mt-4 flex items-center gap-3 px-4 py-3.5">
-      <FeatureIcon name="want-to-try" className="size-11" />
-      <div className="min-w-0 flex-1">
-        <p className="text-[15px] font-semibold">Want to try</p>
-        <p className="truncate text-[13px] text-muted-foreground">
+    <Link to="/wishlist" className="surface-card press mt-7 flex items-center gap-4 p-5">
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13.5px] text-subtle">Want to try</span>
+        <span className="mt-0.5 block text-[15.5px] leading-snug font-semibold">
           {waiting.length > 0
             ? `${waiting.length} ${waiting.length === 1 ? "spot" : "spots"} saved from your feed`
-            : "Save food you find on TikTok, Instagram & more"}
-        </p>
-      </div>
-      <ChevronRight className="size-[18px] shrink-0 text-subtle" strokeWidth={2} />
+            : "Save food from your feed"}
+        </span>
+      </span>
+      <OpenPill />
     </Link>
+  );
+}
+
+function OpenPill() {
+  return (
+    <span className="relative shrink-0 rounded-full bg-foreground px-4.5 py-2 text-[13px] font-medium text-background">
+      Open
+    </span>
   );
 }

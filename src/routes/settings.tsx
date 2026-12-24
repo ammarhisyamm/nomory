@@ -182,8 +182,8 @@ function SettingsPage() {
             onClick={reset}
             className="press flex w-full items-center gap-4 p-5 text-left"
           >
-            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-muted">
-              <Trash2 className="size-[19px] text-destructive" strokeWidth={1.9} />
+            <span className="grid size-7 shrink-0 place-items-center">
+              <Trash2 className="size-[19px] text-destructive" strokeWidth={1.6} />
             </span>
             <span className="min-w-0">
               <span className="block text-[16px] font-bold text-destructive">Clear my diary</span>
@@ -201,8 +201,8 @@ function SettingsPage() {
             disabled={signingOut}
             className="press flex w-full items-center gap-4 p-5 text-left"
           >
-            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-muted">
-              <LogOut className="size-[18px]" strokeWidth={1.9} />
+            <span className="grid size-7 shrink-0 place-items-center">
+              <LogOut className="size-[18px]" strokeWidth={1.6} />
             </span>
             <span className="text-[15px] font-semibold">
               {signingOut ? "Signing out…" : "Log out"}
@@ -226,7 +226,7 @@ function BackToProfile() {
       aria-label="Back to profile"
       className="press grid size-11 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
     >
-      <ArrowLeft className="size-[19px]" strokeWidth={1.9} />
+      <ArrowLeft className="size-[19px]" strokeWidth={1.6} />
     </Link>
   );
 }
@@ -250,8 +250,8 @@ function SettingsLink({
       to={to}
       className={`press flex items-center gap-3 p-5 text-left ${divided ? "border-t border-border/60" : ""}`}
     >
-      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-muted">
-        <Icon className="size-5" strokeWidth={1.9} />
+      <span className="grid size-7 shrink-0 place-items-center">
+        <Icon className="size-5" strokeWidth={1.6} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-semibold">{title}</span>
@@ -259,7 +259,7 @@ function SettingsLink({
           {description}
         </span>
       </span>
-      <ChevronRight className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
+      <ChevronRight className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.6} />
     </Link>
   );
 }
@@ -275,7 +275,11 @@ function SettingsGroup({
 }) {
   return (
     <section className="mt-7" aria-label={title}>
-      <h2 className={`mb-3 text-[21px] font-bold ${danger ? "text-destructive" : ""}`}>{title}</h2>
+      <h2
+        className={`mb-3 px-1 text-[14px] font-medium ${danger ? "text-destructive" : "text-muted-foreground"}`}
+      >
+        {title}
+      </h2>
       <div className="surface-card overflow-hidden">{children}</div>
     </section>
   );

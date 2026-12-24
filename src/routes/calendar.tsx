@@ -74,9 +74,9 @@ function CalendarPage() {
       <Page>
         <PageHeader title="Calendar" subtitle="Your meals, day by day." />
 
-        <div className="surface-card min-w-0 max-w-full rounded-[28px] p-4">
+        <div className="min-w-0 max-w-full">
           <div className="mb-6 flex items-center justify-between gap-3">
-            <h2 className="font-display text-[22px] font-extrabold capitalize">
+            <h2 className="font-display text-[18px] font-semibold capitalize">
               {cursor.toLocaleDateString(undefined, { month: "long", year: "numeric" })}
             </h2>
             <div className="flex items-center gap-2">
@@ -91,7 +91,7 @@ function CalendarPage() {
                 type="button"
                 aria-label="Previous month"
                 onClick={() => shift(-1)}
-                className="press grid size-10 place-items-center rounded-full bg-background shadow-[var(--shadow-pill)]"
+                className="press grid size-10 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
               >
                 <ChevronLeft className="size-[18px]" strokeWidth={2} />
               </button>
@@ -99,20 +99,20 @@ function CalendarPage() {
                 type="button"
                 aria-label="Next month"
                 onClick={() => shift(1)}
-                className="press grid size-10 place-items-center rounded-full bg-background shadow-[var(--shadow-pill)]"
+                className="press grid size-10 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
               >
                 <ChevronRight className="size-[18px]" strokeWidth={2} />
               </button>
             </div>
           </div>
 
-          <div className="mb-3 grid grid-cols-7 text-center text-[11px] font-bold text-muted-foreground">
+          <div className="mb-3 grid grid-cols-7 text-center text-[11.5px] font-medium text-subtle">
             {WEEKDAYS.map((d, i) => (
               <span key={`${d}-${i}`}>{d}</span>
             ))}
           </div>
 
-          <div className="grid min-w-0 grid-cols-7 gap-1">
+          <div className="grid min-w-0 grid-cols-7 gap-1.5">
             {cells.map((key, i) => {
               if (!key) return <span key={`empty-${i}`} />;
               const items = byDate.get(key) ?? [];
@@ -123,37 +123,43 @@ function CalendarPage() {
                   key={key}
                   type="button"
                   onClick={() => setSelected(key)}
+                  aria-pressed={isSelected}
+                  aria-label={`${formatDateLabel(key)}, ${items.length} ${items.length === 1 ? "meal" : "meals"}`}
                   className={cn(
-                    "press relative flex min-w-0 aspect-auto min-h-[70px] flex-col items-center justify-start gap-1 rounded-[15px] p-1 text-[10px] font-bold transition-colors",
-                    isSelected
-                      ? "bg-accent-soft text-accent shadow-[var(--shadow-pill)]"
-                      : "hover:bg-muted",
+                    "press relative grid aspect-square min-w-0 place-items-center rounded-full text-[13.5px] font-medium transition-shadow",
+                    first ? "text-white" : "bg-card text-muted-foreground",
+                    !first && key === toDateKey(today) && "text-accent",
+                    isSelected &&
+                      "ring-[1.5px] ring-foreground ring-offset-2 ring-offset-background",
                   )}
                 >
-                  <span>{Number(key.slice(-2))}</span>
                   {first ? (
-                    <span className="relative">
+                    <span className="absolute inset-0 overflow-hidden rounded-full after:absolute after:inset-0 after:bg-black/10">
                       <FoodSticker
                         src={mealThumb(first)}
                         fallbackSrc={first.processedImage || first.originalImage}
                         alt=""
-                        className="size-9 rounded-[10px] object-cover shadow-[var(--shadow-pill)]"
+                        className="size-full !border-0 object-cover !shadow-none"
+                        rounded="rounded-full"
                       />
-                      {items.length > 1 ? (
-                        <span className="absolute -right-1.5 -bottom-1 grid size-4 place-items-center rounded-full bg-accent text-[9px] text-accent-foreground">
-                          {items.length}
-                        </span>
-                      ) : null}
                     </span>
                   ) : null}
+                  <span
+                    className={cn(
+                      "relative",
+                      first && "[text-shadow:0_0_6px_rgb(0_0_0/0.55),0_1px_2px_rgb(0_0_0/0.4)]",
+                    )}
+                  >
+                    {Number(key.slice(-2))}
+                  </span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        <section className="mt-8">
-          <h2 className="mb-4 text-[22px] font-bold">{formatDateLabel(selected)}</h2>
+        <section className="mt-10">
+          <h2 className="mb-4 text-[19px] font-semibold">{formatDateLabel(selected)}</h2>
           {dayMeals.length === 0 ? (
             <EmptyState
               kind="calendar"
@@ -180,7 +186,7 @@ function CalendarPage() {
                     rounded="rounded-[18px]"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-semibold text-accent">
+                    <p className="text-[13px] text-subtle">
                       {MEAL_TYPES.find((t) => t.value === meal.mealType)?.label}
                     </p>
                     <p className="truncate text-[16px] font-bold">

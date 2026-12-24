@@ -7,9 +7,9 @@
 /*
  * Nomory design system — v2.0 Dec 2026.
  * "Your meals, remembered."
- * Calm warm-grey canvas, white cards, real food photos do the talking.
+ * Near-white canvas with a soft warm wash, white cards, real food photos do the talking.
  * Nom Orange stays for primary actions; accents are used sparingly.
- * Headings: Plus Jakarta Sans. Body: Satoshi. Wordmark only: Baloo 2.
+ * Type: Plus Jakarta Sans throughout. Wordmark only: Baloo 2.
  * All colors are oklch tokens — never hardcode colors in components.
  */
 
@@ -23,7 +23,7 @@
   --radius-3xl: 36px;
   --radius-4xl: 40px;
 
-  --font-sans: "Satoshi", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Plus Jakarta Sans", "Satoshi", ui-sans-serif, system-ui, sans-serif;
   --font-brand: "Baloo 2", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
@@ -60,30 +60,37 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --shadow-card: 0 1px 2px oklch(0.2 0.01 60 / 0.04), 0 10px 28px oklch(0.2 0.01 60 / 0.05);
-  --shadow-pill: 0 1px 2px oklch(0.2 0.01 60 / 0.06), 0 4px 12px oklch(0.2 0.01 60 / 0.05);
+  --shadow-card: 0 1px 1px oklch(0.4 0.03 50 / 0.025), 0 12px 36px oklch(0.4 0.03 50 / 0.055);
+  --shadow-pill: 0 1px 2px oklch(0.4 0.03 50 / 0.05), 0 6px 18px oklch(0.4 0.03 50 / 0.06);
   --shadow-sticker: 0 3px 8px oklch(0.25 0.02 145 / 0.12);
   --shadow-sheet: 0 -4px 16px oklch(0.25 0.02 145 / 0.1);
 }
 
+/* Softer weights: one step lighter than the utility names suggest. */
+@theme {
+  --font-weight-semibold: 500;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+}
+
 :root {
   /* Nomory palette: Cream #FFF7EE canvas, Nom Orange #FF5A1F primary */
-  --background: oklch(0.962 0.004 80);
+  --background: oklch(0.984 0.003 70);
   --foreground: oklch(0.2 0.005 60);
-  --card: oklch(0.997 0.001 80);
+  --card: oklch(1 0 0);
   --card-foreground: oklch(0.18 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.18 0 0);
   --primary: oklch(0.665 0.212 38);
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.945 0.004 80);
+  --secondary: oklch(0.968 0.004 70);
   --secondary-foreground: oklch(0.2 0.005 60);
-  --muted: oklch(0.945 0.004 80);
+  --muted: oklch(0.968 0.004 70);
   --muted-foreground: oklch(0.5 0.006 60);
   --subtle: oklch(0.66 0.005 60);
   --accent: oklch(0.665 0.212 38);
   --accent-foreground: oklch(1 0 0);
-  --accent-soft: oklch(0.945 0.041 62);
+  --accent-soft: oklch(0.968 0.022 55);
   /* Brand accents */
   --nom: oklch(0.665 0.212 38);
   --nom-foreground: oklch(1 0 0);
@@ -98,7 +105,7 @@
   --cream: oklch(0.973 0.018 68);
   --destructive: oklch(0.577 0.245 27);
   --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.2 0.005 60 / 0.07);
+  --border: oklch(0.2 0.005 60 / 0.055);
   --input: oklch(0.18 0 0 / 0.09);
   --ring: oklch(0.665 0.212 38 / 0.4);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -262,23 +269,12 @@
     flex: 0 0 auto;
   }
 
+  /* Plain line icon; no tile, so it never competes with the food photos. */
   .location-icon-tile {
     display: grid;
     place-items: center;
     flex: 0 0 auto;
-    border: 2px solid #ff6b35;
-    border-radius: 12px;
-    background: linear-gradient(180deg, #ff8a63 0%, #ff6b35 100%);
-    color: white;
-    box-shadow:
-      inset 0 2px 0 rgb(255 255 255 / 0.48),
-      0 3px 0 rgb(216 132 65 / 0.28),
-      0 7px 12px rgb(216 132 65 / 0.12);
-  }
-
-  .location-icon-tile svg {
-    color: white;
-    filter: drop-shadow(0 1px 1px rgb(20 18 16 / 0.24));
+    color: var(--color-foreground);
   }
 
   .form-location-icon {
@@ -339,24 +335,12 @@
   place-items: center;
   flex: 0 0 auto;
   border-radius: 999px;
-  background: var(--color-muted);
-  color: var(--color-foreground);
-}
-
-.status-icon[data-kind="success"] {
-  background: oklch(0.94 0.05 155);
-  color: oklch(0.5 0.13 155);
+  background: var(--color-foreground);
+  color: var(--color-background);
 }
 
 .status-icon[data-kind="error"] {
-  background: oklch(0.94 0.04 25);
-  color: oklch(0.55 0.19 27);
-}
-
-.status-icon[data-kind="warning"],
-.status-icon[data-kind="info"] {
-  background: oklch(0.95 0.05 75);
-  color: oklch(0.55 0.12 60);
+  background: var(--color-destructive);
 }
 
 [data-sonner-toast][data-styled="true"] [data-icon] {
@@ -382,7 +366,7 @@
 }
 
 .feedback-gradient {
-  background: linear-gradient(180deg, oklch(0.95 0.035 155 / 0.8), transparent 90%);
+  background: linear-gradient(180deg, oklch(0.96 0.03 55 / 0.8), transparent 90%);
 }
 
 .feedback-modal.error .feedback-gradient {
@@ -2379,7 +2363,7 @@
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: 6px;
-  background: linear-gradient(160deg, var(--color-muted), oklch(0.925 0.005 80));
+  background: linear-gradient(160deg, oklch(0.985 0.012 70), oklch(0.945 0.045 50));
 }
 
 .photo-print-image img {
@@ -2526,4 +2510,141 @@
   .onboarding-calendar-day {
     animation: none;
   }
+}
+
+/* ---------------------------------------------------------------------
+ * App wash: a pale warm light behind the top of every screen.
+ * ------------------------------------------------------------------- */
+.app-wash {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 520px;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 60% at 88% 0%, oklch(0.93 0.055 50 / 0.75), transparent 100%),
+    radial-gradient(75% 60% at 8% 6%, oklch(0.95 0.03 350 / 0.7), transparent 100%);
+  mask-image: linear-gradient(180deg, black, transparent);
+}
+
+/* Thirty thin marks, one per day, filled on the days with a meal. */
+.streak-ticks {
+  display: flex;
+  justify-content: space-between;
+  height: 34px;
+}
+
+.streak-ticks > span {
+  width: 2px;
+  border-radius: 2px;
+  background: oklch(0.93 0.006 70);
+}
+
+.streak-ticks > span[data-on="true"] {
+  background: var(--color-accent);
+}
+
+/* Numbers set side by side, split by hairlines instead of boxes. */
+.stat-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+
+.stat-row > div {
+  min-width: 0;
+  padding-inline: 16px;
+  border-left: 1px solid oklch(0.2 0.005 60 / 0.1);
+}
+
+.stat-row > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.stat-row > div:last-child {
+  padding-right: 0;
+}
+
+/* A day's meals as overlapping prints. */
+.memory-print {
+  width: 27%;
+  max-width: 104px;
+  flex: 0 0 auto;
+  padding: 5px 5px 16px;
+  border-radius: 9px;
+  background: var(--color-card);
+  box-shadow:
+    0 1px 2px oklch(0.4 0.03 50 / 0.07),
+    0 8px 22px oklch(0.4 0.03 50 / 0.1);
+  rotate: -3deg;
+}
+
+.memory-print + .memory-print {
+  margin-left: -8px;
+}
+
+.memory-print:nth-child(2) {
+  rotate: 2.5deg;
+  translate: 0 3px;
+}
+
+.memory-print:nth-child(3) {
+  rotate: -1.5deg;
+}
+
+.memory-print:nth-child(4) {
+  rotate: 4deg;
+  translate: 0 4px;
+}
+
+/* The landing page keeps its own look; only the app uses the tokens above. */
+.website-page {
+  --font-display: "Baloo 2", "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Satoshi", "Baloo 2", ui-sans-serif, system-ui, sans-serif;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  /* Nomory palette: Cream #FFF7EE canvas, Nom Orange #FF5A1F primary */
+  --background: oklch(0.955 0.009 85);
+  --foreground: oklch(0.18 0 0);
+  --card: oklch(0.995 0.004 85);
+  --card-foreground: oklch(0.18 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0 0);
+  --primary: oklch(0.665 0.212 38);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.958 0.012 68);
+  --secondary-foreground: oklch(0.18 0 0);
+  --muted: oklch(0.958 0.012 68);
+  --muted-foreground: oklch(0.49 0.008 280);
+  --subtle: oklch(0.655 0.008 280);
+  --accent: oklch(0.665 0.212 38);
+  --accent-foreground: oklch(1 0 0);
+  --accent-soft: oklch(0.945 0.041 62);
+  /* Brand accents */
+  --nom: oklch(0.665 0.212 38);
+  --nom-foreground: oklch(1 0 0);
+  --sunny: oklch(0.845 0.165 85);
+  --sunny-soft: oklch(0.955 0.07 90);
+  --leaf: oklch(0.72 0.17 155);
+  --leaf-soft: oklch(0.94 0.06 155);
+  --sky: oklch(0.62 0.17 250);
+  --sky-soft: oklch(0.93 0.045 250);
+  --blush: oklch(0.8 0.11 5);
+  --blush-soft: oklch(0.945 0.04 5);
+  --cream: oklch(0.973 0.018 68);
+  --destructive: oklch(0.577 0.245 27);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.18 0 0 / 0.07);
+  --input: oklch(0.18 0 0 / 0.09);
+  --ring: oklch(0.665 0.212 38 / 0.4);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+.website-page :is(h1, h2, h3) {
+  letter-spacing: -0.02em;
 }

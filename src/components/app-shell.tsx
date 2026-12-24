@@ -66,8 +66,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-background">
-      <div className="mx-auto flex w-full min-w-0 max-w-[430px]">
+    <div className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-background">
+      <div aria-hidden className="app-wash" />
+      <div className="relative mx-auto flex w-full min-w-0 max-w-[430px]">
         {/* Desktop rail */}
         <aside className="hidden">
           <div className="mb-8 px-3">
@@ -110,7 +111,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(14px,env(safe-area-inset-bottom))]"
       >
         <div className="mx-auto flex max-w-[430px] items-center gap-2.5">
-          <div className="grid min-h-[64px] min-w-0 flex-1 grid-cols-4 rounded-[28px] border border-white/80 bg-card/80 p-2 shadow-[var(--shadow-card)] backdrop-blur-2xl">
+          <div className="grid min-h-[64px] min-w-0 flex-1 grid-cols-4 rounded-[28px] border border-white/80 bg-card/90 p-2 shadow-[var(--shadow-card)] backdrop-blur-2xl">
             {mobileDestinations.map((d) => (
               <NavItem
                 key={d.to}
@@ -123,7 +124,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             type="button"
             onClick={requestAddMeal}
             aria-label="Add a meal"
-            className="press grid size-14 shrink-0 touch-manipulation place-items-center rounded-full border border-white/80 bg-card/85 text-foreground shadow-[var(--shadow-card)] backdrop-blur-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="press grid size-14 shrink-0 touch-manipulation place-items-center rounded-full border border-white/80 bg-card/90 text-foreground shadow-[var(--shadow-card)] backdrop-blur-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <Plus className="size-7" strokeWidth={1.9} />
           </button>
@@ -172,7 +173,7 @@ export function PageHeader({
         {left ? <div className="shrink-0">{left}</div> : null}
         <div className="min-w-0 flex-1">
           {eyebrow}
-          <h1 className="font-display break-words text-[29px] leading-[1.08] font-extrabold tracking-tight">
+          <h1 className="font-display break-words text-[30px] leading-[1.1] font-semibold tracking-tight">
             {title}
           </h1>
           {subtitle ? (
@@ -186,5 +187,7 @@ export function PageHeader({
 }
 
 export function Page({ children }: { children: ReactNode }) {
-  return <div className="mx-auto w-full min-w-0 max-w-full overflow-x-hidden px-4">{children}</div>;
+  return (
+    <div className="mx-auto w-full min-w-0 max-w-full overflow-x-hidden px-4 pb-12">{children}</div>
+  );
 }

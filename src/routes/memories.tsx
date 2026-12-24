@@ -1,14 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
-import {
-  CalendarDays,
-  ChevronRight,
-  MapPin,
-  Search,
-  Star,
-  UtensilsCrossed,
-  Wallet,
-} from "lucide-react";
+import { ChevronRight, MapPin, Search, Star } from "lucide-react";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
 import { ExploreTiles } from "@/components/explore-tiles";
@@ -95,14 +87,18 @@ function MemoriesPage() {
         ) : null}
 
         <section className="mt-7">
-          <div className="grid grid-cols-3 gap-2">
-            <SummaryStat icon={UtensilsCrossed} label="Meals saved" value={`${meals.length}`} />
-            <SummaryStat icon={CalendarDays} label="Days logged" value={`${loggedDays}`} />
-            <SummaryStat icon={Wallet} label="Total spent" value={formatRupiah(totalSpend)} />
+          <div className="stat-row px-1">
+            <SummaryStat label="Meals saved" value={`${meals.length}`} />
+            <SummaryStat label="Days logged" value={`${loggedDays}`} />
+            <SummaryStat
+              label="Total spent"
+              value={formatRupiah(totalSpend)}
+              title={formatRupiahFull(totalSpend)}
+            />
           </div>
-          <ExploreTiles />
+          <ExploreTiles photos={meals.slice(0, 3).map(mealThumb)} />
 
-          <div className="mt-8 space-y-6">
+          <div className="mt-11 space-y-10">
             {groups.map(([date, items]) => (
               <DayGroup
                 key={date}
@@ -139,31 +135,28 @@ function DayGroup({
     .join(", ");
 
   return (
-    <article className="memory-group enter-card block border-b border-border/70 px-1 pb-5 last:border-b-0 last:pb-0">
+    <article className="memory-group enter-card block px-1">
       <Link
         to="/memories/$date"
         params={{ date }}
         aria-label={`Open memories from ${formatDateLabel(date, { dateStyle: "full" })}`}
-        className="press mb-4 flex items-center justify-between gap-3 rounded-xl text-left"
+        className="press mb-4 flex items-center justify-between gap-3 text-left"
       >
-        <div>
-          <h3 className="font-display text-[21px] font-extrabold leading-tight">
-            {formatDateLabel(date, { weekday: "long", month: "short", day: "numeric" })}
-          </h3>
-          <p className="mt-1 text-[13px] text-muted-foreground">
-            {items.length} {items.length === 1 ? "meal" : "meals"}
-            {date === toDateKey(new Date()) ? " · Today" : ""}
-          </p>
-        </div>
-        {overflow ? (
-          <ChevronRight
-            className="memory-chevron size-6 shrink-0 text-foreground"
-            strokeWidth={1.8}
-            aria-hidden="true"
-          />
-        ) : null}
+        <h3 className="text-[15px] font-semibold tracking-[-0.01em]">
+          {date === toDateKey(new Date())
+            ? "Today"
+            : formatDateLabel(date, { day: "numeric", month: "long" })}
+          <span className="font-normal text-subtle">
+            {" · "}
+            {formatDateLabel(date, { weekday: "long" })}
+          </span>
+        </h3>
+        <span className="flex items-center gap-1 text-[13px] text-subtle">
+          {items.length} {items.length === 1 ? "meal" : "meals"}
+          <ChevronRight className="size-4" strokeWidth={1.8} aria-hidden="true" />
+        </span>
       </Link>
-      <div className="grid grid-cols-4 gap-2.5">
+      <div className="flex pl-1">
         {previews.map((meal) => (
           <FlipMealPreview
             key={meal.id}
@@ -173,14 +166,16 @@ function DayGroup({
           />
         ))}
         {overflow ? (
-          <div className="relative grid aspect-square w-full place-items-center rounded-[18px] border-[3px] border-card bg-foreground text-[17px] font-bold text-background shadow-[var(--shadow-sticker)]">
-            +{overflow}
-            <ChevronRight
-              className="absolute right-2.5 size-5"
-              strokeWidth={2.2}
-              aria-hidden="true"
-            />
-          </div>
+          <Link
+            to="/memories/$date"
+            params={{ date }}
+            aria-label={`See ${overflow} more`}
+            className="memory-print press"
+          >
+            <span className="grid aspect-square place-items-center rounded-[5px] bg-accent-soft text-[16px] font-medium">
+              +{overflow}
+            </span>
+          </Link>
         ) : null}
       </div>
       <p className="mt-4 truncate text-[14px] text-muted-foreground">
@@ -203,7 +198,7 @@ function FlipMealPreview({
   return (
     <button
       type="button"
-      className="memory-thumb-button press relative aspect-square min-w-0 rounded-[18px] text-left"
+      className="memory-thumb-button memory-print press text-left"
       data-selected={selected}
       onClick={(event) => onSelect(event.currentTarget.getBoundingClientRect())}
       aria-label={`Open ${meal.mealName || "saved meal"} details`}
@@ -212,7 +207,8 @@ function FlipMealPreview({
         src={mealThumb(meal)}
         fallbackSrc={meal.processedImage || meal.originalImage}
         alt=""
-        className="memory-preview-image size-full rounded-[18px] object-cover shadow-[var(--shadow-pill)]"
+        className="memory-preview-image aspect-square size-full !border-0 object-cover !shadow-none"
+        rounded="rounded-[5px]"
       />
     </button>
   );
@@ -296,7 +292,7 @@ function MemoryFlipDialog({
             />
           </div>
           <div className="memory-detail-face memory-detail-back">
-            <p className="text-[11px] font-bold tracking-[0.14em] text-accent uppercase">
+            <p className="text-[11px] font-bold tracking-[0.14em] text-subtle uppercase">
               Food memory
             </p>
             <h2
@@ -320,7 +316,7 @@ function MemoryFlipDialog({
               <div>
                 <p className="text-[11px] font-semibold text-muted-foreground">Rating</p>
                 <div
-                  className="mt-1 flex text-sunny"
+                  className="mt-1 flex text-foreground"
                   aria-label={meal.rating ? `${meal.rating} out of 5` : "Not rated"}
                 >
                   {[1, 2, 3, 4, 5].map((star) => (
@@ -368,25 +364,28 @@ function DetailCell({ label, value }: { label: string; value: string }) {
   );
 }
 
-function SummaryStat({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: typeof UtensilsCrossed | typeof CalendarDays;
-  label: string;
-  value: string;
-}) {
+function SummaryStat({ label, value, title }: { label: string; value: string; title?: string }) {
   return (
-    <div className="min-w-0 rounded-[20px] border border-border/50 bg-white p-3 shadow-[var(--shadow-card)]">
-      <Icon className="size-5 text-accent" />
-      <p className="mt-3 truncate text-[11px] text-muted-foreground">{label}</p>
-      <p className="mt-0.5 truncate text-[16px] font-bold">{value}</p>
+    <div title={title}>
+      <p className="truncate text-[13px] text-muted-foreground">{label}</p>
+      <p className="mt-3 truncate text-[23px] leading-tight font-medium tracking-[-0.03em] tabular-nums">
+        {value}
+      </p>
     </div>
   );
 }
 
+/** Short form ("Rp 854 rb") so the total always fits its column. */
 function formatRupiah(value: number) {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(value);
+}
+
+function formatRupiahFull(value: number) {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
     currency: "IDR",

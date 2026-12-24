@@ -23,11 +23,11 @@ const KIND_ICONS: Record<EmptyStateKind, LucideIcon> = {
   calendar: CalendarDays,
   profile: UserRound,
   search: Search,
-  recap: FEATURES.recap.icon,
-  spending: FEATURES.spending.icon,
-  map: FEATURES["food-map"].icon,
-  wishlist: FEATURES["want-to-try"].icon,
-  albums: FEATURES["shared-albums"].icon,
+  recap: FEATURES.recap,
+  spending: FEATURES.spending,
+  map: FEATURES["food-map"],
+  wishlist: FEATURES["want-to-try"],
+  albums: FEATURES["shared-albums"],
 };
 
 export function EmptyState({

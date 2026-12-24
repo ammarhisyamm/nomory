@@ -383,7 +383,7 @@ function StatTile({
             className="absolute top-4 right-4 size-3.5 text-muted-foreground/50"
             strokeWidth={2.4}
           />
-          <Icon className="size-5 text-accent" strokeWidth={2} />
+          <Icon className="size-5" strokeWidth={1.6} />
           <span className="recap-figure mt-3 block text-[30px]">
             {Math.round(animated)}
             <span className="ml-0.5 font-sans text-[14px] font-bold tracking-normal text-muted-foreground">
@@ -423,8 +423,8 @@ function InsightRow({
       className="surface-card flex items-center gap-3 p-4"
       style={{ "--i": index } as CSSProperties}
     >
-      <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-accent-soft text-accent">
-        <Icon className="size-5" strokeWidth={2} />
+      <span className="grid size-8 shrink-0 place-items-center">
+        <Icon className="size-5" strokeWidth={1.6} />
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-[12.5px] font-semibold text-muted-foreground">{label}</p>
