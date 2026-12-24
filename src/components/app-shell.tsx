@@ -2,10 +2,10 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, Images, Plus, Sparkles, User } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { getAuthStatus } from "@/lib/auth";
-import { ADD_MEAL_EVENT, requestAddMeal } from "@/lib/add-meal";
+import { ADD_MEAL_EVENT, requestAddMeal, type AddMealDetail } from "@/lib/add-meal";
 import { PENDING_JOIN_KEY } from "@/lib/albums-shared";
 import { NomoryLogo, NomoryMark } from "./nomory-logo";
 import { AddMealDrawer } from "./add-meal-drawer";
@@ -30,6 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { data: auth } = useQuery({ queryKey: ["auth"], queryFn: getAuthStatus });
   const isActive = (to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
   const [addMealOpen, setAddMealOpen] = useState(false);
+  const [addMealDate, setAddMealDate] = useState<string>();
 
   useEffect(() => {
     if (auth && !auth.user && pathname !== "/") navigate({ to: "/login" });
@@ -46,10 +47,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [auth, navigate]);
 
   useEffect(() => {
-    const openAddMeal = () => setAddMealOpen(true);
+    const openAddMeal = (event: Event) => {
+      setAddMealDate((event as CustomEvent<AddMealDetail>).detail?.date);
+      setAddMealOpen(true);
+    };
     window.addEventListener(ADD_MEAL_EVENT, openAddMeal);
     return () => window.removeEventListener(ADD_MEAL_EVENT, openAddMeal);
   }, []);
+
+  const activeTab = mobileDestinations.findIndex(({ to }) =>
+    to === "/profile" ? isActive(to) || pathname.startsWith("/settings") : isActive(to),
+  );
 
   // Require login before showing any app content (also avoids a flash of
   // another user's cached meals on shared devices).
@@ -67,7 +75,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-background">
-      <div aria-hidden className="app-wash" />
       <div className="relative mx-auto flex w-full min-w-0 max-w-[430px]">
         {/* Desktop rail */}
         <aside className="hidden">
@@ -111,20 +118,22 @@ export function AppShell({ children }: { children: ReactNode }) {
         className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(14px,env(safe-area-inset-bottom))]"
       >
         <div className="mx-auto flex max-w-[430px] items-center gap-2.5">
-          <div className="grid min-h-[64px] min-w-0 flex-1 grid-cols-4 rounded-[28px] border border-white/80 bg-card/90 p-2 shadow-[var(--shadow-card)] backdrop-blur-2xl">
-            {mobileDestinations.map((d) => (
-              <NavItem
-                key={d.to}
-                {...d}
-                active={isActive(d.to) || (d.to === "/profile" && pathname.startsWith("/settings"))}
-              />
+          <div className="grid min-h-[64px] min-w-0 flex-1 grid-cols-4 relative rounded-[28px] border border-border bg-card/95 p-2 shadow-[var(--shadow-card)] backdrop-blur-2xl">
+            <span
+              aria-hidden
+              className="nav-indicator"
+              data-visible={activeTab >= 0}
+              style={{ "--tab": Math.max(0, activeTab) } as CSSProperties}
+            />
+            {mobileDestinations.map((d, index) => (
+              <NavItem key={d.to} {...d} active={index === activeTab} />
             ))}
           </div>
           <button
             type="button"
             onClick={requestAddMeal}
             aria-label="Add a meal"
-            className="press grid size-14 shrink-0 touch-manipulation place-items-center rounded-full border border-white/80 bg-card/90 text-foreground shadow-[var(--shadow-card)] backdrop-blur-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="press grid size-14 shrink-0 touch-manipulation place-items-center rounded-full border border-border bg-card/95 text-foreground shadow-[var(--shadow-card)] backdrop-blur-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <Plus className="size-7" strokeWidth={1.9} />
           </button>
@@ -132,21 +141,34 @@ export function AppShell({ children }: { children: ReactNode }) {
       </nav>
 
       {pathname !== "/add" ? (
-        <AddMealDrawer open={addMealOpen} onClose={() => setAddMealOpen(false)} />
+        <AddMealDrawer
+          date={addMealDate}
+          open={addMealOpen}
+          onClose={() => setAddMealOpen(false)}
+        />
       ) : null}
     </div>
   );
 }
 
-function NavItem({ to, icon: Icon, active }: { to: string; icon: LucideIcon; active: boolean }) {
+function NavItem({
+  to,
+  label,
+  icon: Icon,
+  active,
+}: {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  active: boolean;
+}) {
   return (
     <Link
       to={to}
+      aria-label={label}
       className={cn(
-        "relative flex min-h-12 min-w-12 touch-manipulation flex-col items-center justify-center gap-1 rounded-[20px] text-[10px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-        active
-          ? "bg-white/65 text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.8),var(--shadow-pill)] backdrop-blur-md"
-          : "text-muted-foreground",
+        "nav-item relative flex min-h-12 min-w-12 touch-manipulation flex-col items-center justify-center gap-1 rounded-[20px] text-[10px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        active ? "text-foreground" : "text-muted-foreground",
       )}
     >
       <Icon className={cn("size-[21px]", active && "text-accent")} strokeWidth={2} />

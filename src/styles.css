@@ -7,7 +7,7 @@
 /*
  * Nomory design system — v2.0 Dec 2026.
  * "Your meals, remembered."
- * Near-white canvas with a soft warm wash, white cards, real food photos do the talking.
+ * Neutral near-white canvas, white cards with a light grey stroke and soft shadow, real food photos do the talking.
  * Nom Orange stays for primary actions; accents are used sparingly.
  * Type: Plus Jakarta Sans throughout. Wordmark only: Baloo 2.
  * All colors are oklch tokens — never hardcode colors in components.
@@ -60,10 +60,12 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --shadow-card: 0 1px 1px oklch(0.4 0.03 50 / 0.025), 0 12px 36px oklch(0.4 0.03 50 / 0.055);
-  --shadow-pill: 0 1px 2px oklch(0.4 0.03 50 / 0.05), 0 6px 18px oklch(0.4 0.03 50 / 0.06);
-  --shadow-sticker: 0 3px 8px oklch(0.25 0.02 145 / 0.12);
-  --shadow-sheet: 0 -4px 16px oklch(0.25 0.02 145 / 0.1);
+  --shadow-card: 0 1px 2px oklch(0.2 0 0 / 0.03), 0 10px 30px oklch(0.2 0 0 / 0.045);
+  /* Pills and round buttons carry their stroke in the shadow, so no layout shifts. */
+  --shadow-pill:
+    0 0 0 1px oklch(0.925 0 0), 0 1px 2px oklch(0.2 0 0 / 0.03), 0 5px 14px oklch(0.2 0 0 / 0.045);
+  --shadow-sticker: 0 0 0 1px oklch(0.925 0 0), 0 4px 14px oklch(0.2 0 0 / 0.07);
+  --shadow-sheet: 0 0 0 1px oklch(0.925 0 0), 0 -12px 48px oklch(0.2 0 0 / 0.1);
 }
 
 /* Softer weights: one step lighter than the utility names suggest. */
@@ -75,19 +77,19 @@
 
 :root {
   /* Nomory palette: Cream #FFF7EE canvas, Nom Orange #FF5A1F primary */
-  --background: oklch(0.984 0.003 70);
-  --foreground: oklch(0.2 0.005 60);
+  --background: oklch(0.984 0 0);
+  --foreground: oklch(0.2 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.18 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.18 0 0);
   --primary: oklch(0.665 0.212 38);
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.968 0.004 70);
+  --secondary: oklch(0.965 0 0);
   --secondary-foreground: oklch(0.2 0.005 60);
-  --muted: oklch(0.968 0.004 70);
-  --muted-foreground: oklch(0.5 0.006 60);
-  --subtle: oklch(0.66 0.005 60);
+  --muted: oklch(0.965 0 0);
+  --muted-foreground: oklch(0.48 0 0);
+  --subtle: oklch(0.55 0 0);
   --accent: oklch(0.665 0.212 38);
   --accent-foreground: oklch(1 0 0);
   --accent-soft: oklch(0.968 0.022 55);
@@ -105,7 +107,7 @@
   --cream: oklch(0.973 0.018 68);
   --destructive: oklch(0.577 0.245 27);
   --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.2 0.005 60 / 0.055);
+  --border: oklch(0.925 0 0);
   --input: oklch(0.18 0 0 / 0.09);
   --ring: oklch(0.665 0.212 38 / 0.4);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -320,8 +322,8 @@
   border: 1px solid var(--color-border) !important;
   color: var(--color-foreground) !important;
   box-shadow:
-    0 1px 2px oklch(0.2 0.01 60 / 0.05),
-    0 16px 36px oklch(0.2 0.01 60 / 0.12) !important;
+    0 1px 2px oklch(0.2 0 0 / 0.05),
+    0 16px 36px oklch(0.2 0 0 / 0.12) !important;
   font-size: 15px !important;
   font-weight: 500;
 }
@@ -363,23 +365,6 @@
   border: 1px solid var(--color-border) !important;
   border-radius: 999px !important;
   box-shadow: var(--shadow-pill);
-}
-
-.feedback-gradient {
-  background: linear-gradient(180deg, oklch(0.96 0.03 55 / 0.8), transparent 90%);
-}
-
-.feedback-modal.error .feedback-gradient {
-  background: linear-gradient(180deg, oklch(0.95 0.03 25 / 0.8), transparent 90%);
-}
-
-.feedback-modal.warning .feedback-gradient,
-.feedback-modal.info .feedback-gradient {
-  background: linear-gradient(180deg, oklch(0.96 0.035 75 / 0.8), transparent 90%);
-}
-
-.delete-gradient {
-  background: linear-gradient(180deg, oklch(0.95 0.03 25 / 0.8), transparent 90%);
 }
 
 .meal-type-option {
@@ -431,7 +416,7 @@
   place-items: center;
   padding: 24px;
   opacity: 0;
-  background: rgb(24 22 20 / 0);
+  background: oklch(0.984 0 0 / 0);
   backdrop-filter: blur(0);
   perspective: 1200px;
   transition:
@@ -442,15 +427,15 @@
 
 .memory-detail-overlay[data-open="true"] {
   opacity: 1;
-  background: rgb(24 22 20 / 0.44);
-  backdrop-filter: blur(5px);
+  background: oklch(0.984 0 0 / 0.6);
+  backdrop-filter: blur(16px);
 }
 
 .memory-detail-overlay[data-closing="true"] {
   /* The close motion belongs to the card, not the backdrop. */
   opacity: 1;
-  background: rgb(24 22 20 / 0.44);
-  backdrop-filter: blur(5px);
+  background: oklch(0.984 0 0 / 0.6);
+  backdrop-filter: blur(16px);
   transition: none;
 }
 
@@ -499,10 +484,10 @@
   width: 100%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border: 1px solid rgb(255 255 255 / 0.76);
+  border: 1px solid var(--color-border);
   border-radius: 28px;
   background: var(--color-card);
-  box-shadow: 0 22px 58px rgb(20 18 16 / 0.28);
+  box-shadow: 0 20px 60px oklch(0.2 0 0 / 0.12);
   overflow: hidden;
 }
 
@@ -535,12 +520,23 @@
   border: 3px solid var(--color-card);
 }
 
+/* Presses sink quickly and spring back; with a mouse, cards lift on hover. */
 @utility press {
   transition:
-    transform 160ms ease-out,
+    transform 320ms cubic-bezier(0.3, 1.4, 0.5, 1),
+    box-shadow 200ms ease-out,
+    background-color 160ms ease-out,
     opacity 160ms ease-out;
   &:active {
-    transform: scale(0.98);
+    transform: scale(0.97);
+    transition-duration: 90ms;
+  }
+  @media (hover: hover) {
+    &.surface-card:hover {
+      box-shadow:
+        0 2px 4px oklch(0.2 0 0 / 0.04),
+        0 16px 40px oklch(0.2 0 0 / 0.075);
+    }
   }
 }
 
@@ -1724,6 +1720,7 @@
 
 .segmented {
   position: relative;
+  box-shadow: inset 0 0 0 1px var(--color-border);
   display: grid;
   grid-auto-columns: 1fr;
   grid-auto-flow: column;
@@ -2352,8 +2349,9 @@
   border-radius: 10px;
   background: var(--color-card);
   box-shadow:
-    0 1px 2px oklch(0.2 0.01 60 / 0.08),
-    0 12px 28px oklch(0.2 0.01 60 / 0.1);
+    0 0 0 1px oklch(0.925 0 0),
+    0 1px 2px oklch(0.2 0 0 / 0.05),
+    0 12px 28px oklch(0.2 0 0 / 0.1);
   transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r));
   animation: photo-print-in 620ms calc(var(--i) * 70ms) cubic-bezier(0.22, 0.9, 0.28, 1) both;
 }
@@ -2363,7 +2361,7 @@
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: 6px;
-  background: linear-gradient(160deg, oklch(0.985 0.012 70), oklch(0.945 0.045 50));
+  background: oklch(0.97 0 0);
 }
 
 .photo-print-image img {
@@ -2386,15 +2384,8 @@
 }
 
 /* ---------------------------------------------------------------------
- * Onboarding: a warm grain glow behind photo-led scenes.
+ * Onboarding: photo-led scenes.
  * ------------------------------------------------------------------- */
-.onboarding-glow {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  mask-image: linear-gradient(180deg, black 55%, transparent 100%);
-}
-
 .onboarding-capture {
   position: relative;
   width: 230px;
@@ -2455,11 +2446,11 @@
 }
 
 .onboarding-calendar {
+  border: 1px solid var(--color-border);
   width: min(300px, 100%);
   padding: 18px 16px 16px;
   border-radius: 26px;
-  background: oklch(1 0 0 / 0.72);
-  backdrop-filter: blur(14px);
+  background: var(--color-card);
   box-shadow: var(--shadow-card);
 }
 
@@ -2512,20 +2503,6 @@
   }
 }
 
-/* ---------------------------------------------------------------------
- * App wash: a pale warm light behind the top of every screen.
- * ------------------------------------------------------------------- */
-.app-wash {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 520px;
-  pointer-events: none;
-  background:
-    radial-gradient(70% 60% at 88% 0%, oklch(0.93 0.055 50 / 0.75), transparent 100%),
-    radial-gradient(75% 60% at 8% 6%, oklch(0.95 0.03 350 / 0.7), transparent 100%);
-  mask-image: linear-gradient(180deg, black, transparent);
-}
-
 /* Thirty thin marks, one per day, filled on the days with a meal. */
 .streak-ticks {
   display: flex;
@@ -2536,7 +2513,7 @@
 .streak-ticks > span {
   width: 2px;
   border-radius: 2px;
-  background: oklch(0.93 0.006 70);
+  background: oklch(0.91 0 0);
 }
 
 .streak-ticks > span[data-on="true"] {
@@ -2553,7 +2530,7 @@
 .stat-row > div {
   min-width: 0;
   padding-inline: 16px;
-  border-left: 1px solid oklch(0.2 0.005 60 / 0.1);
+  border-left: 1px solid var(--color-border);
 }
 
 .stat-row > div:first-child {
@@ -2574,8 +2551,9 @@
   border-radius: 9px;
   background: var(--color-card);
   box-shadow:
-    0 1px 2px oklch(0.4 0.03 50 / 0.07),
-    0 8px 22px oklch(0.4 0.03 50 / 0.1);
+    0 0 0 1px oklch(0.925 0 0),
+    0 1px 2px oklch(0.2 0 0 / 0.05),
+    0 8px 22px oklch(0.2 0 0 / 0.1);
   rotate: -3deg;
 }
 
@@ -2647,4 +2625,162 @@
 
 .website-page :is(h1, h2, h3) {
   letter-spacing: -0.02em;
+}
+
+/* ---------------------------------------------------------------------
+ * Interaction: sheets, toast, tab bar, calendar and carousel.
+ * ------------------------------------------------------------------- */
+html.sheet-open {
+  overflow: hidden;
+}
+
+.sheet-backdrop {
+  background: oklch(0.2 0 0 / 0.14);
+  animation: modal-backdrop-in 240ms ease-out both;
+  transition: opacity 240ms ease-out;
+}
+
+.sheet-panel {
+  --drag: 0px;
+  box-shadow: var(--shadow-sheet);
+  translate: 0 var(--drag);
+  animation: sheet-rise 420ms var(--ease-drawer) both;
+  transition: translate 260ms var(--ease-drawer);
+}
+
+.sheet-panel[data-dragging="true"] {
+  transition: none;
+}
+
+.sheet-root[data-state="closed"] {
+  pointer-events: none;
+}
+
+.sheet-root[data-state="closed"] .sheet-backdrop {
+  opacity: 0;
+  animation: none;
+}
+
+.sheet-root[data-state="closed"] .sheet-panel {
+  translate: 0 105%;
+}
+
+.sheet-handle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 32px;
+  margin-inline: 25%;
+  touch-action: none;
+}
+
+.sheet-handle > span {
+  width: 38px;
+  height: 4px;
+  border-radius: 4px;
+  background: oklch(0.88 0 0);
+}
+
+@keyframes sheet-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.app-toast {
+  border: 1px solid var(--color-border);
+  box-shadow: 0 12px 36px oklch(0.2 0 0 / 0.1);
+  animation: app-toast-in 380ms var(--ease-drawer) both;
+  transition:
+    opacity 200ms ease-out,
+    translate 200ms ease-out;
+}
+
+.app-toast[data-leaving="true"] {
+  opacity: 0;
+  translate: 0 -12px;
+}
+
+@keyframes app-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.97);
+  }
+}
+
+/* The selected tab's pill slides to the next tab instead of jumping. */
+.nav-indicator {
+  position: absolute;
+  inset-block: 8px;
+  left: 8px;
+  width: calc((100% - 16px) / 4);
+  border-radius: 20px;
+  background: var(--color-muted);
+  opacity: 0;
+  transform: translateX(calc(var(--tab) * 100%));
+  transition:
+    transform 380ms var(--ease-drawer),
+    opacity 180ms ease-out;
+}
+
+.nav-indicator[data-visible="true"] {
+  opacity: 1;
+}
+
+.nav-item svg {
+  transition: transform 320ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.nav-item:active svg {
+  transform: scale(0.86);
+}
+
+.streak-ticks > span {
+  transform-origin: bottom;
+  animation: tick-grow 420ms calc(var(--i) * 12ms) var(--ease-out) both;
+}
+
+@keyframes tick-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.calendar-month[data-direction="next"] {
+  animation: month-in 320ms var(--ease-out) both;
+  --from: 28px;
+}
+
+.calendar-month[data-direction="prev"] {
+  animation: month-in 320ms var(--ease-out) both;
+  --from: -28px;
+}
+
+@keyframes month-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
+
+.carousel-dot {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 32px;
+}
+
+.carousel-dot > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 6px;
+  background: oklch(0.85 0 0);
+  transition:
+    width 260ms var(--ease-out),
+    background-color 200ms ease-out;
+}
+
+.carousel-dot[aria-current="true"] > span {
+  width: 18px;
+  background: var(--color-foreground);
 }

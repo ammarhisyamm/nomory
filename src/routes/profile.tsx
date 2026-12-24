@@ -4,7 +4,6 @@ import { LogIn, Settings } from "lucide-react";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
 import { FoodSticker } from "@/components/food-sticker";
-import { GrainGradient } from "@/components/grain-gradient";
 import { getAuthStatus } from "@/lib/auth";
 import { mealThumb, useMeals } from "@/lib/meals";
 
@@ -61,8 +60,7 @@ function ProfilePage() {
               className="size-24 rounded-full object-cover"
             />
           ) : (
-            <span className="relative grid size-24 place-items-center overflow-hidden rounded-full text-[30px] font-medium">
-              <GrainGradient palette="glow" drift={false} />
+            <span className="relative grid size-24 place-items-center overflow-hidden rounded-full bg-muted text-[30px] font-medium">
               <span className="relative">{initial}</span>
             </span>
           )}

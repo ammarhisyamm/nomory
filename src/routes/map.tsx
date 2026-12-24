@@ -494,7 +494,7 @@ function PlaceRow({
               <button
                 type="button"
                 onClick={onShowOnMap}
-                className="press mt-2 inline-flex h-10 items-center gap-1.5 rounded-full bg-accent-soft px-4 text-[13px] font-bold text-accent"
+                className="press mt-2 inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-[13px] font-semibold"
               >
                 <MapPin className="size-4" /> Show on map
               </button>

@@ -14,6 +14,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
+import { ConfirmSheet } from "@/components/sheet";
 import { getAuthStatus } from "@/lib/auth";
 import { toast } from "@/lib/feedback";
 import { useMeals } from "@/lib/meals";
@@ -38,6 +39,7 @@ function SettingsPage() {
   const [displayName, setDisplayName] = useState("");
   const [savingName, setSavingName] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [clearOpen, setClearOpen] = useState(false);
   useEffect(() => {
     if (user?.name) setDisplayName(user.name);
   }, [user?.id, user?.name]);
@@ -60,9 +62,9 @@ function SettingsPage() {
     }
   };
   const reset = async () => {
-    if (!confirm("Delete every saved meal and photo everywhere? This can’t be undone.")) return;
     try {
       await clearAll();
+      setClearOpen(false);
       toast.success("Your diary is clear.", { title: "Memories cleared" });
     } catch {
       toast.error("Check your connection and try clearing your diary again.", {
@@ -179,7 +181,7 @@ function SettingsPage() {
         <SettingsGroup title="Danger zone" danger>
           <button
             type="button"
-            onClick={reset}
+            onClick={() => setClearOpen(true)}
             className="press flex w-full items-center gap-4 p-5 text-left"
           >
             <span className="grid size-7 shrink-0 place-items-center">
@@ -209,6 +211,16 @@ function SettingsPage() {
             </span>
           </button>
         </SettingsGroup>
+        <ConfirmSheet
+          open={clearOpen}
+          onClose={() => setClearOpen(false)}
+          onConfirm={reset}
+          title="Clear your whole diary?"
+          description={`${meals.length} ${meals.length === 1 ? "meal" : "meals"} and their photos will be deleted everywhere. This can’t be undone.`}
+          confirmLabel="Delete everything"
+          busyLabel="Deleting…"
+          cancelLabel="Keep my diary"
+        />
         {auth === undefined ? (
           <p className="mt-6 flex items-center justify-center gap-2 text-[13px] text-subtle">
             <Loader2 className="size-4 animate-spin" /> Loading account…

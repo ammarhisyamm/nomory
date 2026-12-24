@@ -24,6 +24,7 @@ import {
   type Meal,
   type StickerShape,
 } from "@/lib/meals";
+import { Sheet } from "@/components/sheet";
 import { cn } from "@/lib/utils";
 
 type Step = "choose" | "processing" | "edit";
@@ -54,7 +55,15 @@ function freshValues(): MealFormValues {
   };
 }
 
-export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function AddMealDrawer({
+  open,
+  onClose,
+  date,
+}: {
+  open: boolean;
+  onClose: () => void;
+  date?: string | undefined;
+}) {
   const { meals, saveMeal } = useMeals();
   const [step, setStep] = useState<Step>("choose");
   const [photo, setPhoto] = useState<Photo | null>(null);
@@ -67,14 +76,8 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !saving && !studioOpen) onClose();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [onClose, open, saving, studioOpen]);
+  // Start from the day the sheet was opened for, such as one picked in the calendar.
+  const newValues = () => (date ? { ...freshValues(), mealDate: date } : freshValues());
 
   useEffect(() => {
     if (step !== "processing") return;
@@ -85,8 +88,6 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
     );
     return () => clearInterval(timer);
   }, [step]);
-
-  if (!open) return null;
 
   const close = () => {
     if (saving) return;
@@ -103,7 +104,7 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
       setPhoto(result);
       setUseOriginal(false);
       setShape("rounded");
-      setValues(freshValues());
+      setValues(newValues());
       setStep("edit");
     } catch {
       toast.error("Couldn’t upload this photo. Try again.", { title: "Photo upload failed" });
@@ -140,7 +141,10 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
         createdAt: now,
         updatedAt: now,
       };
-      const startsNewDay = !meals.some((item) => item.mealDate === meal.mealDate);
+      // Celebrate the streak only for today's first meal, not for one added to a past day.
+      const startsNewDay =
+        meal.mealDate === toDateKey(new Date()) &&
+        !meals.some((item) => item.mealDate === meal.mealDate);
       await saveMeal(meal);
       if (startsNewDay && typeof window !== "undefined") {
         window.dispatchEvent(
@@ -166,27 +170,22 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-background/60 p-0 backdrop-blur-[14px] sm:items-center sm:p-5">
-      <button
-        type="button"
-        aria-label="Close add meal"
-        className="absolute inset-0 cursor-default"
-        onClick={close}
-      />
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="add-meal-drawer-title"
-        className="sheet-in relative z-10 max-h-[calc(100dvh-12px)] w-full max-w-[520px] overflow-y-auto rounded-t-[32px] bg-background px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-18px_60px_oklch(0.32_0.05_55/0.2)] sm:max-h-[min(860px,calc(100dvh-40px))] sm:rounded-[32px] sm:px-6 sm:pt-4"
+    <>
+      <Sheet
+        open={open}
+        onClose={close}
+        dismissible={step === "choose"}
+        suspended={studioOpen}
+        labelledBy="add-meal-drawer-title"
+        className="bg-background"
       >
-        <div className="mx-auto mb-1 h-1 w-10 rounded-full bg-border/80" />
         {step === "choose" ? (
           <>
             <header className="flex items-start justify-between gap-3 py-5">
               <div>
                 <h2
                   id="add-meal-drawer-title"
-                  className="font-display text-[29px] leading-[1.08] font-extrabold tracking-tight"
+                  className="font-display text-[25px] leading-[1.15] font-semibold tracking-tight"
                 >
                   Add a meal
                 </h2>
@@ -246,7 +245,9 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
             <PhotoStack size={96} className="processing-stack">
               <Loader2 className="size-[30%] animate-spin text-subtle" strokeWidth={1.6} />
             </PhotoStack>
-            <h2 className="mt-8 text-[22px] font-semibold">Making your meal look nice…</h2>
+            <h2 id="add-meal-drawer-title" className="mt-8 text-[22px] font-semibold">
+              Making your meal look nice…
+            </h2>
             <p
               className="mt-2 flex max-w-xs items-center gap-2 text-[14.5px] text-muted-foreground"
               aria-live="polite"
@@ -263,7 +264,7 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
               <div>
                 <h2
                   id="add-meal-drawer-title"
-                  className="font-display text-[29px] leading-[1.08] font-extrabold tracking-tight"
+                  className="font-display text-[25px] leading-[1.15] font-semibold tracking-tight"
                 >
                   Looks good?
                 </h2>
@@ -302,7 +303,7 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
                 <button
                   type="button"
                   onClick={() => setStudioOpen(true)}
-                  className="press inline-flex h-11 items-center gap-2 rounded-full bg-accent-soft px-4 text-[13.5px] font-bold text-accent"
+                  className="press inline-flex h-11 items-center gap-2 rounded-full bg-muted px-4 text-[13.5px] font-semibold text-foreground"
                 >
                   <Crop className="size-4" strokeWidth={2} />
                   Crop &amp; style
@@ -344,48 +345,48 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
             </section>
           </div>
         ) : null}
+      </Sheet>
 
-        {studioOpen && photo ? (
-          <PhotoStudio
-            src={photo.original || photo.processed}
-            initialShape={shape}
-            onClose={() => setStudioOpen(false)}
-            onApply={(result) => {
-              setPhoto({
-                ...photo,
-                processed: result.processed,
-                thumbnail: result.thumbnail,
-                cutout: true,
-              });
-              setShape(result.shape);
-              setUseOriginal(false);
-              setStudioOpen(false);
-            }}
-          />
-        ) : null}
-
-        <input
-          ref={cameraRef}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          className="hidden"
-          onChange={(event) => {
-            void handleFile(event.target.files?.[0]);
-            event.target.value = "";
+      {studioOpen && photo ? (
+        <PhotoStudio
+          src={photo.original || photo.processed}
+          initialShape={shape}
+          onClose={() => setStudioOpen(false)}
+          onApply={(result) => {
+            setPhoto({
+              ...photo,
+              processed: result.processed,
+              thumbnail: result.thumbnail,
+              cutout: true,
+            });
+            setShape(result.shape);
+            setUseOriginal(false);
+            setStudioOpen(false);
           }}
         />
-        <input
-          ref={galleryRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(event) => {
-            void handleFile(event.target.files?.[0]);
-            event.target.value = "";
-          }}
-        />
-      </section>
-    </div>
+      ) : null}
+
+      <input
+        ref={cameraRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="hidden"
+        onChange={(event) => {
+          void handleFile(event.target.files?.[0]);
+          event.target.value = "";
+        }}
+      />
+      <input
+        ref={galleryRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(event) => {
+          void handleFile(event.target.files?.[0]);
+          event.target.value = "";
+        }}
+      />
+    </>
   );
 }

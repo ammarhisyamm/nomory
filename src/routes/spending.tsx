@@ -143,10 +143,6 @@ function SpendingPage() {
           className="surface-card enter-card relative mt-4 overflow-hidden p-5"
           aria-label="Monthly total"
         >
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -top-16 -right-12 size-52 rounded-full bg-[oklch(0.93_0.06_50)] opacity-70 blur-3xl"
-          />
           <p className="relative text-[13.5px] text-muted-foreground">Spent this month</p>
           <p className="relative mt-2 font-display text-[38px] leading-none font-medium tracking-tight tabular-nums">
             {formatRupiah(animatedTotal)}

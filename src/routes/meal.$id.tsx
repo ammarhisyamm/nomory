@@ -33,6 +33,8 @@ import {
   useMeals,
   type Meal,
 } from "@/lib/meals";
+import { ConfirmSheet } from "@/components/sheet";
+import { useGoBack } from "@/hooks/use-go-back";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/meal/$id")({
@@ -52,7 +54,7 @@ export const Route = createFileRoute("/meal/$id")({
 
 function MealDetailPage() {
   const { id } = Route.useParams();
-  const navigate = useNavigate();
+  const goBack = useGoBack("/memories");
   const { ready, getMeal, saveMeal, removeMeal } = useMeals();
   const meal = getMeal(id);
 
@@ -203,7 +205,7 @@ function MealDetailPage() {
     try {
       await removeMeal(meal.id);
       toast.success("This meal is no longer in your diary.", { title: "Memory removed" });
-      navigate({ to: "/" });
+      goBack();
     } catch {
       toast.error("Couldn’t delete this memory. Try again.", { title: "Memory not removed" });
     }
@@ -265,7 +267,7 @@ function MealDetailPage() {
             <button
               type="button"
               aria-label="Back"
-              onClick={() => navigate({ to: "/calendar" })}
+              onClick={goBack}
               className="press grid size-11 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
             >
               <ArrowLeft className="size-[19px]" strokeWidth={1.9} />
@@ -403,11 +405,15 @@ function MealDetailPage() {
           />
         ) : null}
 
-        <DeleteMemoryModal
+        <ConfirmSheet
           open={deleteOpen}
-          mealName={meal.mealName || typeLabel}
           onClose={() => setDeleteOpen(false)}
           onConfirm={destroy}
+          title="Delete this memory?"
+          description={`“${meal.mealName || typeLabel}” will be removed from your diary. This can’t be undone.`}
+          confirmLabel="Delete memory"
+          busyLabel="Deleting…"
+          cancelLabel="Keep memory"
         />
       </Page>
     </AppShell>
@@ -451,107 +457,4 @@ function DetailItem({ label, value }: { label: string; value: string }) {
 
 function formatPrice(value: number) {
   return new Intl.NumberFormat("id-ID").format(value);
-}
-
-function DeleteMemoryModal({
-  open,
-  mealName,
-  onClose,
-  onConfirm,
-}: {
-  open: boolean;
-  mealName: string;
-  onClose: () => void;
-  onConfirm: () => Promise<void>;
-}) {
-  const confirmRef = useRef<HTMLButtonElement>(null);
-  const [deleting, setDeleting] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    confirmRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !deleting) onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, deleting, onClose]);
-
-  if (!open) return null;
-
-  const confirm = async () => {
-    setDeleting(true);
-    try {
-      await onConfirm();
-    } finally {
-      setDeleting(false);
-    }
-  };
-
-  return (
-    <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-background/60 p-0 backdrop-blur-[14px]"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !deleting) onClose();
-      }}
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="delete-memory-title"
-        aria-describedby="delete-memory-description"
-        className="delete-modal relative w-full max-w-[430px] overflow-hidden rounded-t-[32px] bg-card px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-9 text-center shadow-[0_-16px_50px_oklch(0.32_0.05_55/0.18)]"
-      >
-        <div aria-hidden className="delete-gradient absolute inset-x-0 top-0 h-32 opacity-90" />
-        <button
-          type="button"
-          aria-label="Close delete confirmation"
-          onClick={onClose}
-          disabled={deleting}
-          className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-card/80 text-muted-foreground shadow-[var(--shadow-pill)] backdrop-blur focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50"
-        >
-          <X className="size-5" />
-        </button>
-        <span aria-hidden className="relative mx-auto mb-2 block h-1 w-10 rounded-full bg-border" />
-        <span
-          aria-hidden
-          className="relative mx-auto mt-4 grid size-16 place-items-center rounded-full bg-destructive/10 text-destructive"
-        >
-          <Trash2 className="size-7" strokeWidth={1.8} />
-        </span>
-        <h2
-          id="delete-memory-title"
-          className="relative mt-5 font-display text-[23px] font-semibold tracking-tight"
-        >
-          Delete this memory?
-        </h2>
-        <p
-          id="delete-memory-description"
-          className="relative mx-auto mt-3 max-w-sm text-[15px] leading-6 text-muted-foreground"
-        >
-          “{mealName}” will be removed from your diary. This can&apos;t be undone.
-        </p>
-        <div className="relative mt-7 grid gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={deleting}
-            className="press h-14 rounded-full border border-border bg-background text-[15px] font-bold text-foreground focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50"
-          >
-            Keep memory
-          </button>
-          <button
-            ref={confirmRef}
-            type="button"
-            onClick={confirm}
-            disabled={deleting}
-            className="press h-14 rounded-full bg-destructive text-[15px] font-bold text-destructive-foreground focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60"
-          >
-            {deleting ? "Deleting…" : "Delete memory"}
-          </button>
-        </div>
-      </section>
-    </div>
-  );
 }

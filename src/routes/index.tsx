@@ -1,8 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, Heart, Plus } from "lucide-react";
-import { GrainGradient } from "@/components/grain-gradient";
 import { AppShell, Page } from "@/components/app-shell";
 import { NomoryLogo, NomoryMark } from "@/components/nomory-logo";
 import { EmptyState } from "@/components/empty-state";
@@ -96,13 +95,13 @@ function TodayPage() {
       <Page>
         <header className="flex items-start justify-between gap-4 pt-10 pb-12">
           <h1 className="min-w-0 text-[32px] leading-[1.12] font-medium break-words">
-            <span className="block text-subtle">{greeting}</span>
+            <span className="block text-[oklch(0.66_0_0)]">{greeting}</span>
             {displayName}
           </h1>
           <Link
             to="/profile"
             aria-label="Open your profile"
-            className="press relative mt-1 grid size-11 shrink-0 place-items-center overflow-hidden rounded-full text-[15px] font-semibold shadow-[var(--shadow-pill)]"
+            className="press relative mt-1 grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-card text-[15px] font-semibold shadow-[var(--shadow-pill)]"
           >
             {user.picture ? (
               <img
@@ -113,7 +112,6 @@ function TodayPage() {
               />
             ) : (
               <>
-                <GrainGradient palette="glow" drift={false} />
                 <span className="relative">{displayName.charAt(0).toUpperCase()}</span>
               </>
             )}
@@ -134,13 +132,7 @@ function TodayPage() {
           <h2 className="mb-4 text-[21px] font-semibold">Today</h2>
           <div className="space-y-4">
             {!ready ? <PageLoadingState label="Loading today's meals…" rows={2} /> : null}
-            {todayMeals.length > 0 ? (
-              <div className="no-scrollbar -mx-4 -my-6 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 py-6">
-                {todayMeals.map((meal) => (
-                  <TodayPhotoCard key={meal.id} meal={meal} wide={todayMeals.length === 1} />
-                ))}
-              </div>
-            ) : null}
+            {todayMeals.length > 0 ? <TodayCarousel meals={todayMeals} /> : null}
 
             {ready && todayMeals.length > 0 ? (
               <button
@@ -234,23 +226,73 @@ function StreakCard({ meals, streak }: { meals: { mealDate: string }[]; streak: 
   const logged = days.filter((day) => loggedDays.has(day)).length;
 
   return (
-    <section className="surface-card p-5" aria-label="Daily streak">
+    <Link
+      to="/calendar"
+      className="surface-card press block p-5"
+      aria-label={`Daily streak: ${streak} ${streak === 1 ? "day" : "days"}. Meals logged on ${logged} of the last ${STREAK_DAYS} days. Open calendar`}
+    >
       <div className="flex items-center justify-between gap-4">
         <p className="text-[15.5px] font-semibold">Daily streak</p>
         <span className="rounded-full bg-muted px-3.5 py-1.5 text-[13px] font-medium">
           {streak > 0 ? `${streak} ${streak === 1 ? "day" : "days"}` : "Start today"}
         </span>
       </div>
-      <div
-        className="streak-ticks mt-5"
-        role="img"
-        aria-label={`Meals logged on ${logged} of the last ${STREAK_DAYS} days`}
-      >
-        {days.map((day) => (
-          <span key={day} data-on={loggedDays.has(day)} />
+      <div className="streak-ticks mt-5" aria-hidden>
+        {days.map((day, index) => (
+          <span key={day} data-on={loggedDays.has(day)} style={{ "--i": index } as CSSProperties} />
         ))}
       </div>
-    </section>
+    </Link>
+  );
+}
+
+/** Today's meals side by side, with dots that follow the swipe and jump on tap. */
+function TodayCarousel({ meals }: { meals: Meal[] }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const current = Math.min(index, meals.length - 1);
+
+  const onScroll = () => {
+    const track = trackRef.current;
+    if (!track) return;
+    const end = track.scrollWidth - track.clientWidth;
+    setIndex(end > 0 ? Math.round((track.scrollLeft / end) * (meals.length - 1)) : 0);
+  };
+  const goTo = (target: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const end = track.scrollWidth - track.clientWidth;
+    track.scrollTo({ left: (end * target) / (meals.length - 1), behavior: "smooth" });
+  };
+
+  return (
+    <div>
+      <div
+        ref={trackRef}
+        onScroll={onScroll}
+        className="no-scrollbar -mx-4 -my-6 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 py-6"
+      >
+        {meals.map((meal) => (
+          <TodayPhotoCard key={meal.id} meal={meal} wide={meals.length === 1} />
+        ))}
+      </div>
+      {meals.length > 1 ? (
+        <div className="mt-2 flex justify-center">
+          {meals.map((meal, dot) => (
+            <button
+              key={meal.id}
+              type="button"
+              aria-label={`Show meal ${dot + 1} of ${meals.length}`}
+              aria-current={dot === current}
+              onClick={() => goTo(dot)}
+              className="carousel-dot"
+            >
+              <span />
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -348,13 +390,12 @@ function RecapTeaser({ label, count }: { label: string; count: number }) {
   return (
     <Link
       to="/recap"
-      className="press enter-card relative mt-4 flex items-center gap-4 overflow-hidden rounded-[26px] bg-card p-5 shadow-[var(--shadow-card)]"
+      className="press enter-card relative mt-4 flex items-center gap-4 surface-card p-5"
     >
-      <GrainGradient palette="glow" drift={false} className="opacity-60" />
       <span className="relative min-w-0 flex-1">
-        <span className="block text-[13.5px] text-foreground/60">Your recap is ready</span>
+        <span className="block text-[13.5px] text-muted-foreground">Your recap is ready</span>
         <span className="mt-0.5 block truncate text-[16px] font-semibold">{label} in food</span>
-        <span className="mt-0.5 block text-[13px] text-foreground/60">{count} memories</span>
+        <span className="mt-0.5 block text-[13px] text-muted-foreground">{count} memories</span>
       </span>
       <OpenPill />
     </Link>

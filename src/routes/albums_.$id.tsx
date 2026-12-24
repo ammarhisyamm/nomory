@@ -32,6 +32,7 @@ import {
 } from "@/lib/albums";
 import { toast } from "@/lib/feedback";
 import { displayImage, formatDateLabel, mealThumb, useMeals } from "@/lib/meals";
+import { Sheet } from "@/components/sheet";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/albums_/$id")({
@@ -336,39 +337,18 @@ function BottomSheet({
   onClose: () => void;
   children: ReactNode;
 }) {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
   return (
-    <div
-      className="modal-backdrop-in fixed inset-0 z-[110] flex items-end justify-center bg-background/60 backdrop-blur-[14px]"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-label={label}
-        className="sheet-in relative max-h-[88dvh] w-full max-w-[430px] overflow-y-auto rounded-t-[32px] bg-background px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-16px_50px_oklch(0.32_0.05_55/0.2)]"
+    <Sheet open onClose={onClose} label={label} layer="z-[110]" className="max-h-[88dvh]">
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close"
+        className="press absolute top-4 right-4 z-10 grid size-11 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
       >
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="press absolute right-4 top-4 grid size-10 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
-        >
-          <X className="size-5" />
-        </button>
-        {children}
-      </section>
-    </div>
+        <X className="size-5" strokeWidth={1.7} />
+      </button>
+      {children}
+    </Sheet>
   );
 }
 

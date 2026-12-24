@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 import { getAuthStatus } from "@/lib/auth";
 import { completeGoogleUsername } from "@/lib/auth";
 import { NomoryLogo, NomoryMark } from "@/components/nomory-logo";
-import { GrainGradient } from "@/components/grain-gradient";
 import { PhotoStack } from "@/components/photo-stack";
 import { SAMPLE_PHOTOS } from "@/lib/sample-photos";
 
@@ -159,7 +158,6 @@ function Onboarding() {
 
   return (
     <div className="onboarding-page relative mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col overflow-hidden px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-      <GrainGradient palette="glow" className="onboarding-glow" />
       <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col">
         {needsUsername ? (
           <form onSubmit={saveUsername} className="flex flex-1 flex-col justify-center">
@@ -209,7 +207,7 @@ function Onboarding() {
               <div className="onboarding-illustration relative mt-6 grid min-h-[300px] w-full place-items-center">
                 <StepVisual visual={step.visual} />
               </div>
-              <span className="onboarding-copy mt-4 inline-flex items-center gap-1.5 rounded-full bg-card/70 px-3 py-1.5 text-[12.5px] font-medium text-muted-foreground backdrop-blur">
+              <span className="onboarding-copy mt-4 inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-[12.5px] font-medium text-muted-foreground shadow-[var(--shadow-pill)]">
                 {index + 1} of {steps.length} · {step.pill}
               </span>
               <h1 className="onboarding-copy font-display mt-4 text-balance text-[31px] leading-[1.08] font-semibold tracking-tight">

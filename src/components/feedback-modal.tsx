@@ -1,94 +1,117 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import type { FeedbackKind } from "@/lib/feedback";
+import { Sheet } from "./sheet";
 import { StatusIcon } from "./status-icon";
 
-type FeedbackState = {
-  kind: FeedbackKind;
-  message: string;
-  title: string;
-} | null;
+type Feedback = { kind: FeedbackKind; message: string; title: string };
 
-const feedbackCopy: Record<FeedbackKind, { title: string }> = {
-  success: { title: "Saved to your memories" },
-  error: { title: "We couldn’t complete that" },
-  warning: { title: "Take another look" },
-  info: { title: "Here’s what happened" },
-};
+const TOAST_MS = 3600;
 
+/**
+ * App feedback. Good news is a small toast that leaves by itself; problems
+ * open a sheet, because someone has to read them before carrying on.
+ */
 export function FeedbackModal() {
-  const [feedback, setFeedback] = useState<FeedbackState>(null);
-  const okayRef = useRef<HTMLButtonElement>(null);
+  const [problem, setProblem] = useState<Feedback | null>(null);
+  const [toast, setToast] = useState<(Feedback & { id: number }) | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const [held, setHeld] = useState(false);
 
   useEffect(() => {
+    let id = 0;
     const onFeedback = (event: Event) => {
-      const detail = (event as CustomEvent<NonNullable<FeedbackState>>).detail;
-      setFeedback(detail);
+      const detail = (event as CustomEvent<Feedback>).detail;
+      if (detail.kind === "error" || detail.kind === "warning") {
+        setToast(null);
+        setProblem(detail);
+        return;
+      }
+      setLeaving(false);
+      setToast({ ...detail, id: ++id });
     };
     window.addEventListener("nomory:feedback", onFeedback);
     return () => window.removeEventListener("nomory:feedback", onFeedback);
   }, []);
 
   useEffect(() => {
-    if (!feedback) return;
-    okayRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setFeedback(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [feedback]);
+    if (!toast || held) return;
+    const timer = window.setTimeout(() => setLeaving(true), TOAST_MS);
+    return () => window.clearTimeout(timer);
+  }, [toast, held]);
 
-  if (!feedback) return null;
-  const copy = feedbackCopy[feedback.kind];
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = window.setTimeout(() => setToast(null), 220);
+    return () => window.clearTimeout(timer);
+  }, [leaving]);
 
   return (
-    <div
-      className="modal-backdrop-in fixed inset-0 z-[100] flex items-end justify-center bg-background/60 p-0 backdrop-blur-[14px]"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) setFeedback(null);
-      }}
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="feedback-title"
-        aria-describedby="feedback-message"
-        className={`feedback-modal sheet-in relative w-full max-w-[430px] overflow-hidden rounded-t-[32px] bg-card px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-9 text-center shadow-[0_-16px_50px_oklch(0.32_0.05_55/0.18)] ${feedback.kind}`}
+    <>
+      <div
+        role="status"
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[140] flex justify-center px-4 pt-[max(14px,env(safe-area-inset-top))]"
       >
-        <div aria-hidden className="feedback-gradient absolute inset-x-0 top-0 h-32 opacity-90" />
-        <button
-          type="button"
-          aria-label="Close message"
-          onClick={() => setFeedback(null)}
-          className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-card/80 text-muted-foreground shadow-[var(--shadow-pill)] backdrop-blur focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <X className="size-5" strokeWidth={2} />
-        </button>
-        <span aria-hidden className="relative mx-auto mb-2 block h-1 w-10 rounded-full bg-border" />
-        <StatusIcon kind={feedback.kind} className="relative mx-auto mt-4 size-16" />
-        <h2
-          id="feedback-title"
-          className="relative mt-5 font-display text-[23px] font-semibold tracking-tight"
-        >
-          {feedback.title ?? copy.title}
-        </h2>
-        <p
-          id="feedback-message"
-          className="relative mx-auto mt-3 max-w-sm text-[15px] leading-6 text-muted-foreground"
-        >
-          {feedback.message}
-        </p>
-        <button
-          ref={okayRef}
-          type="button"
-          onClick={() => setFeedback(null)}
-          className="press relative mt-7 h-14 w-full rounded-full bg-foreground px-6 text-[15px] font-bold text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          Okay
-        </button>
-      </section>
-    </div>
+        {toast ? (
+          <div
+            key={toast.id}
+            data-leaving={leaving}
+            className="app-toast pointer-events-auto flex w-full max-w-[398px] items-center gap-3 rounded-[22px] bg-card py-3 pr-2 pl-4"
+            onMouseEnter={() => setHeld(true)}
+            onMouseLeave={() => setHeld(false)}
+          >
+            <StatusIcon kind={toast.kind} className="size-7" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[14.5px] font-semibold">{toast.title}</p>
+              <p className="text-[13px] leading-[1.35] text-muted-foreground">{toast.message}</p>
+            </div>
+            <button
+              type="button"
+              aria-label="Dismiss"
+              onClick={() => {
+                setHeld(false);
+                setLeaving(true);
+              }}
+              className="press grid size-11 shrink-0 place-items-center rounded-full text-subtle"
+            >
+              <X className="size-4" strokeWidth={1.8} />
+            </button>
+          </div>
+        ) : null}
+      </div>
+
+      <Sheet
+        open={problem !== null}
+        onClose={() => setProblem(null)}
+        labelledBy="feedback-title"
+        describedBy="feedback-message"
+        className="text-center"
+        layer="z-[135]"
+      >
+        {problem ? (
+          <>
+            <StatusIcon kind={problem.kind} className="mx-auto mt-3 size-12" />
+            <h2 id="feedback-title" className="mt-4 text-[22px] font-semibold">
+              {problem.title}
+            </h2>
+            <p
+              id="feedback-message"
+              className="mx-auto mt-2 max-w-sm text-[15px] leading-6 text-muted-foreground"
+            >
+              {problem.message}
+            </p>
+            <button
+              type="button"
+              data-autofocus
+              onClick={() => setProblem(null)}
+              className="press mt-7 h-14 w-full rounded-full bg-foreground px-6 text-[15px] font-semibold text-background"
+            >
+              Okay
+            </button>
+          </>
+        ) : null}
+      </Sheet>
+    </>
   );
 }

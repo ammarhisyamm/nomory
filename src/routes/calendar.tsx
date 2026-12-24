@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type TouchEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
 import { FoodSticker } from "@/components/food-sticker";
 import { cn } from "@/lib/utils";
-import { requestAddMeal } from "@/lib/add-meal";
+import { requestAddMealOn } from "@/lib/add-meal";
 import {
   MEAL_TYPES,
   formatDateLabel,
@@ -59,12 +59,39 @@ function CalendarPage() {
   }, [meals]);
 
   const dayMeals = mealsByDate(selected);
+  const [direction, setDirection] = useState<"prev" | "next" | null>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const todayKey = toDateKey(today);
+  const isCurrentMonth =
+    cursor.getFullYear() === today.getFullYear() && cursor.getMonth() === today.getMonth();
+  const isFuture = selected > todayKey;
   const shift = (delta: number) => {
+    setDirection(delta < 0 ? "prev" : "next");
     const next = new Date(cursor.getFullYear(), cursor.getMonth() + delta, 1);
     setCursor(next);
-    setSelected(toDateKey(next));
+    // Land on today, or else the latest day with a photo, so the list below isn't empty.
+    const month = toDateKey(next).slice(0, 7);
+    const lastLogged = [...byDate.keys()]
+      .filter((key) => key.startsWith(month))
+      .sort()
+      .at(-1);
+    setSelected(month === todayKey.slice(0, 7) ? todayKey : (lastLogged ?? toDateKey(next)));
+  };
+  const onTouchStart = (event: TouchEvent) => {
+    const point = event.touches[0];
+    touch.current = point ? { x: point.clientX, y: point.clientY } : null;
+  };
+  const onTouchEnd = (event: TouchEvent) => {
+    const start = touch.current;
+    const point = event.changedTouches[0];
+    touch.current = null;
+    if (!start || !point) return;
+    const dx = point.clientX - start.x;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(point.clientY - start.y) * 1.6)
+      shift(dx < 0 ? 1 : -1);
   };
   const goToday = () => {
+    setDirection(cursor > today ? "prev" : "next");
     setCursor(new Date(today.getFullYear(), today.getMonth(), 1));
     setSelected(toDateKey(today));
   };
@@ -80,18 +107,20 @@ function CalendarPage() {
               {cursor.toLocaleDateString(undefined, { month: "long", year: "numeric" })}
             </h2>
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={goToday}
-                className="press hidden h-11 rounded-full bg-muted px-4 text-[13px] font-semibold text-muted-foreground"
-              >
-                Today
-              </button>
+              {!isCurrentMonth ? (
+                <button
+                  type="button"
+                  onClick={goToday}
+                  className="press pop-in h-11 rounded-full bg-card px-4 text-[13.5px] font-medium shadow-[var(--shadow-pill)]"
+                >
+                  Today
+                </button>
+              ) : null}
               <button
                 type="button"
                 aria-label="Previous month"
                 onClick={() => shift(-1)}
-                className="press grid size-10 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
+                className="press grid size-11 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
               >
                 <ChevronLeft className="size-[18px]" strokeWidth={2} />
               </button>
@@ -99,7 +128,7 @@ function CalendarPage() {
                 type="button"
                 aria-label="Next month"
                 onClick={() => shift(1)}
-                className="press grid size-10 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
+                className="press grid size-11 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
               >
                 <ChevronRight className="size-[18px]" strokeWidth={2} />
               </button>
@@ -112,7 +141,13 @@ function CalendarPage() {
             ))}
           </div>
 
-          <div className="grid min-w-0 grid-cols-7 gap-1.5">
+          <div
+            key={toDateKey(cursor)}
+            data-direction={direction}
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+            className="calendar-month grid min-w-0 touch-pan-y grid-cols-7 gap-1.5"
+          >
             {cells.map((key, i) => {
               if (!key) return <span key={`empty-${i}`} />;
               const items = byDate.get(key) ?? [];
@@ -127,8 +162,10 @@ function CalendarPage() {
                   aria-label={`${formatDateLabel(key)}, ${items.length} ${items.length === 1 ? "meal" : "meals"}`}
                   className={cn(
                     "press relative grid aspect-square min-w-0 place-items-center rounded-full text-[13.5px] font-medium transition-shadow",
-                    first ? "text-white" : "bg-card text-muted-foreground",
-                    !first && key === toDateKey(today) && "text-accent",
+                    first
+                      ? "text-white"
+                      : "bg-card text-muted-foreground shadow-[inset_0_0_0_1px_var(--color-border)]",
+                    !first && key === todayKey && "text-accent",
                     isSelected &&
                       "ring-[1.5px] ring-foreground ring-offset-2 ring-offset-background",
                   )}
@@ -158,16 +195,19 @@ function CalendarPage() {
           </div>
         </div>
 
-        <section className="mt-10">
+        <section key={selected} className="enter-card mt-10" aria-live="polite">
           <h2 className="mb-4 text-[19px] font-semibold">{formatDateLabel(selected)}</h2>
           {dayMeals.length === 0 ? (
             <EmptyState
               kind="calendar"
               compact
               title="Nothing saved on this day"
-              description="Add a meal for this date, or pick another day with a photo in the calendar."
-              cta="Add a meal"
-              onCta={requestAddMeal}
+              description={
+                isFuture
+                  ? "This day hasn’t happened yet. Pick a day with a photo to look back."
+                  : "Add a meal for this date, or pick another day with a photo."
+              }
+              {...(isFuture ? {} : { cta: "Add a meal", onCta: () => requestAddMealOn(selected) })}
             />
           ) : (
             <div className="space-y-3">

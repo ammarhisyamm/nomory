@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
-import { GrainGradient } from "@/components/grain-gradient";
 import { PhotoStack } from "@/components/photo-stack";
 import { FEATURES, type FeatureName } from "@/lib/features";
 
@@ -23,12 +22,11 @@ export function ExploreTiles({ photos }: { photos: string[] }) {
       <Link
         to="/recap"
         style={{ "--i": 0 } as CSSProperties}
-        className="press relative col-span-2 flex items-center overflow-hidden rounded-[26px] bg-card py-3 pl-5 shadow-[var(--shadow-card)]"
+        className="surface-card press relative col-span-2 flex items-center overflow-hidden py-3 pl-5"
       >
-        <GrainGradient palette="glow" drift={false} className="opacity-60" />
         <span className="relative min-w-0 flex-1">
           <span className="block text-[18px] font-semibold tracking-[-0.02em]">Recap</span>
-          <span className="mt-0.5 block text-[13px] text-foreground/60">Your month in food</span>
+          <span className="mt-0.5 block text-[13px] text-muted-foreground">Your month in food</span>
         </span>
         <PhotoStack photos={photos} size={74} className="mx-0 shrink-0" />
       </Link>
