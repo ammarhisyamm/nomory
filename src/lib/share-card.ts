@@ -313,19 +313,63 @@ export async function shareMealCard(meal: Meal): Promise<ShareResult> {
   return shareImage(blob, fileName, meal.mealName || "My Nomory memory");
 }
 
-function paintBackground(ctx: CanvasRenderingContext2D) {
-  ctx.fillStyle = COLORS.cream;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  const glow = ctx.createRadialGradient(WIDTH * 0.85, 120, 40, WIDTH * 0.85, 120, 900);
-  glow.addColorStop(0, "rgba(255, 196, 0, 0.42)");
-  glow.addColorStop(1, "rgba(255, 196, 0, 0)");
+/** Soft colour field: a radial blob whose alpha falls off smoothly (no hard rings). */
+function paintBlob(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  rgb: [number, number, number],
+  alpha: number,
+) {
+  const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  for (let step = 0; step <= 8; step += 1) {
+    const t = step / 8;
+    const falloff = (1 - t) * (1 - t) * (3 - 2 * (1 - t)) * (1 - t * 0.15);
+    glow.addColorStop(t, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(alpha * falloff).toFixed(3)})`);
+  }
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  const glow2 = ctx.createRadialGradient(80, HEIGHT - 200, 40, 80, HEIGHT - 200, 800);
-  glow2.addColorStop(0, "rgba(255, 90, 31, 0.22)");
-  glow2.addColorStop(1, "rgba(255, 90, 31, 0)");
-  ctx.fillStyle = glow2;
+}
+
+let grainTile: HTMLCanvasElement | null = null;
+
+/** Monochrome film grain, laid over the gradient so it never bands. */
+function paintGrain(ctx: CanvasRenderingContext2D, opacity: number) {
+  if (!grainTile) {
+    grainTile = document.createElement("canvas");
+    grainTile.width = 256;
+    grainTile.height = 256;
+    const tileCtx = grainTile.getContext("2d");
+    if (!tileCtx) return;
+    const data = tileCtx.createImageData(256, 256);
+    for (let i = 0; i < data.data.length; i += 4) {
+      const v = Math.random() * 255;
+      data.data[i] = v;
+      data.data[i + 1] = v;
+      data.data[i + 2] = v;
+      data.data[i + 3] = 255;
+    }
+    tileCtx.putImageData(data, 0, 0);
+  }
+  const pattern = ctx.createPattern(grainTile, "repeat");
+  if (!pattern) return;
+  ctx.save();
+  ctx.globalCompositeOperation = "overlay";
+  ctx.globalAlpha = opacity;
+  ctx.fillStyle = pattern;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.restore();
+}
+
+function paintBackground(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = "#F6F1EC";
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  paintBlob(ctx, WIDTH * 0.92, 60, 980, [236, 90, 46], 0.62);
+  paintBlob(ctx, WIDTH * 0.45, 260, 760, [244, 173, 92], 0.42);
+  paintBlob(ctx, -60, HEIGHT * 0.78, 1000, [168, 154, 216], 0.4);
+  paintBlob(ctx, WIDTH * 0.9, HEIGHT * 0.96, 760, [236, 158, 211], 0.3);
+  paintGrain(ctx, 0.16);
 }
 
 /** Story-sized recap: photo collage plus the headline numbers. */

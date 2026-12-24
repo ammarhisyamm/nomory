@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type PointerEvent,
   type ReactNode,
 } from "react";
 import {
@@ -19,6 +20,7 @@ import {
   MapPin,
   Pause,
   Play,
+  RotateCw,
   Share2,
   Sparkles,
   Star,
@@ -30,6 +32,7 @@ import type { LucideIcon } from "lucide-react";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
 import { FoodSticker } from "@/components/food-sticker";
+import { GRAIN_PALETTES, GrainGradient, type GrainName } from "@/components/grain-gradient";
 import { SegmentedTabs } from "@/components/segmented-tabs";
 import { useCountUp } from "@/hooks/use-count-up";
 import { toast } from "@/lib/feedback";
@@ -77,6 +80,29 @@ function RecapPage() {
       const date = new Date(period.year, period.month + delta, 1);
       setPeriod({ kind: "month", year: date.getFullYear(), month: date.getMonth() });
     }
+  };
+
+  const perDay = recap?.daysLogged
+    ? (recap.totalMeals / recap.daysLogged).toFixed(1).replace(/\.0$/, "")
+    : "0";
+  const coverage =
+    recap && period ? Math.min(100, Math.round((recap.daysLogged / periodDays(period)) * 100)) : 0;
+
+  const tilt = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== "mouse") return;
+    const el = event.currentTarget;
+    const box = el.getBoundingClientRect();
+    const px = (event.clientX - box.left) / box.width - 0.5;
+    const py = (event.clientY - box.top) / box.height - 0.5;
+    el.classList.add("is-tracking");
+    el.style.setProperty("--ry", `${(px * 10).toFixed(2)}deg`);
+    el.style.setProperty("--rx", `${(-py * 8).toFixed(2)}deg`);
+  };
+  const untilt = (event: PointerEvent<HTMLElement>) => {
+    const el = event.currentTarget;
+    el.classList.remove("is-tracking");
+    el.style.setProperty("--ry", "0deg");
+    el.style.setProperty("--rx", "0deg");
   };
 
   const share = async () => {
@@ -171,16 +197,11 @@ function RecapPage() {
             <button
               type="button"
               onClick={() => setPlaying(true)}
-              className="press enter-card relative mt-5 block w-full overflow-hidden rounded-[30px] bg-foreground p-6 text-left text-background shadow-[var(--shadow-card)]"
+              onPointerMove={tilt}
+              onPointerLeave={untilt}
+              className="tilt-card enter-card relative mt-5 block w-full overflow-hidden rounded-[30px] p-6 text-left text-white shadow-[var(--shadow-card)]"
             >
-              <div
-                aria-hidden
-                className="absolute -right-8 -top-10 size-44 rounded-full bg-accent/70 blur-3xl"
-              />
-              <div
-                aria-hidden
-                className="absolute -bottom-12 left-6 size-40 rounded-full bg-sunny/40 blur-3xl"
-              />
+              <GrainGradient palette="ember" />
               <div className="relative flex -space-x-5">
                 {recap.collage.slice(0, 4).map((meal, index) => (
                   <FoodSticker
@@ -188,20 +209,20 @@ function RecapPage() {
                     src={mealThumb(meal)}
                     alt=""
                     className={cn(
-                      "size-16 border-2 border-foreground",
+                      "size-16 border-2 border-white/80",
                       index % 2 ? "rotate-6" : "-rotate-6",
                     )}
                     rounded="rounded-[18px]"
                   />
                 ))}
               </div>
-              <p className="relative mt-5 text-[12px] font-bold tracking-[0.16em] text-sunny uppercase">
+              <p className="relative mt-5 text-[12px] font-bold tracking-[0.16em] text-white/75 uppercase">
                 Your story is ready
               </p>
               <p className="relative mt-1 font-display text-[30px] leading-[1.05] font-extrabold">
                 {recap.label} in food
               </p>
-              <span className="relative mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-background px-5 text-[14px] font-bold text-foreground">
+              <span className="relative mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-bold text-[#24120d]">
                 <Play className="size-4" fill="currentColor" /> Play recap
               </span>
             </button>
@@ -212,12 +233,18 @@ function RecapPage() {
                 icon={UtensilsCrossed}
                 label="Meals saved"
                 value={recap.totalMeals}
+                detail={
+                  recap.busiestDay && recap.busiestDay.count > 1
+                    ? `Busiest day was ${formatDateLabel(recap.busiestDay.date, { day: "numeric", month: "short" })}, with ${recap.busiestDay.count} meals.`
+                    : `About ${perDay} ${perDay === "1" ? "meal" : "meals"} on each day you logged.`
+                }
               />
               <StatTile
                 index={1}
                 icon={CalendarDays}
                 label="Days logged"
                 value={recap.daysLogged}
+                detail={`You showed up on ${coverage}% of the days in ${recap.label}.`}
               />
               <StatTile
                 index={2}
@@ -225,8 +252,23 @@ function RecapPage() {
                 label="Best streak"
                 value={recap.longestStreak}
                 suffix=" days"
+                detail={
+                  recap.longestStreak > 1
+                    ? `${recap.longestStreak} days in a row without missing a meal memory.`
+                    : "Log two days in a row to start a streak."
+                }
               />
-              <StatTile index={3} icon={Heart} label="Favourites" value={recap.favorites} />
+              <StatTile
+                index={3}
+                icon={Heart}
+                label="Favourites"
+                value={recap.favorites}
+                detail={
+                  recap.favorites
+                    ? `${Math.round((recap.favorites / recap.totalMeals) * 100)}% of your meals earned a heart.`
+                    : "Tap the heart on a meal you loved to keep it here."
+                }
+              />
             </section>
 
             <section className="stagger-in mt-3 space-y-3">
@@ -301,29 +343,72 @@ function RecapPage() {
   );
 }
 
+function periodDays(period: RecapPeriod) {
+  const today = new Date();
+  if (period.kind === "month") {
+    const isNow = period.year === today.getFullYear() && period.month === today.getMonth();
+    return isNow ? today.getDate() : new Date(period.year, period.month + 1, 0).getDate();
+  }
+  const start = new Date(period.year, 0, 1);
+  const end = period.year === today.getFullYear() ? today : new Date(period.year, 11, 31);
+  return Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1;
+}
+
+const TILE_PALETTES: GrainName[] = ["midnight", "sea", "ember", "moss"];
+
 function StatTile({
   icon: Icon,
   label,
   value,
   suffix = "",
+  detail,
   index,
 }: {
   icon: LucideIcon;
   label: string;
   value: number;
   suffix?: string;
+  detail: string;
   index: number;
 }) {
   const animated = useCountUp(value);
+  const [flipped, setFlipped] = useState(false);
   return (
-    <div className="surface-card p-4" style={{ "--i": index } as CSSProperties}>
-      <Icon className="size-5 text-accent" strokeWidth={2} />
-      <p className="mt-3 font-display text-[30px] leading-none font-extrabold tabular-nums">
-        {Math.round(animated)}
-        <span className="text-[15px] font-bold text-muted-foreground">{suffix}</span>
-      </p>
-      <p className="mt-1 text-[13px] font-semibold text-muted-foreground">{label}</p>
-    </div>
+    <button
+      type="button"
+      aria-pressed={flipped}
+      aria-label={`${label}: ${value}${suffix}. ${flipped ? detail : "Tap for detail."}`}
+      onClick={() => setFlipped((current) => !current)}
+      className={cn("flip-tile block text-left", flipped && "is-flipped")}
+      style={{ "--i": index } as CSSProperties}
+    >
+      <span className="flip-tile-inner">
+        <span className="flip-face surface-card relative block p-4">
+          <RotateCw
+            aria-hidden
+            className="absolute top-4 right-4 size-3.5 text-muted-foreground/50"
+            strokeWidth={2.4}
+          />
+          <Icon className="size-5 text-accent" strokeWidth={2} />
+          <span className="mt-3 block font-display text-[30px] leading-none font-extrabold tabular-nums">
+            {Math.round(animated)}
+            <span className="text-[15px] font-bold text-muted-foreground">{suffix}</span>
+          </span>
+          <span className="mt-1 block text-[13px] font-semibold text-muted-foreground">
+            {label}
+          </span>
+        </span>
+        <span className="flip-face flip-face-back relative block overflow-hidden rounded-lg p-4 text-white shadow-[var(--shadow-card)]">
+          <GrainGradient palette={TILE_PALETTES[index % TILE_PALETTES.length]!} drift={false} />
+          <span className="relative flex h-full flex-col justify-between gap-2">
+            <span className="text-[11px] font-bold tracking-[0.14em] uppercase opacity-70">
+              {label}
+            </span>
+            <span className="text-[14px] leading-snug font-semibold">{detail}</span>
+          </span>
+        </span>
+      </span>
+    </button>
   );
 }
 
@@ -359,13 +444,13 @@ function InsightRow({
   );
 }
 
-type Slide = { key: string; tone: string; content: ReactNode };
+type Slide = { key: string; palette: GrainName; content: ReactNode };
 
 function buildSlides(recap: Recap): Slide[] {
   const slides: Slide[] = [
     {
       key: "intro",
-      tone: "from-accent to-[oklch(0.72_0.19_55)]",
+      palette: "ember",
       content: (
         <>
           <p className="text-[14px] font-bold tracking-[0.18em] uppercase opacity-85">
@@ -393,7 +478,7 @@ function buildSlides(recap: Recap): Slide[] {
     },
     {
       key: "count",
-      tone: "from-[oklch(0.3_0.04_50)] to-[oklch(0.22_0.03_45)]",
+      palette: "midnight",
       content: (
         <>
           <p className="text-[18px] font-semibold opacity-85">You saved</p>
@@ -415,7 +500,7 @@ function buildSlides(recap: Recap): Slide[] {
     const typeLabel = MEAL_TYPES.find((type) => type.value === recap.topType?.type)?.label;
     slides.push({
       key: "dish",
-      tone: "from-[oklch(0.8_0.16_85)] to-[oklch(0.74_0.17_60)]",
+      palette: "glow",
       content: (
         <>
           <p className="text-[18px] font-semibold opacity-85">
@@ -440,7 +525,7 @@ function buildSlides(recap: Recap): Slide[] {
   if (recap.topPlace) {
     slides.push({
       key: "place",
-      tone: "from-[oklch(0.62_0.17_250)] to-[oklch(0.5_0.15_265)]",
+      palette: "sea",
       content: (
         <>
           <MapPin className="size-12" strokeWidth={1.8} />
@@ -460,7 +545,7 @@ function buildSlides(recap: Recap): Slide[] {
     const meal = recap.topRated;
     slides.push({
       key: "best",
-      tone: "from-[oklch(0.8_0.11_5)] to-[oklch(0.68_0.16_10)]",
+      palette: "bloom",
       content: (
         <>
           <p className="text-[18px] font-semibold opacity-90">Best bite of {recap.label}</p>
@@ -474,7 +559,7 @@ function buildSlides(recap: Recap): Slide[] {
           <h2 className="mt-6 font-display text-[34px] leading-[1.05] font-extrabold break-words">
             {meal.mealName || "A meal to remember"}
           </h2>
-          <div className="mt-2 flex gap-1 text-sunny">
+          <div className="mt-2 flex gap-1 text-accent">
             {Array.from({ length: 5 }, (_, index) => (
               <Star
                 key={index}
@@ -496,7 +581,7 @@ function buildSlides(recap: Recap): Slide[] {
   if (recap.totalSpent) {
     slides.push({
       key: "spend",
-      tone: "from-[oklch(0.72_0.17_155)] to-[oklch(0.56_0.15_165)]",
+      palette: "moss",
       content: (
         <>
           <Wallet className="size-12" strokeWidth={1.8} />
@@ -520,7 +605,7 @@ function buildSlides(recap: Recap): Slide[] {
 
   slides.push({
     key: "outro",
-    tone: "from-accent to-[oklch(0.62_0.2_25)]",
+    palette: "cobalt",
     content: (
       <>
         <p className="text-[18px] font-semibold opacity-90">That’s a wrap on</p>
@@ -556,6 +641,26 @@ function BigNumber({ value }: { value: number }) {
   );
 }
 
+function DeckCard({ slide, className }: { slide: Slide; className?: string }) {
+  const light = GRAIN_PALETTES[slide.palette].ink === "light";
+  return (
+    <div className={cn("deck-card", className)}>
+      <GrainGradient palette={slide.palette} />
+      <div
+        className={cn(
+          "story-slide relative flex h-full flex-col justify-center px-7 pt-20 pb-24",
+          light ? "text-white" : "text-[#1b1511]",
+        )}
+      >
+        {slide.content}
+      </div>
+      <span className="deck-shade" />
+    </div>
+  );
+}
+
+const DECK_MS = 700;
+
 function RecapStories({
   recap,
   onClose,
@@ -566,20 +671,37 @@ function RecapStories({
   onShare: () => void;
 }) {
   const slides = useMemo(() => buildSlides(recap), [recap]);
-  const [index, setIndex] = useState(0);
+  const [deck, setDeck] = useState({ index: 0, from: -1, dir: 1 as 1 | -1, n: 0 });
   const [paused, setPaused] = useState(false);
+  const [held, setHeld] = useState(false);
   const holdRef = useRef<number | null>(null);
   const heldRef = useRef(false);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const index = deck.index;
 
-  const next = useCallback(() => {
-    setIndex((current) => {
-      if (current >= slides.length - 1) return current;
-      return current + 1;
-    });
-  }, [slides.length]);
-  const prev = useCallback(() => setIndex((current) => Math.max(0, current - 1)), []);
+  const go = useCallback(
+    (dir: 1 | -1) =>
+      setDeck((current) => {
+        const to = current.index + dir;
+        if (to < 0 || to >= slides.length) return current;
+        return { index: to, from: current.index, dir, n: current.n + 1 };
+      }),
+    [slides.length],
+  );
+  const next = useCallback(() => go(1), [go]);
+  const prev = useCallback(() => go(-1), [go]);
   const last = index === slides.length - 1;
+
+  // Drop the card that flipped away once its animation is over.
+  useEffect(() => {
+    if (deck.from < 0) return;
+    const n = deck.n;
+    const timer = window.setTimeout(
+      () => setDeck((current) => (current.n === n ? { ...current, from: -1 } : current)),
+      DECK_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [deck.n, deck.from]);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -611,12 +733,14 @@ function RecapStories({
     heldRef.current = false;
     holdRef.current = window.setTimeout(() => {
       heldRef.current = true;
+      setHeld(true);
       setPaused(true);
     }, 280);
   };
   const pressEnd = () => {
     if (holdRef.current) window.clearTimeout(holdRef.current);
     holdRef.current = null;
+    setHeld(false);
     if (heldRef.current) setPaused(false);
   };
   const tap = (action: () => void) => () => {
@@ -628,76 +752,94 @@ function RecapStories({
   };
 
   const slide = slides[index]!;
+  const ink = GRAIN_PALETTES[slide.palette].ink;
+  const cardClass = (itemIndex: number) => {
+    if (itemIndex === deck.from)
+      return cn("is-leaving", deck.dir > 0 ? "deck-flip-out" : "deck-sink");
+    if (deck.from < 0) return "";
+    return deck.dir > 0 ? "deck-rise" : "deck-flip-in";
+  };
 
   return (
     <div
-      className="modal-backdrop-in fixed inset-0 z-[120] flex items-center justify-center bg-foreground/80 backdrop-blur-sm"
+      className="modal-backdrop-in fixed inset-0 z-[120] flex items-center justify-center bg-black/80 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-label={`${recap.label} recap`}
     >
-      <div
-        className={cn(
-          "sheet-in relative flex h-[100dvh] w-full max-w-[430px] flex-col overflow-hidden bg-gradient-to-br text-white transition-[background] sm:h-[min(820px,94dvh)] sm:rounded-[32px]",
-          slide.tone,
-        )}
-      >
-        <div className="relative z-20 flex gap-1.5 px-4 pt-[max(14px,env(safe-area-inset-top))]">
-          {slides.map((item, itemIndex) => (
-            <span key={item.key} className="h-1 flex-1 overflow-hidden rounded-full bg-white/30">
-              {itemIndex < index ? <span className="block h-full w-full bg-white" /> : null}
-              {itemIndex === index ? (
-                <span
-                  key={`${item.key}-${paused}`}
-                  className={cn(
-                    "block h-full w-full bg-white",
-                    !last && !paused && "story-progress",
-                  )}
-                  style={{ "--story-duration": `${SLIDE_MS}ms` } as CSSProperties}
-                />
-              ) : null}
-            </span>
-          ))}
-        </div>
-        <div className="relative z-20 flex items-center justify-between px-4 pt-3">
-          <p className="text-[13px] font-bold opacity-90">nomory · {recap.label}</p>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setPaused((value) => !value)}
-              aria-label={paused ? "Play" : "Pause"}
-              className="grid size-10 place-items-center rounded-full bg-white/20 backdrop-blur"
-            >
-              {paused ? (
-                <Play className="size-4" fill="currentColor" />
-              ) : (
-                <Pause className="size-4" fill="currentColor" />
-              )}
-            </button>
-            <button
-              ref={closeRef}
-              type="button"
-              onClick={onClose}
-              aria-label="Close recap"
-              className="grid size-10 place-items-center rounded-full bg-white/20 backdrop-blur"
-            >
-              <X className="size-5" />
-            </button>
-          </div>
+      <div className="deck-open deck-stage relative h-[100dvh] w-full max-w-[430px] sm:h-[min(820px,94dvh)]">
+        <div className={cn("deck-hold absolute inset-0", held && "is-held")}>
+          {slides.map((item, itemIndex) =>
+            itemIndex === index || itemIndex === deck.from ? (
+              <DeckCard key={item.key} slide={item} className={cardClass(itemIndex)} />
+            ) : null,
+          )}
         </div>
 
         <div
-          key={slide.key}
-          className="story-slide relative z-0 flex flex-1 flex-col justify-center px-7 pb-24"
+          className={cn(
+            "deck-chrome pointer-events-none absolute inset-x-0 top-0 z-30",
+            ink === "light" ? "deck-ink-light" : "deck-ink-dark",
+          )}
         >
-          {slide.content}
+          <div className="flex gap-1.5 px-4 pt-[max(14px,env(safe-area-inset-top))]">
+            {slides.map((item, itemIndex) => (
+              <span
+                key={item.key}
+                className="h-1 flex-1 overflow-hidden rounded-full transition-colors duration-500"
+                style={{ backgroundColor: "var(--deck-track)" }}
+              >
+                {itemIndex < index ? (
+                  <span className="block h-full w-full" style={{ background: "var(--deck-bar)" }} />
+                ) : null}
+                {itemIndex === index ? (
+                  <span
+                    key={`${item.key}-${paused}`}
+                    className={cn("block h-full w-full", !last && !paused && "story-progress")}
+                    style={
+                      {
+                        background: "var(--deck-bar)",
+                        "--story-duration": `${SLIDE_MS}ms`,
+                      } as CSSProperties
+                    }
+                  />
+                ) : null}
+              </span>
+            ))}
+          </div>
+          <div className="flex items-center justify-between px-4 pt-3">
+            <p className="text-[13px] font-bold opacity-90">nomory · {recap.label}</p>
+            <div className="pointer-events-auto flex gap-2">
+              <button
+                type="button"
+                onClick={() => setPaused((value) => !value)}
+                aria-label={paused ? "Play" : "Pause"}
+                className="deck-chip press grid size-10 place-items-center rounded-full backdrop-blur"
+              >
+                {paused ? (
+                  <Play className="size-4" fill="currentColor" />
+                ) : (
+                  <Pause className="size-4" fill="currentColor" />
+                )}
+              </button>
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={onClose}
+                aria-label="Close recap"
+                className="deck-chip press grid size-10 place-items-center rounded-full backdrop-blur"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Tap zones: left goes back, right goes forward, hold to pause. */}
         <button
           type="button"
           aria-label="Previous slide"
-          className="absolute inset-y-24 left-0 z-10 w-1/3"
+          className="absolute inset-y-24 left-0 z-20 w-1/3"
           onClick={tap(prev)}
           onPointerDown={pressStart}
           onPointerUp={pressEnd}
@@ -706,27 +848,27 @@ function RecapStories({
         <button
           type="button"
           aria-label="Next slide"
-          className="absolute inset-y-24 right-0 z-10 w-2/3"
+          className="absolute inset-y-24 right-0 z-20 w-2/3"
           onClick={tap(next)}
           onPointerDown={pressStart}
           onPointerUp={pressEnd}
           onPointerLeave={pressEnd}
         />
 
-        <div className="absolute inset-x-0 bottom-0 z-20 flex gap-2 px-5 pb-[max(20px,env(safe-area-inset-bottom))]">
+        <div className="absolute inset-x-0 bottom-0 z-30 flex gap-2 px-5 pb-[max(20px,env(safe-area-inset-bottom))]">
           {last ? (
             <>
               <button
                 type="button"
                 onClick={onShare}
-                className="press pop-in flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-white text-[15px] font-bold text-foreground"
+                className="press pop-in flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-white text-[15px] font-bold text-[#1b1511]"
               >
                 <Share2 className="size-5" /> Share
               </button>
               <Link
                 to="/memories"
                 onClick={onClose}
-                className="press pop-in flex min-h-12 flex-1 items-center justify-center rounded-full bg-white/20 text-[15px] font-bold backdrop-blur"
+                className="press pop-in flex min-h-12 flex-1 items-center justify-center rounded-full bg-white/20 text-[15px] font-bold text-white backdrop-blur"
               >
                 See memories
               </Link>
