@@ -1,18 +1,19 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import {
   ArrowLeft,
   Crop,
   Heart,
   Loader2,
-  MapPin,
   Pencil,
+  Plus,
   RefreshCw,
   Share2,
   Star,
   Trash2,
   X,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { toast } from "@/lib/feedback";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
@@ -32,6 +33,10 @@ import {
   useMeals,
   type Meal,
 } from "@/lib/meals";
+import { ConfirmSheet } from "@/components/sheet";
+import { useGoBack } from "@/hooks/use-go-back";
+import { formatRupiah } from "@/lib/spending";
+import { playSound } from "@/lib/sound";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/meal/$id")({
@@ -51,7 +56,7 @@ export const Route = createFileRoute("/meal/$id")({
 
 function MealDetailPage() {
   const { id } = Route.useParams();
-  const navigate = useNavigate();
+  const goBack = useGoBack("/memories");
   const { ready, getMeal, saveMeal, removeMeal } = useMeals();
   const meal = getMeal(id);
 
@@ -64,6 +69,8 @@ function MealDetailPage() {
   const [studioOpen, setStudioOpen] = useState(false);
   const [favoriteOverride, setFavoriteOverride] = useState<boolean | null>(null);
   const [heartBurst, setHeartBurst] = useState(0);
+  const [ratingOverride, setRatingOverride] = useState<number | null>(null);
+  const [rateCount, setRateCount] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
 
   if (!ready) {
@@ -93,6 +100,7 @@ function MealDetailPage() {
   }
 
   const typeLabel = MEAL_TYPES.find((t) => t.value === meal.mealType)?.label ?? "Meal";
+  const framed = Boolean(meal.stickerShape && meal.stickerShape !== "rounded");
   const startEdit = () => {
     setValues(mealToForm(meal));
     setEditing(true);
@@ -164,6 +172,30 @@ function MealDetailPage() {
     }
   };
 
+  const rating = ratingOverride ?? meal.rating;
+  const rate = async (star: number) => {
+    // Tapping the current rating clears it, as in the form.
+    const next = star === rating ? 0 : star;
+    setRatingOverride(next);
+    setRateCount((count) => count + 1);
+    try {
+      await saveMeal({ ...meal, rating: next, updatedAt: Date.now() });
+    } catch {
+      toast.error("Couldn’t save your rating. Try again.", { title: "Not updated" });
+    } finally {
+      setRatingOverride(null);
+    }
+  };
+
+  const items = (meal.menuItems ?? []).filter((item) => item.name);
+  // A single item that only repeats the title adds nothing.
+  const menu = items.length === 1 && items[0]?.name === meal.mealName ? [] : items;
+  const missing = [
+    meal.note ? null : "note",
+    meal.location ? null : "place",
+    meal.price ? null : "price",
+  ].filter((item) => item !== null);
+
   const applyStudio = async (result: StudioResult) => {
     try {
       await saveMeal({
@@ -200,8 +232,11 @@ function MealDetailPage() {
     if (!meal) return;
     try {
       await removeMeal(meal.id);
-      toast.success("This meal is no longer in your diary.", { title: "Memory removed" });
-      navigate({ to: "/" });
+      toast.success("This meal is no longer in your diary.", {
+        title: "Memory removed",
+        sound: "remove",
+      });
+      goBack();
     } catch {
       toast.error("Couldn’t delete this memory. Try again.", { title: "Memory not removed" });
     }
@@ -225,7 +260,7 @@ function MealDetailPage() {
               </button>
             }
           />
-          <div className="w-full min-w-0 space-y-5">
+          <div className="swap-in w-full min-w-0 space-y-5">
             <MealForm values={values} onChange={setValues} />
             <button
               type="button"
@@ -256,108 +291,149 @@ function MealDetailPage() {
           }}
         />
 
-        <PageHeader
-          title={meal.mealName || typeLabel}
-          subtitle={typeLabel}
-          left={
+        {/* Stays reachable while the photo scrolls away. */}
+        <div className="pointer-events-none fixed inset-x-0 top-0 z-30 px-5 pt-[max(18px,env(safe-area-inset-top))]">
+          <div className="mx-auto flex max-w-[390px] justify-between">
             <button
               type="button"
               aria-label="Back"
-              onClick={() => navigate({ to: "/calendar" })}
-              className="press grid size-11 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
+              onClick={goBack}
+              className="press pointer-events-auto grid size-12 place-items-center rounded-full bg-card/90 shadow-[var(--shadow-pill)] backdrop-blur-xl"
             >
-              <ArrowLeft className="size-[19px]" strokeWidth={1.9} />
+              <ArrowLeft className="size-5" strokeWidth={1.8} />
             </button>
-          }
-        />
+            <button
+              type="button"
+              data-sound={isFavorite ? "tap" : "like"}
+              onClick={toggleFavorite}
+              aria-pressed={isFavorite}
+              aria-label={isFavorite ? "Remove from favourites" : "Add to favourites"}
+              className="press pointer-events-auto relative grid size-12 place-items-center rounded-full bg-card/90 shadow-[var(--shadow-pill)] backdrop-blur-xl"
+            >
+              {heartBurst > 0 && isFavorite ? (
+                <span key={`ring-${heartBurst}`} aria-hidden className="heart-ring" />
+              ) : null}
+              <Heart
+                key={heartBurst}
+                className={cn("size-[21px]", heartBurst > 0 && isFavorite && "heart-pop")}
+                fill={isFavorite ? "currentColor" : "none"}
+                strokeWidth={1.8}
+              />
+            </button>
+          </div>
+        </div>
 
-        <section className="surface-card enter-card relative flex flex-col items-center p-6">
-          <button
-            type="button"
-            onClick={toggleFavorite}
-            aria-pressed={isFavorite}
-            aria-label={isFavorite ? "Remove from favourites" : "Add to favourites"}
-            className={cn(
-              "press absolute right-4 top-4 grid size-11 place-items-center rounded-full shadow-[var(--shadow-pill)] transition-colors duration-200",
-              isFavorite ? "bg-blush-soft text-[oklch(0.62_0.2_15)]" : "bg-card text-subtle",
-            )}
-          >
-            <Heart
-              key={heartBurst}
-              className={cn("size-[20px]", heartBurst > 0 && isFavorite && "heart-pop")}
-              fill={isFavorite ? "currentColor" : "none"}
-              strokeWidth={2}
-            />
-          </button>
-          <div className="relative">
+        <div
+          data-meal-photo={meal.id}
+          onDoubleClick={() => {
+            playSound("like");
+            if (isFavorite) setHeartBurst((count) => count + 1);
+            else void toggleFavorite();
+          }}
+          className="relative -mx-5 grid aspect-[1/1.06] touch-manipulation place-items-center overflow-hidden rounded-b-[40px] bg-muted"
+        >
+          <div className="meal-hero grid size-full place-items-center">
             <FoodSticker
               src={mealImage(meal)}
               shape={meal.stickerShape}
               fallbackSrc={mealImageFallback(meal)}
               alt={meal.mealName || "Saved meal"}
-              className={cn("size-48", replacing && "opacity-50")}
-              rounded="rounded-[36px]"
+              className={cn(
+                framed ? "size-64" : "size-full !border-0 !shadow-none",
+                replacing && "opacity-50",
+              )}
+              rounded="rounded-none"
             />
-            {replacing ? (
-              <span className="absolute inset-0 grid place-items-center">
-                <Loader2 className="size-8 animate-spin text-accent" strokeWidth={2} />
-              </span>
-            ) : null}
           </div>
+          {heartBurst > 0 && isFavorite ? (
+            <Heart
+              key={`big-${heartBurst}`}
+              aria-hidden
+              className="big-heart absolute size-24 text-white"
+              fill="currentColor"
+              strokeWidth={0}
+            />
+          ) : null}
+          {replacing ? (
+            <span className="absolute inset-0 grid place-items-center">
+              <Loader2 className="size-8 animate-spin text-accent" strokeWidth={2} />
+            </span>
+          ) : null}
+        </div>
 
-          <span className="mt-5 rounded-full bg-accent-soft px-4 py-1.5 text-[13px] font-semibold text-accent">
-            {typeLabel}
-          </span>
-        </section>
+        <header className="stagger-in px-1 pt-9">
+          <h1 className="text-[32px] leading-[1.12] font-medium break-words">
+            {meal.mealName || typeLabel}
+          </h1>
+          <p className="mt-3 text-[15px] leading-6 text-muted-foreground">
+            {meal.mealName ? `${typeLabel} · ` : ""}
+            {formatDateLabel(meal.mealDate)} · {formatTimeLabel(meal.mealTime)}
+          </p>
+          {meal.note ? (
+            <p className="mt-6 text-[18px] leading-[1.55] tracking-[-0.01em]">{meal.note}</p>
+          ) : null}
+        </header>
 
-        <section className="surface-card mt-4 p-5" aria-label="Meal details">
-          <div className="grid grid-cols-2 gap-x-4 gap-y-5">
-            <DetailItem label="Date" value={formatDateLabel(meal.mealDate)} />
-            <DetailItem label="Time" value={formatTimeLabel(meal.mealTime)} />
-            <DetailItem label="Price" value={meal.price ? formatPrice(meal.price) : "—"} />
-            <div>
-              <p className="text-[13px] font-semibold text-muted-foreground">Rating</p>
-              <div
-                className="mt-1 flex items-center gap-0.5 text-sunny"
-                aria-label={meal.rating ? `${meal.rating} out of 5 stars` : "Not rated"}
-              >
-                {meal.rating ? (
-                  Array.from({ length: 5 }, (_, index) => (
-                    <Star
-                      key={index}
-                      className="size-4"
-                      fill={index < meal.rating ? "currentColor" : "none"}
-                      strokeWidth={1.8}
-                    />
-                  ))
-                ) : (
-                  <span className="text-[15px] text-subtle">—</span>
-                )}
-              </div>
+        <section className="surface-card stagger-in mt-9 px-6 py-2" aria-label="Meal details">
+          <div className="flex min-h-[72px] items-center justify-between gap-4">
+            <p className="text-[15px] text-muted-foreground">
+              {rating ? "Your rating" : "Rate it"}
+            </p>
+            <div className="-mr-2 flex" role="radiogroup" aria-label="Rate this meal">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  role="radio"
+                  data-sound={`note-${star}`}
+                  aria-checked={rating === star}
+                  aria-label={`${star} out of 5 stars`}
+                  onClick={() => rate(star)}
+                  className="press grid h-11 w-9 place-items-center"
+                >
+                  <Star
+                    key={star <= rating ? `on-${rateCount}` : "off"}
+                    className={cn("size-[22px]", rateCount > 0 && star <= rating && "star-pop")}
+                    style={{ "--i": star } as CSSProperties}
+                    fill={star <= rating ? "currentColor" : "none"}
+                    strokeWidth={1.6}
+                  />
+                </button>
+              ))}
             </div>
           </div>
+          {meal.price ? <DetailRow label="Price" value={formatRupiah(meal.price)} /> : null}
+          {meal.location ? <DetailRow label="Place" value={meal.location} /> : null}
+          {menu.length > 0 ? (
+            <div className="border-t border-border py-5">
+              <p className="text-[15px] text-muted-foreground">Ordered</p>
+              <ul className="mt-3 space-y-2.5">
+                {menu.map((item, index) => (
+                  <li key={index} className="flex justify-between gap-4 text-[15px]">
+                    <span className="min-w-0 break-words">{item.name}</span>
+                    {item.price ? (
+                      <span className="shrink-0 text-muted-foreground tabular-nums">
+                        {formatRupiah(item.price)}
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {missing.length > 0 ? (
+            <button
+              type="button"
+              onClick={startEdit}
+              className="press flex min-h-[64px] w-full items-center gap-2 border-t border-border text-left text-[15px] text-muted-foreground"
+            >
+              <Plus className="size-[18px]" strokeWidth={1.8} />
+              Add a {missing.join(", ").replace(/, (\w+)$/, " or $1")}
+            </button>
+          ) : null}
         </section>
 
-        <section className="surface-card mt-4 p-5">
-          <p className="mb-2 text-[13px] font-semibold text-muted-foreground">Note</p>
-          <p className={cn("text-[15px] leading-[1.5]", !meal.note && "text-subtle")}>
-            {meal.note || "No note added"}
-          </p>
-        </section>
-
-        <section className="surface-card mt-4 flex items-center gap-3 p-5">
-          <span className="location-icon-tile size-10 rounded-[13px]">
-            <MapPin className="size-[18px]" strokeWidth={1.9} />
-          </span>
-          <div className="min-w-0">
-            <p className="text-[13px] font-semibold text-muted-foreground">Location</p>
-            <p className={cn("mt-1 truncate text-[15px]", !meal.location && "text-subtle")}>
-              {meal.location || "No location added"}
-            </p>
-          </div>
-        </section>
-
-        <div className="mt-4 grid gap-2">
+        <div className="mt-8 grid gap-4">
           <button
             type="button"
             onClick={share}
@@ -371,38 +447,27 @@ function MealDetailPage() {
             )}
             {sharing ? "Making your card…" : "Share meal card"}
           </button>
-          <button
-            type="button"
-            onClick={startEdit}
-            className="surface-card press flex h-14 items-center justify-center gap-2 rounded-[20px] text-[15px] font-semibold"
-          >
-            <Pencil className="size-[18px] text-accent" strokeWidth={1.9} />
-            Edit
-          </button>
-          <button
-            type="button"
-            onClick={() => setStudioOpen(true)}
-            disabled={replacing}
-            className="surface-card press flex h-14 items-center justify-center gap-2 rounded-[20px] text-[15px] font-semibold disabled:opacity-60"
-          >
-            <Crop className="size-[18px] text-accent" strokeWidth={1.9} />
-            Crop &amp; style
-          </button>
-          <button
-            type="button"
-            onClick={() => fileRef.current?.click()}
-            disabled={replacing}
-            className="surface-card press flex h-14 items-center justify-center gap-2 rounded-[20px] text-[15px] font-semibold disabled:opacity-60"
-          >
-            <RefreshCw className="size-[18px] text-accent" strokeWidth={1.9} />
-            Change photo
-          </button>
+          <div className="grid grid-cols-3 py-4">
+            <MealAction icon={Pencil} label="Edit" onClick={startEdit} />
+            <MealAction
+              icon={Crop}
+              label="Crop & style"
+              onClick={() => setStudioOpen(true)}
+              disabled={replacing}
+            />
+            <MealAction
+              icon={RefreshCw}
+              label="Change photo"
+              onClick={() => fileRef.current?.click()}
+              disabled={replacing}
+            />
+          </div>
           <button
             type="button"
             onClick={() => setDeleteOpen(true)}
-            className="surface-card press flex h-14 items-center justify-center gap-2 rounded-[20px] text-[15px] font-semibold text-destructive"
+            className="press mx-auto flex h-12 items-center justify-center gap-2 rounded-full px-6 text-[14.5px] font-medium text-destructive"
           >
-            <Trash2 className="size-[18px]" strokeWidth={1.9} />
+            <Trash2 className="size-[18px]" strokeWidth={1.7} />
             Delete memory
           </button>
         </div>
@@ -416,126 +481,52 @@ function MealDetailPage() {
           />
         ) : null}
 
-        <DeleteMemoryModal
+        <ConfirmSheet
           open={deleteOpen}
-          mealName={meal.mealName || typeLabel}
           onClose={() => setDeleteOpen(false)}
           onConfirm={destroy}
+          title="Delete this memory?"
+          description={`“${meal.mealName || typeLabel}” will be removed from your diary. This can’t be undone.`}
+          confirmLabel="Delete memory"
+          busyLabel="Deleting…"
+          cancelLabel="Keep memory"
         />
       </Page>
     </AppShell>
   );
 }
 
-function DetailItem({ label, value }: { label: string; value: string }) {
+function MealAction({
+  icon: Icon,
+  label,
+  onClick,
+  disabled = false,
+}: {
+  icon: LucideIcon;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
   return (
-    <div>
-      <p className="text-[13px] font-semibold text-muted-foreground">{label}</p>
-      <p className="mt-1 text-[15px]">{value}</p>
-    </div>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="press flex flex-col items-center gap-2 text-[13px] text-muted-foreground disabled:opacity-60"
+    >
+      <span className="grid size-14 place-items-center rounded-full bg-card text-foreground shadow-[var(--shadow-pill)]">
+        <Icon className="size-5" strokeWidth={1.6} />
+      </span>
+      {label}
+    </button>
   );
 }
 
-function formatPrice(value: number) {
-  return new Intl.NumberFormat("id-ID").format(value);
-}
-
-function DeleteMemoryModal({
-  open,
-  mealName,
-  onClose,
-  onConfirm,
-}: {
-  open: boolean;
-  mealName: string;
-  onClose: () => void;
-  onConfirm: () => Promise<void>;
-}) {
-  const confirmRef = useRef<HTMLButtonElement>(null);
-  const [deleting, setDeleting] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    confirmRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !deleting) onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, deleting, onClose]);
-
-  if (!open) return null;
-
-  const confirm = async () => {
-    setDeleting(true);
-    try {
-      await onConfirm();
-    } finally {
-      setDeleting(false);
-    }
-  };
-
+function DetailRow({ label, value }: { label: string; value: string }) {
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-foreground/20 p-0 backdrop-blur-[3px]"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !deleting) onClose();
-      }}
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="delete-memory-title"
-        aria-describedby="delete-memory-description"
-        className="delete-modal relative w-full max-w-[430px] overflow-hidden rounded-t-[32px] bg-card px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-9 text-center shadow-[0_-16px_50px_oklch(0.32_0.05_55/0.18)]"
-      >
-        <div aria-hidden className="delete-gradient absolute inset-x-0 top-0 h-32 opacity-90" />
-        <button
-          type="button"
-          aria-label="Close delete confirmation"
-          onClick={onClose}
-          disabled={deleting}
-          className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-card/80 text-muted-foreground shadow-[var(--shadow-pill)] backdrop-blur focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50"
-        >
-          <X className="size-5" />
-        </button>
-        <span aria-hidden className="relative mx-auto mb-2 block h-1 w-10 rounded-full bg-border" />
-        <div className="relative mx-auto grid size-24 place-items-center">
-          <img src="/illustrations/toast-warning.png" alt="" className="size-24 object-contain" />
-        </div>
-        <h2
-          id="delete-memory-title"
-          className="relative mt-3 font-display text-[25px] font-extrabold tracking-tight"
-        >
-          Delete this memory?
-        </h2>
-        <p
-          id="delete-memory-description"
-          className="relative mx-auto mt-3 max-w-sm text-[15px] leading-6 text-muted-foreground"
-        >
-          “{mealName}” will be removed from your diary. This can&apos;t be undone.
-        </p>
-        <div className="relative mt-7 grid gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={deleting}
-            className="press h-14 rounded-full border border-border bg-background text-[15px] font-bold text-foreground focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50"
-          >
-            Keep memory
-          </button>
-          <button
-            ref={confirmRef}
-            type="button"
-            onClick={confirm}
-            disabled={deleting}
-            className="press h-14 rounded-full bg-destructive text-[15px] font-bold text-destructive-foreground focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60"
-          >
-            {deleting ? "Deleting…" : "Delete memory"}
-          </button>
-        </div>
-      </section>
+    <div className="flex min-h-[64px] items-center justify-between gap-6 border-t border-border py-4 text-[15px]">
+      <p className="shrink-0 text-muted-foreground">{label}</p>
+      <p className="min-w-0 text-right font-medium break-words">{value}</p>
     </div>
   );
 }

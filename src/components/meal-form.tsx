@@ -188,7 +188,7 @@ export function MealForm({
                     ),
                   });
                 }}
-                className="rounded-[14px] bg-muted text-lg text-muted-foreground disabled:opacity-30"
+                className="press rounded-[14px] bg-muted text-lg text-muted-foreground disabled:opacity-30"
               >
                 −
               </button>
@@ -216,7 +216,7 @@ export function MealForm({
               onClick={() => set("mealType", type.value)}
               data-selected={values.mealType === type.value}
               className={cn(
-                "meal-type-option relative text-[13.5px] font-semibold",
+                "meal-type-option press relative text-[13.5px] font-semibold",
                 values.mealType === type.value ? "text-accent" : "text-muted-foreground",
               )}
             >
@@ -260,10 +260,11 @@ export function MealForm({
                 key={star}
                 type="button"
                 role="radio"
+                data-sound={`note-${star}`}
                 aria-checked={values.rating === star}
                 aria-label={`${star} out of 5 stars`}
                 onClick={() => set("rating", values.rating === star ? 0 : star)}
-                className="press rounded-full p-1 text-sunny focus-visible:outline-2 focus-visible:outline-accent"
+                className="press rounded-full p-1 text-foreground focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <Star className="size-5" fill={star <= values.rating ? "currentColor" : "none"} />
               </button>
@@ -316,14 +317,14 @@ export function MealForm({
         </div>
         <div className="mt-2 flex min-h-10 items-center">
           {pinned ? (
-            <span className="pop-in inline-flex h-9 items-center gap-1.5 rounded-full bg-leaf-soft pl-3 pr-1 text-[13px] font-bold text-leaf">
+            <span className="pop-in inline-flex h-9 items-center gap-1.5 rounded-full bg-muted pl-3 pr-1 text-[13px] font-bold text-foreground">
               <Check className="size-4" strokeWidth={2.4} />
               Pinned on your food map
               <button
                 type="button"
                 aria-label="Remove map pin"
                 onClick={() => onChange({ ...values, latitude: null, longitude: null })}
-                className="grid size-7 place-items-center rounded-full hover:bg-leaf/15"
+                className="press grid size-7 place-items-center rounded-full hover:bg-foreground/10"
               >
                 <X className="size-3.5" strokeWidth={2.4} />
               </button>

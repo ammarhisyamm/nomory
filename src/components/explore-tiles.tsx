@@ -1,76 +1,54 @@
 import { Link } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
-import { MenuArt, type MenuArtName } from "@/components/menu-art";
+import { PhotoStack } from "@/components/photo-stack";
+import { FEATURES, type FeatureName } from "@/lib/features";
 
 const TILES: {
-  to: "/recap" | "/spending" | "/map" | "/wishlist" | "/albums";
+  to: "/spending" | "/map" | "/wishlist" | "/albums";
   label: string;
-  hint: string;
-  art: MenuArtName;
-  tone: string;
+  /** Full name, for screen readers. */
+  name: string;
+  feature: FeatureName;
 }[] = [
-  {
-    to: "/recap",
-    label: "Recap",
-    hint: "Your month in food",
-    art: "recap",
-    tone: "bg-accent-soft",
-  },
-  {
-    to: "/spending",
-    label: "Spending",
-    hint: "Budget & totals",
-    art: "spending",
-    tone: "bg-leaf-soft",
-  },
-  {
-    to: "/map",
-    label: "Food map",
-    hint: "Places you’ve eaten",
-    art: "food-map",
-    tone: "bg-sky-soft",
-  },
-  {
-    to: "/wishlist",
-    label: "Want to try",
-    hint: "Saved from socials",
-    art: "want-to-try",
-    tone: "bg-blush-soft",
-  },
-  {
-    to: "/albums",
-    label: "Shared albums",
-    hint: "Food memories with friends",
-    art: "shared-albums",
-    tone: "bg-sunny-soft",
-  },
+  { to: "/spending", label: "Spending", name: "Spending", feature: "spending" },
+  { to: "/map", label: "Map", name: "Food map", feature: "food-map" },
+  { to: "/wishlist", label: "To try", name: "Want to try", feature: "want-to-try" },
+  { to: "/albums", label: "Albums", name: "Shared albums", feature: "shared-albums" },
 ];
 
 /** Shortcuts to the diary's tools, shown on the Memories screen. */
-export function ExploreTiles() {
+export function ExploreTiles({ photos }: { photos: string[] }) {
   return (
-    <nav aria-label="Explore your diary" className="stagger-in mt-4 grid grid-cols-2 gap-2.5">
-      {TILES.map(({ to, label, hint, art, tone }, index) => (
-        <Link
-          key={to}
-          to={to}
-          style={{ "--i": index } as CSSProperties}
-          className={`surface-card press group flex items-center gap-3 p-3 ${index === TILES.length - 1 && TILES.length % 2 ? "col-span-2" : ""}`}
-        >
-          <span className={`grid size-[52px] shrink-0 place-items-center rounded-[18px] ${tone}`}>
-            <MenuArt
-              name={art}
-              className="menu-art size-[60px] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 group-active:scale-90"
-            />
-          </span>
-          <span className="min-w-0">
-            <span className="block truncate text-[14.5px] font-bold">{label}</span>
-            <span className="line-clamp-2 block text-[12px] leading-[1.3] text-muted-foreground">
-              {hint}
-            </span>
-          </span>
-        </Link>
-      ))}
+    <nav aria-label="Explore your diary" className="stagger-in mt-8 grid grid-cols-2 gap-3">
+      <Link
+        to="/recap"
+        style={{ "--i": 0 } as CSSProperties}
+        className="surface-card press relative col-span-2 flex items-center overflow-hidden py-3 pl-5"
+      >
+        <span className="relative min-w-0 flex-1">
+          <span className="block text-[18px] font-semibold tracking-[-0.02em]">Recap</span>
+          <span className="mt-0.5 block text-[13px] text-muted-foreground">Your month in food</span>
+        </span>
+        <PhotoStack photos={photos} size={74} className="mx-0 shrink-0" />
+      </Link>
+      <div className="col-span-2 mt-4 grid grid-cols-4" style={{ "--i": 1 } as CSSProperties}>
+        {TILES.map(({ to, label, name, feature }) => {
+          const Icon = FEATURES[feature];
+          return (
+            <Link
+              key={to}
+              to={to}
+              aria-label={name}
+              className="press flex flex-col items-center gap-2.5 text-[13px] font-medium"
+            >
+              <span className="grid size-[60px] place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]">
+                <Icon aria-hidden className="size-[22px]" strokeWidth={1.5} />
+              </span>
+              {label}
+            </Link>
+          );
+        })}
+      </div>
     </nav>
   );
 }

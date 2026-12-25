@@ -12,8 +12,11 @@ import {
   LogOut,
   Save,
   Trash2,
+  Volume2,
 } from "lucide-react";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
+import { isSoundOn, playSound, setSoundOn } from "@/lib/sound";
+import { ConfirmSheet } from "@/components/sheet";
 import { getAuthStatus } from "@/lib/auth";
 import { toast } from "@/lib/feedback";
 import { useMeals } from "@/lib/meals";
@@ -38,6 +41,7 @@ function SettingsPage() {
   const [displayName, setDisplayName] = useState("");
   const [savingName, setSavingName] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [clearOpen, setClearOpen] = useState(false);
   useEffect(() => {
     if (user?.name) setDisplayName(user.name);
   }, [user?.id, user?.name]);
@@ -60,9 +64,9 @@ function SettingsPage() {
     }
   };
   const reset = async () => {
-    if (!confirm("Delete every saved meal and photo everywhere? This can’t be undone.")) return;
     try {
       await clearAll();
+      setClearOpen(false);
       toast.success("Your diary is clear.", { title: "Memories cleared" });
     } catch {
       toast.error("Check your connection and try clearing your diary again.", {
@@ -99,7 +103,7 @@ function SettingsPage() {
       <Page>
         <PageHeader
           title="Settings"
-          subtitle="Manage your account, privacy, and diary."
+          subtitle="Your account, privacy and diary."
           left={<BackToProfile />}
         />
         <SettingsGroup title="General">
@@ -144,6 +148,9 @@ function SettingsPage() {
             <span className="text-[13px] text-muted-foreground">Account</span>
           </div>
         </SettingsGroup>
+        <SettingsGroup title="Feel">
+          <SoundSetting />
+        </SettingsGroup>
         <SettingsGroup title="Account">
           {user?.username ? (
             <SettingsLink
@@ -179,11 +186,11 @@ function SettingsPage() {
         <SettingsGroup title="Danger zone" danger>
           <button
             type="button"
-            onClick={reset}
+            onClick={() => setClearOpen(true)}
             className="press flex w-full items-center gap-4 p-5 text-left"
           >
-            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-muted">
-              <Trash2 className="size-[19px] text-destructive" strokeWidth={1.9} />
+            <span className="grid size-7 shrink-0 place-items-center">
+              <Trash2 className="size-[19px] text-destructive" strokeWidth={1.6} />
             </span>
             <span className="min-w-0">
               <span className="block text-[16px] font-bold text-destructive">Clear my diary</span>
@@ -201,14 +208,24 @@ function SettingsPage() {
             disabled={signingOut}
             className="press flex w-full items-center gap-4 p-5 text-left"
           >
-            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-muted">
-              <LogOut className="size-[18px]" strokeWidth={1.9} />
+            <span className="grid size-7 shrink-0 place-items-center">
+              <LogOut className="size-[18px]" strokeWidth={1.6} />
             </span>
             <span className="text-[15px] font-semibold">
               {signingOut ? "Signing out…" : "Log out"}
             </span>
           </button>
         </SettingsGroup>
+        <ConfirmSheet
+          open={clearOpen}
+          onClose={() => setClearOpen(false)}
+          onConfirm={reset}
+          title="Clear your whole diary?"
+          description={`${meals.length} ${meals.length === 1 ? "meal" : "meals"} and their photos will be deleted everywhere. This can’t be undone.`}
+          confirmLabel="Delete everything"
+          busyLabel="Deleting…"
+          cancelLabel="Keep my diary"
+        />
         {auth === undefined ? (
           <p className="mt-6 flex items-center justify-center gap-2 text-[13px] text-subtle">
             <Loader2 className="size-4 animate-spin" /> Loading account…
@@ -219,6 +236,41 @@ function SettingsPage() {
   );
 }
 
+function SoundSetting() {
+  // Read after mounting: the server can't know this device's choice.
+  const [on, setOn] = useState(true);
+  useEffect(() => setOn(isSoundOn()), []);
+  const toggle = () => {
+    const next = !on;
+    setSoundOn(next);
+    setOn(next);
+    if (next) playSound("success");
+  };
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      data-sound="none"
+      onClick={toggle}
+      className="press flex w-full items-center gap-4 p-5 text-left"
+    >
+      <span className="grid size-7 shrink-0 place-items-center">
+        <Volume2 className="size-5" strokeWidth={1.6} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-semibold">Sounds & vibration</span>
+        <span className="mt-1 block text-[13px] leading-5 text-muted-foreground">
+          Quiet clicks and notes as you use the app.
+        </span>
+      </span>
+      <span aria-hidden className="toggle" data-on={on}>
+        <span />
+      </span>
+    </button>
+  );
+}
+
 function BackToProfile() {
   return (
     <Link
@@ -226,7 +278,7 @@ function BackToProfile() {
       aria-label="Back to profile"
       className="press grid size-11 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
     >
-      <ArrowLeft className="size-[19px]" strokeWidth={1.9} />
+      <ArrowLeft className="size-[19px]" strokeWidth={1.6} />
     </Link>
   );
 }
@@ -250,8 +302,8 @@ function SettingsLink({
       to={to}
       className={`press flex items-center gap-3 p-5 text-left ${divided ? "border-t border-border/60" : ""}`}
     >
-      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-muted">
-        <Icon className="size-5" strokeWidth={1.9} />
+      <span className="grid size-7 shrink-0 place-items-center">
+        <Icon className="size-5" strokeWidth={1.6} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-semibold">{title}</span>
@@ -259,7 +311,7 @@ function SettingsLink({
           {description}
         </span>
       </span>
-      <ChevronRight className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.9} />
+      <ChevronRight className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.6} />
     </Link>
   );
 }
@@ -274,8 +326,12 @@ function SettingsGroup({
   danger?: boolean;
 }) {
   return (
-    <section className="mt-7" aria-label={title}>
-      <h2 className={`mb-3 text-[21px] font-bold ${danger ? "text-destructive" : ""}`}>{title}</h2>
+    <section className="mt-10" aria-label={title}>
+      <h2
+        className={`mb-3 px-1 text-[14px] font-medium ${danger ? "text-destructive" : "text-muted-foreground"}`}
+      >
+        {title}
+      </h2>
       <div className="surface-card overflow-hidden">{children}</div>
     </section>
   );

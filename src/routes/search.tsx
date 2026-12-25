@@ -148,7 +148,7 @@ function SearchPage() {
   return (
     <AppShell>
       <Page>
-        <PageHeader title="Search" subtitle="Find a meal by name, place, rating, price or date." />
+        <PageHeader title="Search" subtitle="By name, place, rating, price or date." />
 
         <label htmlFor="meal-search" className="sr-only">
           Search meals
@@ -161,7 +161,8 @@ function SearchPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ramen, coffee, homemade…"
-            className="h-full w-full bg-transparent text-[15px] outline-none placeholder:text-subtle"
+            data-bare
+            className="h-full w-full bg-transparent text-[15px] placeholder:text-subtle"
           />
           {query ? (
             <button
@@ -175,7 +176,7 @@ function SearchPage() {
         </div>
 
         <div
-          className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1"
+          className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1"
           role="group"
           aria-label="Quick filters"
         >
@@ -259,7 +260,7 @@ function SearchPage() {
                       aria-checked={filters.minRating === value}
                       aria-label={`${value} stars and up`}
                       onClick={() => set("minRating", filters.minRating === value ? 0 : value)}
-                      className="press grid size-10 place-items-center rounded-full text-sunny"
+                      className="press grid size-10 place-items-center rounded-full text-foreground"
                     >
                       <Star
                         className={cn(
@@ -372,6 +373,7 @@ function SearchPage() {
                 className="surface-card press flex items-center gap-4 p-4"
               >
                 <FoodSticker
+                  mealId={meal.id}
                   src={mealThumb(meal)}
                   shape={meal.stickerShape}
                   alt={meal.mealName || "Saved meal"}

@@ -2,10 +2,10 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, Images, Plus, Sparkles, User } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { getAuthStatus } from "@/lib/auth";
-import { ADD_MEAL_EVENT, requestAddMeal } from "@/lib/add-meal";
+import { ADD_MEAL_EVENT, requestAddMeal, type AddMealDetail } from "@/lib/add-meal";
 import { PENDING_JOIN_KEY } from "@/lib/albums-shared";
 import { NomoryLogo, NomoryMark } from "./nomory-logo";
 import { AddMealDrawer } from "./add-meal-drawer";
@@ -24,12 +24,18 @@ const mobileDestinations = [
   { to: "/profile", label: "Profile", icon: User },
 ] as const;
 
+// Every route renders its own shell, so the bar remembers where its pill was
+// and slides it from there on the next page.
+let lastTab = -1;
+const MEMORIES_PAGES = ["/recap", "/spending", "/map", "/wishlist", "/albums", "/search"];
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
   const { data: auth } = useQuery({ queryKey: ["auth"], queryFn: getAuthStatus });
   const isActive = (to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
   const [addMealOpen, setAddMealOpen] = useState(false);
+  const [addMealDate, setAddMealDate] = useState<string>();
 
   useEffect(() => {
     if (auth && !auth.user && pathname !== "/") navigate({ to: "/login" });
@@ -46,10 +52,39 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [auth, navigate]);
 
   useEffect(() => {
-    const openAddMeal = () => setAddMealOpen(true);
+    const openAddMeal = (event: Event) => {
+      setAddMealDate((event as CustomEvent<AddMealDetail>).detail?.date);
+      setAddMealOpen(true);
+    };
     window.addEventListener(ADD_MEAL_EVENT, openAddMeal);
     return () => window.removeEventListener(ADD_MEAL_EVENT, openAddMeal);
   }, []);
+
+  // Pages inside a section keep its tab lit, so it is clear where you are.
+  const ownTab = mobileDestinations.findIndex(({ to }) =>
+    to === "/profile"
+      ? isActive(to) || pathname.startsWith("/settings")
+      : to === "/memories"
+        ? isActive(to) || MEMORIES_PAGES.some((page) => pathname.startsWith(page))
+        : isActive(to),
+  );
+  const [openedFrom] = useState(() => (lastTab >= 0 ? lastTab : 2));
+  const activeTab = ownTab < 0 && pathname.startsWith("/meal/") ? openedFrom : ownTab;
+
+  // Only recorded on mount: the outgoing page sees the new path too, before it leaves.
+  const [mountedTab] = useState(activeTab);
+  const [previousTab] = useState(() => (lastTab >= 0 ? lastTab : activeTab));
+  useEffect(() => {
+    if (mountedTab >= 0) lastTab = mountedTab;
+  }, [mountedTab]);
+
+  // /add is a link target for the same popover, over an empty page.
+  const isAddRoute = pathname === "/add";
+  const addOpen = addMealOpen || isAddRoute;
+  const closeAddMeal = () => {
+    setAddMealOpen(false);
+    if (isAddRoute) void navigate({ to: "/" });
+  };
 
   // Require login before showing any app content (also avoids a flash of
   // another user's cached meals on shared devices).
@@ -66,8 +101,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-background">
-      <div className="mx-auto flex w-full min-w-0 max-w-[430px]">
+    <div className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-background">
+      <div className="relative mx-auto flex w-full min-w-0 max-w-[430px]">
         {/* Desktop rail */}
         <aside className="hidden">
           <div className="mb-8 px-3">
@@ -101,54 +136,80 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
         </aside>
 
-        <main className="w-full min-w-0 max-w-full flex-1 overflow-x-hidden pb-28">{children}</main>
+        <main className="w-full min-w-0 max-w-full flex-1 overflow-x-hidden pb-32">{children}</main>
       </div>
 
       {/* Mobile bottom nav */}
       <nav
         aria-label="Primary navigation"
-        className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(14px,env(safe-area-inset-bottom))]"
+        className="app-nav fixed inset-x-0 bottom-0 z-40 px-5 pb-[max(14px,env(safe-area-inset-bottom))]"
       >
         <div className="mx-auto flex max-w-[430px] items-center gap-2.5">
-          <div className="grid min-h-[64px] min-w-0 flex-1 grid-cols-4 rounded-[28px] border border-white/80 bg-card/80 p-2 shadow-[var(--shadow-card)] backdrop-blur-2xl">
-            {mobileDestinations.map((d) => (
-              <NavItem
-                key={d.to}
-                {...d}
-                active={isActive(d.to) || (d.to === "/profile" && pathname.startsWith("/settings"))}
-              />
+          <div className="relative flex min-h-[64px] min-w-0 flex-1 rounded-[32px] border border-border bg-card p-2 shadow-[var(--shadow-card)]">
+            <span
+              aria-hidden
+              className="nav-indicator"
+              data-visible={activeTab >= 0}
+              style={
+                {
+                  "--tab": Math.max(0, activeTab),
+                  "--from-tab": Math.max(0, previousTab),
+                } as CSSProperties
+              }
+            />
+            {mobileDestinations.map((d, index) => (
+              <NavItem key={d.to} {...d} active={index === activeTab} was={index === previousTab} />
             ))}
           </div>
           <button
             type="button"
-            onClick={requestAddMeal}
-            aria-label="Add a meal"
-            className="press grid size-14 shrink-0 touch-manipulation place-items-center rounded-full border border-white/80 bg-card/85 text-foreground shadow-[var(--shadow-card)] backdrop-blur-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            onClick={addOpen ? closeAddMeal : requestAddMeal}
+            aria-label={addOpen ? "Close add meal" : "Add a meal"}
+            aria-expanded={addOpen}
+            aria-haspopup="dialog"
+            data-sound={addOpen ? "close" : "open"}
+            className="add-button press grid size-[64px] shrink-0 touch-manipulation place-items-center rounded-full border border-border bg-card text-foreground shadow-[var(--shadow-card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <Plus className="size-7" strokeWidth={1.9} />
           </button>
         </div>
       </nav>
 
-      {pathname !== "/add" ? (
-        <AddMealDrawer open={addMealOpen} onClose={() => setAddMealOpen(false)} />
-      ) : null}
+      <AddMealDrawer date={addMealDate} open={addOpen} onClose={closeAddMeal} />
     </div>
   );
 }
 
-function NavItem({ to, icon: Icon, active }: { to: string; icon: LucideIcon; active: boolean }) {
+function NavItem({
+  to,
+  label,
+  icon: Icon,
+  active,
+  was,
+}: {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  active: boolean;
+  /** Was the active tab on the page before, so it gives its width back. */
+  was: boolean;
+}) {
   return (
     <Link
       to={to}
+      aria-label={label}
+      aria-current={active ? "page" : undefined}
+      data-tab={to}
+      data-active={active}
+      data-was={was}
+      data-sound="tab"
       className={cn(
-        "relative flex min-h-12 min-w-12 touch-manipulation flex-col items-center justify-center gap-1 rounded-[20px] text-[10px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-        active
-          ? "bg-white/65 text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.8),var(--shadow-pill)] backdrop-blur-md"
-          : "text-muted-foreground",
+        "nav-item relative flex min-h-12 min-w-0 touch-manipulation items-center justify-center gap-2 rounded-full text-[13px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        active ? "text-foreground" : "text-muted-foreground",
       )}
     >
-      <Icon className={cn("size-[21px]", active && "text-accent")} strokeWidth={2} />
+      <Icon className={cn("size-[21px] shrink-0", active && "text-accent")} strokeWidth={1.9} />
+      {active ? <span className="nav-label">{label}</span> : null}
     </Link>
   );
 }
@@ -167,16 +228,18 @@ export function PageHeader({
   eyebrow?: ReactNode;
 }) {
   return (
-    <header className="flex min-w-0 items-start justify-between gap-3 pt-7 pb-6">
-      <div className="flex min-w-0 flex-1 items-start gap-3">
+    <header className="flex min-w-0 items-start justify-between gap-3 pt-8 pb-8">
+      <div className="flex min-w-0 flex-1 items-start gap-4">
         {left ? <div className="shrink-0">{left}</div> : null}
         <div className="min-w-0 flex-1">
           {eyebrow}
-          <h1 className="font-display break-words text-[29px] leading-[1.08] font-extrabold tracking-tight">
+          <h1 className="font-display break-words text-[30px] leading-[1.1] font-semibold tracking-tight">
             {title}
           </h1>
           {subtitle ? (
-            <p className="mt-2 max-w-xl text-[15px] leading-6 text-muted-foreground">{subtitle}</p>
+            <p className="mt-2.5 max-w-xl text-[15px] leading-6 text-muted-foreground">
+              {subtitle}
+            </p>
           ) : null}
         </div>
       </div>
@@ -186,5 +249,7 @@ export function PageHeader({
 }
 
 export function Page({ children }: { children: ReactNode }) {
-  return <div className="mx-auto w-full min-w-0 max-w-full overflow-x-hidden px-4">{children}</div>;
+  return (
+    <div className="mx-auto w-full min-w-0 max-w-full overflow-x-hidden px-5 pb-16">{children}</div>
+  );
 }

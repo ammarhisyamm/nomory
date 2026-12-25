@@ -15,7 +15,6 @@ import {
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
 import { FoodSticker } from "@/components/food-sticker";
-import { MenuArt } from "@/components/menu-art";
 import { requestAddMeal } from "@/lib/add-meal";
 import { toast } from "@/lib/feedback";
 import { formatDateLabel, mealThumb, toDateKey, useMeals, type Meal } from "@/lib/meals";
@@ -83,7 +82,7 @@ function MapPage() {
         />
 
         <div
-          className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1"
+          className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1"
           role="group"
           aria-label="Show"
         >
@@ -363,7 +362,7 @@ function FoodMap({
       </div>
       {loaded && pins.length === 0 ? (
         <div className="pop-in absolute inset-x-4 bottom-4 z-[5] rounded-[22px] bg-card/95 p-4 text-center shadow-[var(--shadow-card)] backdrop-blur">
-          <MenuArt name="food-map" className="float-soft mx-auto -mt-1 mb-1 size-16" />
+          <MapPin aria-hidden className="mx-auto mb-2 size-6" strokeWidth={1.5} />
           <p className="text-[15px] font-bold">No pins here yet</p>
           <p className="mt-1 text-[13px] text-muted-foreground">
             Tap “Pin my current location” when you save a meal and it shows up on your map.
@@ -420,7 +419,7 @@ function PinSheet({ pin, onClose }: { pin: Pin; onClose: () => void }) {
 
 function MealStrip({ meals }: { meals: Meal[] }) {
   return (
-    <div className="no-scrollbar -mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-1">
+    <div className="no-scrollbar -mx-5 mt-3 flex gap-3 overflow-x-auto px-5 pb-1">
       {meals.slice(0, 12).map((meal) => (
         <Link
           key={meal.id}
@@ -429,6 +428,7 @@ function MealStrip({ meals }: { meals: Meal[] }) {
           className="press w-20 shrink-0 text-center"
         >
           <FoodSticker
+            mealId={meal.id}
             src={mealThumb(meal)}
             alt={meal.mealName || "Saved meal"}
             shape={meal.stickerShape}
@@ -462,7 +462,7 @@ function PlaceRow({
         aria-expanded={open}
         className="press flex w-full items-center gap-3 p-4 text-left"
       >
-        <span className="location-icon-tile size-11 shrink-0 rounded-[14px]">
+        <span className="location-icon-tile size-6 shrink-0">
           <MapPin className="size-5" strokeWidth={2} />
         </span>
         <div className="min-w-0 flex-1">
@@ -473,7 +473,7 @@ function PlaceRow({
             </span>
             {place.avgRating ? (
               <span className="inline-flex items-center gap-0.5">
-                <Star className="size-3 text-sunny" fill="currentColor" />
+                <Star className="size-3 text-foreground" fill="currentColor" />
                 {place.avgRating.toFixed(1)}
               </span>
             ) : null}
@@ -495,7 +495,7 @@ function PlaceRow({
               <button
                 type="button"
                 onClick={onShowOnMap}
-                className="press mt-2 inline-flex h-10 items-center gap-1.5 rounded-full bg-accent-soft px-4 text-[13px] font-bold text-accent"
+                className="press mt-2 inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-[13px] font-semibold"
               >
                 <MapPin className="size-4" /> Show on map
               </button>

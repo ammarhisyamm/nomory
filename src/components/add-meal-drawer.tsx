@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Crop, Loader2, RefreshCw, TriangleAlert, X } from "lucide-react";
+import { ArrowLeft, Crop, Loader2, RefreshCw, TriangleAlert } from "lucide-react";
 import { toast } from "@/lib/feedback";
 import { FoodSticker } from "@/components/food-sticker";
 import { MealForm, type MealFormValues } from "@/components/meal-form";
 import { PhotoStudio } from "@/components/photo-studio";
+import { PhotoStack } from "@/components/photo-stack";
 import { processPhoto } from "@/lib/image";
 import {
   calculateStreak,
+  formatDateLabel,
   suggestMealType,
   toDateKey,
   toTimeKey,
@@ -14,6 +16,9 @@ import {
   type Meal,
   type StickerShape,
 } from "@/lib/meals";
+import { flyToMemories } from "@/components/save-flight";
+import { QuickAdd } from "@/components/quick-add";
+import { Sheet } from "@/components/sheet";
 import { cn } from "@/lib/utils";
 
 type Step = "choose" | "processing" | "edit";
@@ -44,7 +49,15 @@ function freshValues(): MealFormValues {
   };
 }
 
-export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function AddMealDrawer({
+  open,
+  onClose,
+  date,
+}: {
+  open: boolean;
+  onClose: () => void;
+  date?: string | undefined;
+}) {
   const { meals, saveMeal } = useMeals();
   const [step, setStep] = useState<Step>("choose");
   const [photo, setPhoto] = useState<Photo | null>(null);
@@ -57,14 +70,8 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !saving && !studioOpen) onClose();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [onClose, open, saving, studioOpen]);
+  // Start from the day the sheet was opened for, such as one picked in the calendar.
+  const newValues = () => (date ? { ...freshValues(), mealDate: date } : freshValues());
 
   useEffect(() => {
     if (step !== "processing") return;
@@ -76,10 +83,8 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
     return () => clearInterval(timer);
   }, [step]);
 
-  if (!open) return null;
-
-  const close = () => {
-    if (saving) return;
+  const close = (saved = false) => {
+    if (saving && !saved) return;
     setStep("choose");
     setPhoto(null);
     onClose();
@@ -93,7 +98,7 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
       setPhoto(result);
       setUseOriginal(false);
       setShape("rounded");
-      setValues(freshValues());
+      setValues(newValues());
       setStep("edit");
     } catch {
       toast.error("Couldn’t upload this photo. Try again.", { title: "Photo upload failed" });
@@ -130,9 +135,15 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
         createdAt: now,
         updatedAt: now,
       };
-      const startsNewDay = !meals.some((item) => item.mealDate === meal.mealDate);
+      // Celebrate the streak only for today's first meal, not for one added to a past day.
+      const startsNewDay =
+        meal.mealDate === toDateKey(new Date()) &&
+        !meals.some((item) => item.mealDate === meal.mealDate);
       await saveMeal(meal);
-      if (startsNewDay && typeof window !== "undefined") {
+      setSaving(false);
+      close(true);
+      await flyToMemories(meal.thumbnailImage || meal.processedImage);
+      if (startsNewDay) {
         window.dispatchEvent(
           new CustomEvent("nomory:streak", { detail: { days: calculateStreak([...meals, meal]) } }),
         );
@@ -142,7 +153,6 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
           { title: "Meal remembered" },
         );
       }
-      close();
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -156,96 +166,31 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-foreground/25 p-0 backdrop-blur-[3px] sm:items-center sm:p-5">
-      <button
-        type="button"
-        aria-label="Close add meal"
-        className="absolute inset-0 cursor-default"
-        onClick={close}
+    <>
+      <QuickAdd
+        open={open && step === "choose"}
+        title={date ? `Add a meal for ${formatDateLabel(date)}` : "Add a meal"}
+        onClose={() => close()}
+        onCamera={() => cameraRef.current?.click()}
+        onGallery={() => galleryRef.current?.click()}
       />
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="add-meal-drawer-title"
-        className="sheet-in relative z-10 max-h-[calc(100dvh-12px)] w-full max-w-[520px] overflow-y-auto rounded-t-[32px] bg-background px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-18px_60px_oklch(0.32_0.05_55/0.2)] sm:max-h-[min(860px,calc(100dvh-40px))] sm:rounded-[32px] sm:px-6 sm:pt-4"
-      >
-        <div className="mx-auto mb-1 h-1 w-10 rounded-full bg-border/80" />
-        {step === "choose" ? (
-          <>
-            <header className="flex items-start justify-between gap-3 py-5">
-              <div>
-                <h2
-                  id="add-meal-drawer-title"
-                  className="font-display text-[29px] leading-[1.08] font-extrabold tracking-tight"
-                >
-                  Add a meal
-                </h2>
-                <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
-                  Take a photo or choose one from your gallery.
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label="Close add meal"
-                onClick={close}
-                className="press grid size-11 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
-              >
-                <X className="size-[19px]" strokeWidth={1.9} />
-              </button>
-            </header>
-            <div className="grid gap-3">
-              <button
-                type="button"
-                onClick={() => cameraRef.current?.click()}
-                className="surface-card press enter-card flex min-h-[170px] flex-col items-center justify-center gap-3 p-5 text-center"
-              >
-                <img
-                  src="/illustrations/capture-photo.png"
-                  alt=""
-                  className="size-24 object-contain"
-                />
-                <span>
-                  <span className="block text-[17px] font-bold">Take a photo</span>
-                  <span className="mt-1 block text-[13.5px] text-muted-foreground">
-                    Use your camera.
-                  </span>
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => galleryRef.current?.click()}
-                className="surface-card press enter-card flex min-h-[170px] flex-col items-center justify-center gap-3 p-5 text-center"
-              >
-                <img
-                  src="/illustrations/upload-gallery.png"
-                  alt=""
-                  className="size-24 object-contain"
-                />
-                <span>
-                  <span className="block text-[17px] font-bold">Choose from gallery</span>
-                  <span className="mt-1 block text-[13.5px] text-muted-foreground">
-                    Pick a saved photo.
-                  </span>
-                </span>
-              </button>
-            </div>
-            <p className="mt-6 pb-2 text-center text-[13.5px] text-subtle">
-              We save the date and time for you — just add a name if you feel like it.
-            </p>
-          </>
-        ) : null}
 
+      <Sheet
+        open={open && step !== "choose"}
+        onClose={() => close()}
+        dismissible={false}
+        suspended={studioOpen}
+        labelledBy="add-meal-drawer-title"
+        className="bg-background"
+      >
         {step === "processing" ? (
           <div className="enter-card flex flex-col items-center px-6 py-24 text-center">
-            <div className="relative">
-              <span aria-hidden className="absolute inset-6 rounded-full bg-sunny-soft blur-2xl" />
-              <img
-                src="/illustrations/empty-meals.png"
-                alt=""
-                className="pop-in relative h-40 w-auto object-contain"
-              />
-            </div>
-            <h2 className="mt-8 text-[22px] font-bold">Making your meal look nice…</h2>
+            <PhotoStack size={96} className="processing-stack">
+              <Loader2 className="size-[30%] animate-spin text-subtle" strokeWidth={1.6} />
+            </PhotoStack>
+            <h2 id="add-meal-drawer-title" className="mt-8 text-[22px] font-semibold">
+              Making your meal look nice…
+            </h2>
             <p
               className="mt-2 flex max-w-xs items-center gap-2 text-[14.5px] text-muted-foreground"
               aria-live="polite"
@@ -262,7 +207,7 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
               <div>
                 <h2
                   id="add-meal-drawer-title"
-                  className="font-display text-[29px] leading-[1.08] font-extrabold tracking-tight"
+                  className="font-display text-[25px] leading-[1.15] font-semibold tracking-tight"
                 >
                   Looks good?
                 </h2>
@@ -301,7 +246,7 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
                 <button
                   type="button"
                   onClick={() => setStudioOpen(true)}
-                  className="press inline-flex h-11 items-center gap-2 rounded-full bg-accent-soft px-4 text-[13.5px] font-bold text-accent"
+                  className="press inline-flex h-11 items-center gap-2 rounded-full bg-muted px-4 text-[13.5px] font-semibold text-foreground"
                 >
                   <Crop className="size-4" strokeWidth={2} />
                   Crop &amp; style
@@ -343,48 +288,48 @@ export function AddMealDrawer({ open, onClose }: { open: boolean; onClose: () =>
             </section>
           </div>
         ) : null}
+      </Sheet>
 
-        {studioOpen && photo ? (
-          <PhotoStudio
-            src={photo.original || photo.processed}
-            initialShape={shape}
-            onClose={() => setStudioOpen(false)}
-            onApply={(result) => {
-              setPhoto({
-                ...photo,
-                processed: result.processed,
-                thumbnail: result.thumbnail,
-                cutout: true,
-              });
-              setShape(result.shape);
-              setUseOriginal(false);
-              setStudioOpen(false);
-            }}
-          />
-        ) : null}
-
-        <input
-          ref={cameraRef}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          className="hidden"
-          onChange={(event) => {
-            void handleFile(event.target.files?.[0]);
-            event.target.value = "";
+      {studioOpen && photo ? (
+        <PhotoStudio
+          src={photo.original || photo.processed}
+          initialShape={shape}
+          onClose={() => setStudioOpen(false)}
+          onApply={(result) => {
+            setPhoto({
+              ...photo,
+              processed: result.processed,
+              thumbnail: result.thumbnail,
+              cutout: true,
+            });
+            setShape(result.shape);
+            setUseOriginal(false);
+            setStudioOpen(false);
           }}
         />
-        <input
-          ref={galleryRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(event) => {
-            void handleFile(event.target.files?.[0]);
-            event.target.value = "";
-          }}
-        />
-      </section>
-    </div>
+      ) : null}
+
+      <input
+        ref={cameraRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="hidden"
+        onChange={(event) => {
+          void handleFile(event.target.files?.[0]);
+          event.target.value = "";
+        }}
+      />
+      <input
+        ref={galleryRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(event) => {
+          void handleFile(event.target.files?.[0]);
+          event.target.value = "";
+        }}
+      />
+    </>
   );
 }

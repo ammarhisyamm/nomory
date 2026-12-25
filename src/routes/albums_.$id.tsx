@@ -32,6 +32,7 @@ import {
 } from "@/lib/albums";
 import { toast } from "@/lib/feedback";
 import { displayImage, formatDateLabel, mealThumb, useMeals } from "@/lib/meals";
+import { Sheet } from "@/components/sheet";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/albums_/$id")({
@@ -39,7 +40,13 @@ export const Route = createFileRoute("/albums_/$id")({
   component: AlbumPage,
 });
 
-const AVATAR_TONES = ["bg-accent", "bg-sky", "bg-leaf", "bg-[oklch(0.62_0.2_15)]", "bg-sunny"];
+const AVATAR_TONES = [
+  "bg-[oklch(0.93_0.05_50)]",
+  "bg-[oklch(0.94_0.035_350)]",
+  "bg-[oklch(0.95_0.03_80)]",
+  "bg-[oklch(0.93_0.02_260)]",
+  "bg-[oklch(0.94_0.025_160)]",
+];
 
 function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -145,7 +152,7 @@ function AlbumPage() {
                   title={member.name}
                   style={{ "--i": index } as CSSProperties}
                   className={cn(
-                    "pop-in grid size-10 place-items-center rounded-full border-2 border-card text-[13px] font-extrabold text-white",
+                    "pop-in grid size-10 place-items-center rounded-full border-2 border-card text-[13px] font-semibold text-foreground",
                     toneFor(member.userId),
                   )}
                 >
@@ -169,7 +176,7 @@ function AlbumPage() {
             ) : null}
           </div>
           <div
-            className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4"
+            className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5"
             role="group"
             aria-label="Show meals from"
           >
@@ -249,7 +256,7 @@ function AlbumPage() {
             type="button"
             onClick={() => (confirmLeave ? void leave() : setConfirmLeave(true))}
             className={cn(
-              "press inline-flex h-11 items-center gap-2 rounded-full px-5 text-[14px] font-bold transition-colors",
+              "press inline-flex h-11 items-center gap-2 rounded-full px-5 text-[14px] font-bold",
               confirmLeave ? "bg-destructive text-destructive-foreground" : "text-muted-foreground",
             )}
           >
@@ -330,39 +337,18 @@ function BottomSheet({
   onClose: () => void;
   children: ReactNode;
 }) {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
   return (
-    <div
-      className="modal-backdrop-in fixed inset-0 z-[110] flex items-end justify-center bg-foreground/30 backdrop-blur-[3px]"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-label={label}
-        className="sheet-in relative max-h-[88dvh] w-full max-w-[430px] overflow-y-auto rounded-t-[32px] bg-background px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-16px_50px_oklch(0.32_0.05_55/0.2)]"
+    <Sheet open onClose={onClose} label={label} layer="z-[110]" className="max-h-[88dvh]">
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close"
+        className="press absolute top-4 right-4 z-10 grid size-11 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
       >
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="press absolute right-4 top-4 grid size-10 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
-        >
-          <X className="size-5" />
-        </button>
-        {children}
-      </section>
-    </div>
+        <X className="size-5" strokeWidth={1.7} />
+      </button>
+      {children}
+    </Sheet>
   );
 }
 
@@ -396,7 +382,7 @@ function SharedMealSheet({
           {formatDateLabel(meal.mealDate, { day: "numeric", month: "short", year: "numeric" })}
         </p>
         {meal.rating ? (
-          <div className="mt-2 flex gap-0.5 text-sunny" aria-label={`${meal.rating} out of 5`}>
+          <div className="mt-2 flex gap-0.5 text-foreground" aria-label={`${meal.rating} out of 5`}>
             {Array.from({ length: 5 }, (_, index) => (
               <Star
                 key={index}
@@ -408,7 +394,7 @@ function SharedMealSheet({
         ) : null}
         {meal.location ? (
           <p className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold">
-            <MapPin className="size-4 text-accent" /> {meal.location}
+            <MapPin className="size-4" /> {meal.location}
           </p>
         ) : null}
         {meal.note ? (
@@ -580,8 +566,8 @@ function InviteSheet({
           type="button"
           onClick={copy}
           className={cn(
-            "press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold transition-colors",
-            copied ? "bg-leaf text-white" : "bg-muted",
+            "press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold",
+            copied ? "bg-foreground text-background" : "bg-muted",
           )}
         >
           {copied ? <Check className="check-pop size-4" /> : <Copy className="size-4" />}

@@ -5,10 +5,11 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Nomory brand design system — v1.0 Sept 2026.
- * "Good Food, Brighter Days." / "Your meals, remembered."
- * Cream canvas, Nom Orange primary, Sunny/Leaf/Sky/Blush accents.
- * Display: Baloo 2 (logo/headlines). Body: Satoshi (interface).
+ * Nomory design system — v2.0 Dec 2026.
+ * "Your meals, remembered."
+ * Neutral near-white canvas, white cards with a light grey stroke and soft shadow, real food photos do the talking.
+ * Nom Orange stays for primary actions; accents are used sparingly.
+ * Type: Plus Jakarta Sans throughout. Wordmark only: Baloo 2.
  * All colors are oklch tokens — never hardcode colors in components.
  */
 
@@ -22,8 +23,9 @@
   --radius-3xl: 36px;
   --radius-4xl: 40px;
 
-  --font-sans: "Satoshi", "Baloo 2", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Baloo 2", "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-brand: "Baloo 2", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -58,30 +60,39 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --shadow-card: 0 1px 2px oklch(0.25 0.02 145 / 0.08);
-  --shadow-pill: 0 1px 2px oklch(0.25 0.02 145 / 0.08);
-  --shadow-sticker: 0 3px 8px oklch(0.25 0.02 145 / 0.12);
-  --shadow-sheet: 0 -4px 16px oklch(0.25 0.02 145 / 0.1);
+  --shadow-card: 0 1px 2px oklch(0.2 0 0 / 0.03), 0 10px 30px oklch(0.2 0 0 / 0.045);
+  /* Pills and round buttons carry their stroke in the shadow, so no layout shifts. */
+  --shadow-pill:
+    0 0 0 1px oklch(0.925 0 0), 0 1px 2px oklch(0.2 0 0 / 0.03), 0 5px 14px oklch(0.2 0 0 / 0.045);
+  --shadow-sticker: 0 0 0 1px oklch(0.925 0 0), 0 4px 14px oklch(0.2 0 0 / 0.07);
+  --shadow-sheet: 0 0 0 1px oklch(0.925 0 0), 0 -12px 48px oklch(0.2 0 0 / 0.1);
+}
+
+/* Softer weights: one step lighter than the utility names suggest. */
+@theme {
+  --font-weight-semibold: 500;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
 }
 
 :root {
   /* Nomory palette: Cream #FFF7EE canvas, Nom Orange #FF5A1F primary */
-  --background: oklch(0.955 0.009 85);
-  --foreground: oklch(0.18 0 0);
-  --card: oklch(0.995 0.004 85);
+  --background: oklch(0.984 0 0);
+  --foreground: oklch(0.2 0 0);
+  --card: oklch(1 0 0);
   --card-foreground: oklch(0.18 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.18 0 0);
   --primary: oklch(0.665 0.212 38);
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.958 0.012 68);
-  --secondary-foreground: oklch(0.18 0 0);
-  --muted: oklch(0.958 0.012 68);
-  --muted-foreground: oklch(0.49 0.008 280);
-  --subtle: oklch(0.655 0.008 280);
+  --secondary: oklch(0.965 0 0);
+  --secondary-foreground: oklch(0.2 0.005 60);
+  --muted: oklch(0.965 0 0);
+  --muted-foreground: oklch(0.48 0 0);
+  --subtle: oklch(0.55 0 0);
   --accent: oklch(0.665 0.212 38);
   --accent-foreground: oklch(1 0 0);
-  --accent-soft: oklch(0.945 0.041 62);
+  --accent-soft: oklch(0.968 0.022 55);
   /* Brand accents */
   --nom: oklch(0.665 0.212 38);
   --nom-foreground: oklch(1 0 0);
@@ -96,7 +107,7 @@
   --cream: oklch(0.973 0.018 68);
   --destructive: oklch(0.577 0.245 27);
   --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.18 0 0 / 0.07);
+  --border: oklch(0.925 0 0);
   --input: oklch(0.18 0 0 / 0.09);
   --ring: oklch(0.665 0.212 38 / 0.4);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -132,6 +143,8 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    /* Plus Jakarta Sans sets its words close together; give them some air. */
+    word-spacing: 0.06em;
     font-synthesis-weight: none;
     -webkit-font-smoothing: antialiased;
     width: 100%;
@@ -161,6 +174,14 @@
     opacity: 0.82;
   }
 
+  /* An input whose wrapper draws the field, such as search. */
+  input[data-bare],
+  input[data-bare]:focus,
+  input[data-bare]:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
   input:focus,
   textarea:focus,
   select:focus {
@@ -184,7 +205,7 @@
   h1,
   h2,
   h3 {
-    letter-spacing: -0.02em;
+    letter-spacing: -0.022em;
     font-family: var(--font-display);
   }
 }
@@ -260,23 +281,12 @@
     flex: 0 0 auto;
   }
 
+  /* Plain line icon; no tile, so it never competes with the food photos. */
   .location-icon-tile {
     display: grid;
     place-items: center;
     flex: 0 0 auto;
-    border: 2px solid #ff6b35;
-    border-radius: 12px;
-    background: linear-gradient(180deg, #ff8a63 0%, #ff6b35 100%);
-    color: white;
-    box-shadow:
-      inset 0 2px 0 rgb(255 255 255 / 0.48),
-      0 3px 0 rgb(216 132 65 / 0.28),
-      0 7px 12px rgb(216 132 65 / 0.12);
-  }
-
-  .location-icon-tile svg {
-    color: white;
-    filter: drop-shadow(0 1px 1px rgb(20 18 16 / 0.24));
+    color: var(--color-foreground);
   }
 
   .form-location-icon {
@@ -295,6 +305,10 @@
   font-family: var(--font-display);
 }
 
+@utility font-brand {
+  font-family: var(--font-brand);
+}
+
 @utility text-balance {
   text-wrap: balance;
 }
@@ -306,57 +320,39 @@
   border: 1px solid var(--color-border);
 }
 
-/* Feedback is a compact status card: the gradient and illustration reinforce
- * the state while the message remains readable without colour alone. */
+/* Feedback is a compact white status card; the tinted status mark carries
+ * the state while the message stays readable without colour alone. */
 [data-sonner-toast][data-styled="true"] {
   position: relative;
-  min-height: 72px;
+  min-height: 64px;
   overflow: visible !important;
-  border-radius: 22px !important;
-  padding: 19px 22px 19px 20px !important;
-  box-shadow: 0 14px 32px oklch(0.32 0.05 55 / 0.13) !important;
+  border-radius: 20px !important;
+  padding: 16px 20px 16px 16px !important;
+  background: var(--color-card) !important;
+  border: 1px solid var(--color-border) !important;
+  color: var(--color-foreground) !important;
+  box-shadow:
+    0 1px 2px oklch(0.2 0 0 / 0.05),
+    0 16px 36px oklch(0.2 0 0 / 0.12) !important;
   font-size: 15px !important;
-  font-weight: 650;
+  font-weight: 500;
 }
 
 [data-sonner-toaster] {
   --width: min(710px, calc(100vw - 2rem));
 }
 
-[data-sonner-toast][data-styled="true"]::before {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 5px;
-  border-radius: 22px 22px 0 0;
-  content: "";
-  background: linear-gradient(90deg, var(--accent), var(--sunny));
+.status-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: var(--color-foreground);
+  color: var(--color-background);
 }
 
-[data-sonner-toast][data-styled="true"][data-type="success"] {
-  background: linear-gradient(135deg, oklch(0.98 0.035 150), oklch(0.94 0.075 150)) !important;
-  border-color: oklch(0.75 0.16 150) !important;
-  color: oklch(0.38 0.14 150) !important;
-}
-
-[data-sonner-toast][data-styled="true"][data-type="success"]::before {
-  background: linear-gradient(90deg, oklch(0.7 0.2 150), oklch(0.82 0.18 130));
-}
-
-[data-sonner-toast][data-styled="true"][data-type="error"] {
-  background: linear-gradient(135deg, oklch(0.99 0.025 20), oklch(0.95 0.075 25)) !important;
-  border-color: oklch(0.78 0.16 25) !important;
-  color: oklch(0.42 0.17 25) !important;
-}
-
-[data-sonner-toast][data-styled="true"][data-type="error"]::before {
-  background: linear-gradient(90deg, oklch(0.68 0.22 25), oklch(0.78 0.19 45));
-}
-
-[data-sonner-toast][data-styled="true"][data-type="warning"],
-[data-sonner-toast][data-styled="true"][data-type="info"] {
-  background: linear-gradient(135deg, oklch(0.99 0.035 80), oklch(0.95 0.08 55)) !important;
-  border-color: oklch(0.8 0.15 70) !important;
-  color: oklch(0.43 0.12 55) !important;
+.status-icon[data-kind="error"] {
+  background: var(--color-destructive);
 }
 
 [data-sonner-toast][data-styled="true"] [data-icon] {
@@ -365,7 +361,7 @@
   margin-right: 8px;
 }
 
-[data-sonner-toast][data-styled="true"] [data-icon] img {
+[data-sonner-toast][data-styled="true"] [data-icon] .status-icon {
   width: 34px;
   height: 34px;
 }
@@ -379,23 +375,6 @@
   border: 1px solid var(--color-border) !important;
   border-radius: 999px !important;
   box-shadow: var(--shadow-pill);
-}
-
-.feedback-gradient {
-  background: linear-gradient(180deg, oklch(0.92 0.08 150 / 0.9), transparent 90%);
-}
-
-.feedback-modal.error .feedback-gradient {
-  background: linear-gradient(180deg, oklch(0.94 0.08 25 / 0.9), transparent 90%);
-}
-
-.feedback-modal.warning .feedback-gradient,
-.feedback-modal.info .feedback-gradient {
-  background: linear-gradient(180deg, oklch(0.95 0.08 70 / 0.9), transparent 90%);
-}
-
-.delete-gradient {
-  background: linear-gradient(180deg, oklch(0.94 0.08 25 / 0.9), transparent 90%);
 }
 
 .meal-type-option {
@@ -447,7 +426,7 @@
   place-items: center;
   padding: 24px;
   opacity: 0;
-  background: rgb(24 22 20 / 0);
+  background: oklch(0.984 0 0 / 0);
   backdrop-filter: blur(0);
   perspective: 1200px;
   transition:
@@ -458,15 +437,15 @@
 
 .memory-detail-overlay[data-open="true"] {
   opacity: 1;
-  background: rgb(24 22 20 / 0.44);
-  backdrop-filter: blur(5px);
+  background: oklch(0.984 0 0 / 0.6);
+  backdrop-filter: blur(16px);
 }
 
 .memory-detail-overlay[data-closing="true"] {
   /* The close motion belongs to the card, not the backdrop. */
   opacity: 1;
-  background: rgb(24 22 20 / 0.44);
-  backdrop-filter: blur(5px);
+  background: oklch(0.984 0 0 / 0.6);
+  backdrop-filter: blur(16px);
   transition: none;
 }
 
@@ -515,10 +494,10 @@
   width: 100%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border: 1px solid rgb(255 255 255 / 0.76);
+  border: 1px solid var(--color-border);
   border-radius: 28px;
   background: var(--color-card);
-  box-shadow: 0 22px 58px rgb(20 18 16 / 0.28);
+  box-shadow: 0 20px 60px oklch(0.2 0 0 / 0.12);
   overflow: hidden;
 }
 
@@ -551,12 +530,24 @@
   border: 3px solid var(--color-card);
 }
 
+/* Presses sink quickly and spring back; with a mouse, cards lift on hover. */
 @utility press {
   transition:
-    transform 160ms ease-out,
+    transform 320ms cubic-bezier(0.3, 1.4, 0.5, 1),
+    box-shadow 200ms ease-out,
+    background-color 160ms ease-out,
+    color 160ms ease-out,
     opacity 160ms ease-out;
   &:active {
-    transform: scale(0.98);
+    transform: scale(0.97);
+    transition-duration: 90ms;
+  }
+  @media (hover: hover) {
+    &.surface-card:hover {
+      box-shadow:
+        0 2px 4px oklch(0.2 0 0 / 0.04),
+        0 16px 40px oklch(0.2 0 0 / 0.075);
+    }
   }
 }
 
@@ -1740,6 +1731,7 @@
 
 .segmented {
   position: relative;
+  box-shadow: inset 0 0 0 1px var(--color-border);
   display: grid;
   grid-auto-columns: 1fr;
   grid-auto-flow: column;
@@ -1794,6 +1786,15 @@
     color 180ms ease,
     border-color 180ms ease,
     transform 160ms ease-out;
+}
+
+.chip {
+  flex: none;
+}
+
+.chip svg {
+  flex: none;
+  max-width: none;
 }
 
 .chip:active {
@@ -2357,4 +2358,993 @@
   font-size: 15px;
   line-height: 1.5;
   opacity: 0.78;
+}
+
+/* ---------------------------------------------------------------------
+ * Photo stack: a loose pile of instant-photo prints. Used where the app
+ * used to show mascots, so empty states and onboarding stay about food.
+ * ------------------------------------------------------------------- */
+.photo-print {
+  padding: 6px 6px 22px;
+  border-radius: 10px;
+  background: var(--color-card);
+  box-shadow:
+    0 0 0 1px oklch(0.925 0 0),
+    0 1px 2px oklch(0.2 0 0 / 0.05),
+    0 12px 28px oklch(0.2 0 0 / 0.1);
+  transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r));
+  animation: photo-print-in 620ms calc(var(--i) * 70ms) cubic-bezier(0.22, 0.9, 0.28, 1) both;
+}
+
+.photo-print-image {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
+  background: oklch(0.97 0 0);
+}
+
+.photo-print-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes photo-print-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 18px)) rotate(0deg) scale(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-print {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------
+ * Onboarding: photo-led scenes.
+ * ------------------------------------------------------------------- */
+.onboarding-capture {
+  position: relative;
+  width: 230px;
+  height: 280px;
+}
+
+.onboarding-capture-print {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 210px;
+  padding: 8px 8px 34px;
+  --x: 0px;
+  --y: 0px;
+  --i: 0;
+}
+
+.onboarding-capture-caption {
+  position: absolute;
+  inset: auto 0 9px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-muted-foreground);
+}
+
+.onboarding-chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: oklch(1 0 0 / 0.78);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-pill);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  animation: onboarding-chip-in 520ms 260ms cubic-bezier(0.22, 0.9, 0.28, 1) both;
+}
+
+.onboarding-chip-top {
+  top: 18px;
+  right: -34px;
+}
+
+.onboarding-chip-bottom {
+  bottom: 34px;
+  left: -38px;
+  animation-delay: 360ms;
+}
+
+@keyframes onboarding-chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+}
+
+.onboarding-calendar {
+  border: 1px solid var(--color-border);
+  width: min(300px, 100%);
+  padding: 18px 16px 16px;
+  border-radius: 26px;
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.onboarding-calendar-title {
+  margin-bottom: 12px;
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.onboarding-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 7px;
+}
+
+.onboarding-calendar-day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-muted);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-subtle);
+  animation: photo-print-in 480ms calc(var(--i) * 24ms) ease-out both;
+}
+
+.onboarding-calendar-day img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.onboarding-calendar-day img + span {
+  position: relative;
+  color: white;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onboarding-chip,
+  .onboarding-calendar-day {
+    animation: none;
+  }
+}
+
+/* Thirty thin marks, one per day, filled on the days with a meal. */
+.streak-ticks {
+  display: flex;
+  justify-content: space-between;
+  height: 52px;
+  touch-action: pan-y;
+  cursor: grab;
+  border-radius: 12px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.streak-ticks > span {
+  width: 3px;
+  border-radius: 3px;
+  background: oklch(0.9 0 0);
+  scale: 1 calc(0.62 + var(--lift) * 0.38);
+  transition:
+    scale 260ms cubic-bezier(0.3, 1.4, 0.5, 1),
+    background-color 160ms ease-out;
+}
+
+.streak-ticks[data-active="true"] {
+  cursor: grabbing;
+}
+
+.streak-ticks > span[data-current="true"],
+.streak-ticks > span[data-on="true"][data-current="true"] {
+  background: var(--color-foreground);
+}
+
+.streak-ticks > span[data-on="true"] {
+  background: var(--color-accent);
+}
+
+/* Numbers set side by side, split by hairlines instead of boxes. */
+.stat-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+
+.stat-row > div {
+  min-width: 0;
+  padding-inline: 16px;
+  border-left: 1px solid var(--color-border);
+}
+
+.stat-row > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.stat-row > div:last-child {
+  padding-right: 0;
+}
+
+/* A day's meals as overlapping prints. */
+.memory-print {
+  width: 37%;
+  max-width: 136px;
+  flex: 0 0 auto;
+  padding: 5px 5px 16px;
+  border-radius: 9px;
+  background: var(--color-card);
+  box-shadow:
+    0 0 0 1px oklch(0.925 0 0),
+    0 1px 2px oklch(0.2 0 0 / 0.05),
+    0 8px 22px oklch(0.2 0 0 / 0.1);
+  rotate: -3deg;
+}
+
+.memory-print + .memory-print {
+  margin-left: -14px;
+}
+
+.memory-print:nth-child(2) {
+  rotate: 2.5deg;
+  translate: 0 3px;
+}
+
+.memory-print:nth-child(3) {
+  rotate: -1.5deg;
+}
+
+.memory-print:nth-child(4) {
+  rotate: 4deg;
+  translate: 0 4px;
+}
+
+/* The landing page keeps its own look; only the app uses the tokens above. */
+.website-page {
+  --font-display: "Baloo 2", "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Satoshi", "Baloo 2", ui-sans-serif, system-ui, sans-serif;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  /* Nomory palette: Cream #FFF7EE canvas, Nom Orange #FF5A1F primary */
+  --background: oklch(0.955 0.009 85);
+  --foreground: oklch(0.18 0 0);
+  --card: oklch(0.995 0.004 85);
+  --card-foreground: oklch(0.18 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0 0);
+  --primary: oklch(0.665 0.212 38);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.958 0.012 68);
+  --secondary-foreground: oklch(0.18 0 0);
+  --muted: oklch(0.958 0.012 68);
+  --muted-foreground: oklch(0.49 0.008 280);
+  --subtle: oklch(0.655 0.008 280);
+  --accent: oklch(0.665 0.212 38);
+  --accent-foreground: oklch(1 0 0);
+  --accent-soft: oklch(0.945 0.041 62);
+  /* Brand accents */
+  --nom: oklch(0.665 0.212 38);
+  --nom-foreground: oklch(1 0 0);
+  --sunny: oklch(0.845 0.165 85);
+  --sunny-soft: oklch(0.955 0.07 90);
+  --leaf: oklch(0.72 0.17 155);
+  --leaf-soft: oklch(0.94 0.06 155);
+  --sky: oklch(0.62 0.17 250);
+  --sky-soft: oklch(0.93 0.045 250);
+  --blush: oklch(0.8 0.11 5);
+  --blush-soft: oklch(0.945 0.04 5);
+  --cream: oklch(0.973 0.018 68);
+  --destructive: oklch(0.577 0.245 27);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.18 0 0 / 0.07);
+  --input: oklch(0.18 0 0 / 0.09);
+  --ring: oklch(0.665 0.212 38 / 0.4);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+.website-page {
+  word-spacing: normal;
+}
+
+.website-page :is(h1, h2, h3) {
+  letter-spacing: -0.02em;
+}
+
+/* ---------------------------------------------------------------------
+ * Interaction: sheets, toast, tab bar, calendar and carousel.
+ * ------------------------------------------------------------------- */
+html.sheet-open {
+  overflow: hidden;
+}
+
+.sheet-backdrop {
+  background: oklch(0.2 0 0 / 0.14);
+  animation: modal-backdrop-in 240ms ease-out both;
+  transition: opacity 240ms ease-out;
+}
+
+.sheet-panel {
+  --drag: 0px;
+  box-shadow: var(--shadow-sheet);
+  translate: 0 var(--drag);
+  animation: sheet-rise 420ms var(--ease-drawer) both;
+  transition: translate 260ms var(--ease-drawer);
+}
+
+.sheet-panel[data-dragging="true"] {
+  transition: none;
+}
+
+.sheet-root[data-state="closed"] {
+  pointer-events: none;
+}
+
+.sheet-root[data-state="closed"] .sheet-backdrop {
+  opacity: 0;
+  animation: none;
+}
+
+.sheet-root[data-state="closed"] .sheet-panel {
+  translate: 0 105%;
+}
+
+.sheet-handle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 32px;
+  margin-inline: 25%;
+  touch-action: none;
+}
+
+.sheet-handle > span {
+  width: 38px;
+  height: 4px;
+  border-radius: 4px;
+  background: oklch(0.88 0 0);
+}
+
+@keyframes sheet-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.app-toast {
+  border: 1px solid var(--color-border);
+  box-shadow: 0 12px 36px oklch(0.2 0 0 / 0.1);
+  animation: app-toast-in 380ms var(--ease-drawer) both;
+  transition:
+    opacity 200ms ease-out,
+    translate 200ms ease-out;
+}
+
+.app-toast[data-leaving="true"] {
+  opacity: 0;
+  translate: 0 -12px;
+}
+
+@keyframes app-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.97);
+  }
+}
+
+/* The selected tab's pill slides to the next tab instead of jumping. */
+.app-nav {
+  /* The active tab is this many times wider than the others, to fit its name. */
+  --wide: 2.1;
+}
+
+.nav-indicator {
+  position: absolute;
+  inset-block: 8px;
+  left: 8px;
+  width: calc((100% - 16px) * var(--wide) / (3 + var(--wide)));
+  border-radius: 999px;
+  background: var(--color-muted);
+  opacity: 0;
+  transform: translateX(calc(var(--tab) * 100% / var(--wide)));
+  animation: nav-pill 460ms var(--ease-drawer);
+}
+
+@keyframes nav-pill {
+  from {
+    transform: translateX(calc(var(--from-tab) * 100% / var(--wide)));
+  }
+}
+
+.nav-indicator[data-visible="true"] {
+  opacity: 1;
+}
+
+.nav-item {
+  flex: 1 1 0;
+  transition: color 160ms ease-out;
+}
+
+.nav-item[data-active="true"] {
+  flex-grow: var(--wide);
+}
+
+.nav-item[data-active="true"]:not([data-was="true"]) {
+  animation: nav-grow 460ms var(--ease-drawer);
+}
+
+.nav-item[data-was="true"]:not([data-active="true"]) {
+  animation: nav-shrink 460ms var(--ease-drawer);
+}
+
+@keyframes nav-grow {
+  from {
+    flex-grow: 1;
+  }
+}
+
+@keyframes nav-shrink {
+  from {
+    flex-grow: var(--wide);
+  }
+}
+
+.nav-label {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.nav-item:not([data-was="true"]) .nav-label {
+  animation: swap-in 340ms 110ms var(--ease-out) backwards;
+}
+
+@media (max-width: 349px) {
+  .nav-label {
+    display: none;
+  }
+}
+
+.nav-item svg {
+  transition: transform 320ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.nav-item:active svg {
+  transform: scale(0.84);
+}
+
+.streak-ticks > span {
+  transform-origin: bottom;
+  animation: tick-grow 420ms calc(var(--i) * 12ms) var(--ease-out) both;
+}
+
+@keyframes tick-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.calendar-month[data-direction="next"] {
+  animation: month-in 320ms var(--ease-out) both;
+  --from: 28px;
+}
+
+.calendar-month[data-direction="prev"] {
+  animation: month-in 320ms var(--ease-out) both;
+  --from: -28px;
+}
+
+@keyframes month-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
+
+.carousel-dot {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 32px;
+}
+
+.carousel-dot > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 6px;
+  background: oklch(0.85 0 0);
+  transition:
+    width 260ms var(--ease-out),
+    background-color 200ms ease-out;
+}
+
+.carousel-dot[aria-current="true"] > span {
+  width: 18px;
+  background: var(--color-foreground);
+}
+
+/* ---------------------------------------------------------------------
+ * Swaps: new content comes into focus in place, one line after another.
+ * ------------------------------------------------------------------- */
+@utility swap-in {
+  animation: swap-in 380ms calc(var(--i, 0) * 45ms) var(--ease-out) backwards;
+}
+
+.stagger-in > * {
+  animation: swap-in 380ms calc(60ms + var(--i, 0) * 45ms) var(--ease-out) backwards;
+}
+
+.stagger-in > :nth-child(n + 2) {
+  --i: 1;
+}
+
+.stagger-in > :nth-child(n + 5) {
+  --i: 2;
+}
+
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(8px);
+  }
+}
+
+/* ---------------------------------------------------------------------
+ * Meal deck: the front card follows the finger and tucks in behind.
+ * ------------------------------------------------------------------- */
+.meal-deck {
+  --x: 0px;
+  --p: 0;
+  --from: 0px;
+  display: grid;
+  padding-bottom: calc(var(--behind) * 13px);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.meal-deck-card {
+  --e: calc(var(--d) - var(--p));
+  grid-area: 1 / 1;
+  z-index: var(--z);
+  transform: translateY(calc(var(--e) * 13px)) scale(calc(1 - var(--e) * 0.055));
+  transform-origin: bottom;
+  transition:
+    transform 460ms var(--ease-drawer),
+    opacity 240ms ease-out;
+}
+
+.meal-deck-card[data-front="true"] {
+  transform: translateX(var(--x)) rotate(calc(var(--x) / 28px * 1deg));
+}
+
+.meal-deck-card[data-hidden="true"] {
+  opacity: 0;
+}
+
+.meal-deck[data-dragging="true"] .meal-deck-card {
+  transition: none;
+}
+
+.meal-deck-card[data-leaving="left"] {
+  --out: -106%;
+  --tilt: -7deg;
+  animation: deck-tuck 560ms var(--ease-in-out);
+}
+
+.meal-deck-card[data-leaving="right"] {
+  --out: 106%;
+  --tilt: 7deg;
+  animation: deck-tuck 560ms var(--ease-in-out);
+}
+
+@keyframes deck-tuck {
+  0% {
+    z-index: 40;
+    opacity: 1;
+    transform: translateX(var(--from));
+    animation-timing-function: ease-out;
+  }
+  44% {
+    z-index: 40;
+    opacity: 1;
+    transform: translateX(var(--out)) rotate(var(--tilt));
+  }
+  45% {
+    z-index: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------
+ * Add popover: grows out of the + button, which turns into a close button.
+ * ------------------------------------------------------------------- */
+.quick-add-veil {
+  background: oklch(0.984 0 0 / 0.55);
+  backdrop-filter: blur(6px);
+  touch-action: none;
+  animation: modal-backdrop-in 200ms ease-out both;
+  transition: opacity 180ms ease-out;
+}
+
+.quick-add-panel {
+  transform-origin: calc(100% - 32px) calc(100% + 42px);
+  box-shadow:
+    0 2px 6px oklch(0.2 0 0 / 0.04),
+    0 18px 48px oklch(0.2 0 0 / 0.12);
+  animation: quick-add-in 420ms cubic-bezier(0.3, 1.25, 0.5, 1) backwards;
+  transition:
+    opacity 160ms ease-out,
+    transform 180ms ease-in,
+    filter 160ms ease-out;
+}
+
+.quick-add-item {
+  animation: swap-in 340ms calc(50ms + var(--i, 0) * 45ms) var(--ease-out) backwards;
+}
+
+.quick-add[data-state="closed"] {
+  pointer-events: none;
+}
+
+.quick-add[data-state="closed"] .quick-add-veil {
+  opacity: 0;
+}
+
+.quick-add[data-state="closed"] .quick-add-panel {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.8);
+  pointer-events: none;
+}
+
+@keyframes quick-add-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(0.6);
+  }
+}
+
+.add-button svg {
+  transition: transform 420ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.add-button[aria-expanded="true"] {
+  background: var(--color-foreground);
+  color: var(--color-background);
+}
+
+.add-button[aria-expanded="true"] svg {
+  transform: rotate(45deg);
+}
+
+/* ---------------------------------------------------------------------
+ * Page transitions (types come from lib/page-transition.ts).
+ * ------------------------------------------------------------------- */
+html:not(.sheet-open) .app-nav {
+  view-transition-name: app-nav;
+}
+
+/* The photo itself moves between pages, so it doesn't also pop in. */
+[data-meal-photo],
+[data-meal-photo] .pop-in {
+  animation: none;
+}
+
+/* Taps go through to the new page while the old one is still leaving. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root) {
+  animation: page-out 140ms ease-out both;
+}
+
+::view-transition-new(root) {
+  animation: page-in 340ms var(--ease-out) both;
+}
+
+html:active-view-transition-type(tab-next) {
+  --page-in-x: 28px;
+  --page-out-x: -14px;
+}
+
+html:active-view-transition-type(tab-prev) {
+  --page-in-x: -28px;
+  --page-out-x: 14px;
+}
+
+html:active-view-transition-type(page-open) {
+  --page-in-scale: 0.97;
+  --page-out-scale: 1.015;
+}
+
+html:active-view-transition-type(page-back) {
+  --page-in-scale: 1.015;
+  --page-out-scale: 0.97;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateX(var(--page-out-x, 0)) scale(var(--page-out-scale, 1));
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--page-in-x, 0)) scale(var(--page-in-scale, 1));
+  }
+}
+
+/* The bar stays put; only its pill moves. */
+::view-transition-old(app-nav) {
+  display: none;
+}
+
+::view-transition-new(app-nav) {
+  animation: none;
+}
+
+::view-transition-group(meal-photo) {
+  overflow: hidden;
+  border-radius: 28px;
+  animation-duration: 460ms;
+  animation-timing-function: var(--ease-drawer);
+}
+
+::view-transition-old(meal-photo),
+::view-transition-new(meal-photo) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 260ms;
+}
+
+/* ---------------------------------------------------------------------
+ * Details that answer a touch.
+ * ------------------------------------------------------------------- */
+.rolling-number {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.rolling-digit {
+  display: inline-block;
+  height: 1.15em;
+  overflow: hidden;
+  line-height: 1.15;
+  /* Room for the parts of a digit that lean out of its box. */
+  margin-inline: -0.075em;
+  padding-inline: 0.04em;
+}
+
+.rolling-digit > span {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--digit) * -10%));
+  transition: transform 720ms calc(var(--place) * 28ms) var(--ease-out);
+  animation: digit-roll 820ms calc(var(--place) * 28ms) var(--ease-out) backwards;
+}
+
+.rolling-digit > span > span {
+  height: 1.15em;
+  text-align: center;
+}
+
+@keyframes digit-roll {
+  from {
+    transform: translateY(0);
+  }
+}
+
+/* The day under the finger, as small prints. */
+.scrub-photos {
+  display: flex;
+  height: 58px;
+}
+
+.scrub-photos img {
+  width: 52px;
+  height: 58px;
+  object-fit: cover;
+  border: 3px solid var(--color-card);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sticker);
+  animation: scrub-photo 260ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
+.scrub-photos img:nth-child(1) {
+  rotate: -4deg;
+}
+
+.scrub-photos img:nth-child(2) {
+  rotate: 5deg;
+}
+
+.scrub-photos img + img {
+  margin-left: -18px;
+  animation-delay: 35ms;
+}
+
+@keyframes scrub-photo {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.8);
+  }
+}
+
+.week-mark {
+  transform-origin: bottom;
+  animation: tick-grow 460ms calc(300ms + var(--i) * 70ms) cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
+.star-pop {
+  animation: heart-pop 420ms calc(var(--i) * 45ms - 45ms) cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+
+.heart-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-foreground);
+  border-radius: 999px;
+  pointer-events: none;
+  animation: heart-ring 520ms var(--ease-out) both;
+}
+
+@keyframes heart-ring {
+  from {
+    opacity: 0.45;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+.big-heart {
+  pointer-events: none;
+  filter: drop-shadow(0 6px 20px oklch(0.2 0 0 / 0.25));
+  animation: big-heart 820ms var(--ease-out) both;
+}
+
+@keyframes big-heart {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-14deg);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1.12) rotate(4deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.94) translateY(-14px);
+  }
+}
+
+/* The photo scrolls slower than the page and settles in behind the title. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .meal-hero {
+      animation: meal-hero linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 420px;
+    }
+  }
+}
+
+@keyframes meal-hero {
+  to {
+    transform: translateY(22%) scale(1.06);
+  }
+}
+
+/* A saved photo develops, then drops into the Memories tab. */
+.save-flight {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  pointer-events: none;
+}
+
+.save-flight-veil {
+  position: absolute;
+  inset: 0;
+  background: oklch(0.984 0 0 / 0.72);
+  backdrop-filter: blur(10px);
+  animation: save-flight-veil 1500ms ease both;
+}
+
+@keyframes save-flight-veil {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  18%,
+  62% {
+    opacity: 1;
+  }
+}
+
+.save-flight-path {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+}
+
+.save-flight-print {
+  width: 208px;
+  margin: -124px 0 0 -104px;
+  padding: 10px 10px 34px;
+  border-radius: 18px;
+  background: var(--color-card);
+  box-shadow:
+    0 0 0 1px var(--color-border),
+    0 24px 60px oklch(0.2 0 0 / 0.16);
+}
+
+.save-flight-print img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+  animation: photo-develop 760ms 120ms ease-out backwards;
+}
+
+@keyframes photo-develop {
+  from {
+    filter: brightness(1.9) saturate(0) blur(8px);
+  }
+}
+
+.toggle {
+  flex: none;
+  width: 50px;
+  padding: 3px;
+  border-radius: 999px;
+  background: oklch(0.88 0 0);
+  transition: background-color 200ms ease-out;
+}
+
+.toggle > span {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--color-card);
+  box-shadow: 0 1px 4px oklch(0.2 0 0 / 0.16);
+  transition: transform 340ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.toggle[data-on="true"] {
+  background: var(--color-foreground);
+}
+
+.toggle[data-on="true"] > span {
+  transform: translateX(20px);
 }

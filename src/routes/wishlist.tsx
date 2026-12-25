@@ -62,16 +62,8 @@ export const Route = createFileRoute("/wishlist")({
   component: WishlistPage,
 });
 
-const PLATFORM_STYLES: Record<WishlistPlatform, string> = {
-  tiktok: "bg-foreground text-background",
-  instagram: "bg-gradient-to-br from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white",
-  youtube: "bg-[#FF0000] text-white",
-  x: "bg-foreground text-background",
-  facebook: "bg-[#1877F2] text-white",
-  threads: "bg-foreground text-background",
-  maps: "bg-leaf text-white",
-  link: "bg-sky-soft text-sky",
-};
+/** Same quiet badge for every source; the icon already says which one it is. */
+const PLATFORM_BADGE = "bg-card text-foreground shadow-[var(--shadow-pill)]";
 
 const PLATFORM_ICONS: Record<WishlistPlatform, LucideIcon> = {
   tiktok: Music2,
@@ -371,7 +363,7 @@ function WishlistPage() {
                       <span
                         className={cn(
                           "pop-in rounded-full px-2.5 py-0.5 text-[11px] font-bold",
-                          PLATFORM_STYLES[draftPlatform],
+                          PLATFORM_BADGE,
                         )}
                       >
                         {PLATFORM_LABELS[draftPlatform]}
@@ -619,7 +611,7 @@ function WishlistCard({
             <span
               className={cn(
                 "absolute -bottom-1.5 -right-1.5 grid size-6 place-items-center rounded-full border-2 border-card",
-                PLATFORM_STYLES[item.platform],
+                PLATFORM_BADGE,
               )}
             >
               <PlatformIcon className="size-3" strokeWidth={2.4} />
@@ -629,7 +621,7 @@ function WishlistCard({
           <span
             className={cn(
               "grid size-11 shrink-0 place-items-center rounded-[14px] text-[11px] font-extrabold",
-              PLATFORM_STYLES[item.platform],
+              PLATFORM_BADGE,
             )}
             aria-hidden
           >
@@ -678,7 +670,7 @@ function WishlistCard({
             type="button"
             onClick={onEnrich}
             disabled={enriching}
-            className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-sunny-soft px-4 text-[13.5px] font-bold text-foreground disabled:opacity-60"
+            className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-[13.5px] font-bold text-foreground disabled:opacity-60"
           >
             {enriching ? (
               <Loader2 className="size-4 animate-spin" />
@@ -693,7 +685,7 @@ function WishlistCard({
           onClick={onToggle}
           className={cn(
             "press inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-bold",
-            tried ? "bg-muted text-foreground" : "bg-leaf-soft text-leaf",
+            tried ? "bg-muted text-foreground" : "bg-foreground text-background",
           )}
         >
           {tried ? <Undo2 className="size-4" /> : <Check className="size-4" strokeWidth={2.4} />}
@@ -703,7 +695,7 @@ function WishlistCard({
           <button
             type="button"
             onClick={requestAddMeal}
-            className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-accent-soft px-4 text-[13.5px] font-bold text-accent"
+            className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-[13.5px] font-bold text-foreground"
           >
             <UtensilsCrossed className="size-4" strokeWidth={2} />
             Log meal
