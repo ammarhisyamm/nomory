@@ -313,19 +313,71 @@ export async function shareMealCard(meal: Meal): Promise<ShareResult> {
   return shareImage(blob, fileName, meal.mealName || "My Nomory memory");
 }
 
-function paintBackground(ctx: CanvasRenderingContext2D) {
-  ctx.fillStyle = COLORS.cream;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  const glow = ctx.createRadialGradient(WIDTH * 0.85, 120, 40, WIDTH * 0.85, 120, 900);
-  glow.addColorStop(0, "rgba(255, 196, 0, 0.42)");
-  glow.addColorStop(1, "rgba(255, 196, 0, 0)");
+/** Soft colour field: a radial blob whose alpha falls off smoothly (no hard rings). */
+function paintBlob(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  rgb: [number, number, number],
+  alpha: number,
+) {
+  const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  for (let step = 0; step <= 8; step += 1) {
+    const t = step / 8;
+    const falloff = (1 - t) * (1 - t) * (3 - 2 * (1 - t)) * (1 - t * 0.15);
+    glow.addColorStop(t, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(alpha * falloff).toFixed(3)})`);
+  }
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  const glow2 = ctx.createRadialGradient(80, HEIGHT - 200, 40, 80, HEIGHT - 200, 800);
-  glow2.addColorStop(0, "rgba(255, 90, 31, 0.22)");
-  glow2.addColorStop(1, "rgba(255, 90, 31, 0)");
-  ctx.fillStyle = glow2;
+}
+
+let grainTile: HTMLCanvasElement | null = null;
+
+/** Monochrome film grain, laid over the gradient so it never bands. */
+function paintGrain(ctx: CanvasRenderingContext2D, opacity: number) {
+  if (!grainTile) {
+    grainTile = document.createElement("canvas");
+    grainTile.width = 256;
+    grainTile.height = 256;
+    const tileCtx = grainTile.getContext("2d");
+    if (!tileCtx) return;
+    const data = tileCtx.createImageData(256, 256);
+    for (let i = 0; i < data.data.length; i += 4) {
+      const v = Math.random() * 255;
+      data.data[i] = v;
+      data.data[i + 1] = v;
+      data.data[i + 2] = v;
+      data.data[i + 3] = 255;
+    }
+    tileCtx.putImageData(data, 0, 0);
+  }
+  const pattern = ctx.createPattern(grainTile, "repeat");
+  if (!pattern) return;
+  ctx.save();
+  ctx.globalCompositeOperation = "overlay";
+  ctx.globalAlpha = opacity;
+  ctx.fillStyle = pattern;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.restore();
+}
+
+function paintBackground(ctx: CanvasRenderingContext2D, backdrop?: HTMLImageElement | null) {
+  if (backdrop) {
+    // Codex-generated grain gradient, cropped to fill the 9:16 card.
+    const scale = Math.max(WIDTH / backdrop.width, HEIGHT / backdrop.height);
+    const w = backdrop.width * scale;
+    const h = backdrop.height * scale;
+    ctx.drawImage(backdrop, (WIDTH - w) / 2, (HEIGHT - h) / 2, w, h);
+    return;
+  }
+  ctx.fillStyle = "#F6F1EC";
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  paintBlob(ctx, WIDTH * 0.92, 60, 980, [236, 90, 46], 0.62);
+  paintBlob(ctx, WIDTH * 0.45, 260, 760, [244, 173, 92], 0.42);
+  paintBlob(ctx, -60, HEIGHT * 0.78, 1000, [168, 154, 216], 0.4);
+  paintBlob(ctx, WIDTH * 0.9, HEIGHT * 0.96, 760, [236, 158, 211], 0.3);
+  paintGrain(ctx, 0.16);
 }
 
 /** Story-sized recap: photo collage plus the headline numbers. */
@@ -334,13 +386,16 @@ export async function renderRecapCard(recap: Recap): Promise<Blob> {
   const photos = await Promise.all(
     recap.collage.slice(0, 6).map((meal) => loadImage(mealThumb(meal) || mealImage(meal))),
   );
-  const logo = await loadImage("/icons/icon-192.png?v=3");
+  const [logo, backdrop] = await Promise.all([
+    loadImage("/icons/icon-192.png?v=3"),
+    loadImage("/recap-bg/bg-glow.jpg"),
+  ]);
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is unavailable");
-  paintBackground(ctx);
+  paintBackground(ctx, backdrop);
   const display = '"Baloo 2", "Satoshi", system-ui, sans-serif';
   const body = '"Satoshi", "Baloo 2", system-ui, sans-serif';
 
@@ -362,7 +417,9 @@ export async function renderRecapCard(recap: Recap): Promise<Blob> {
   ctx.fillText(recap.period.kind === "year" ? "MY YEAR IN FOOD" : "MY MONTH IN FOOD", 90, 330);
   ctx.fillStyle = COLORS.ink;
   ctx.font = `800 104px ${display}`;
+  ctx.letterSpacing = "-2.5px";
   ctx.fillText(fitText(ctx, recap.label, WIDTH - 180), 90, 440);
+  ctx.letterSpacing = "0px";
 
   // 3x2 tilted photo collage.
   const tile = 270;
@@ -415,7 +472,9 @@ export async function renderRecapCard(recap: Recap): Promise<Blob> {
     ctx.fill();
     ctx.fillStyle = index === 0 ? "#FFFFFF" : COLORS.ink;
     ctx.font = `800 76px ${display}`;
+    ctx.letterSpacing = "-3px";
     ctx.fillText(fitText(ctx, value, cardW - 60), x + 32, y + 92);
+    ctx.letterSpacing = "0px";
     ctx.font = `500 32px ${body}`;
     ctx.fillStyle = index === 0 ? "rgba(255,255,255,0.88)" : COLORS.muted;
     ctx.fillText(label, x + 32, y + 140);
