@@ -10,11 +10,13 @@ export function useScrub({
   value,
   onChange,
   onEnd,
+  silent = false,
 }: {
   count: number;
   value: number | null;
   onChange: (index: number) => void;
   onEnd?: () => void;
+  silent?: boolean;
 }) {
   const dragging = useRef(false);
   const last = useRef<number | null>(null);
@@ -23,7 +25,7 @@ export function useScrub({
     const next = Math.min(count - 1, Math.max(0, index));
     if (next === last.current && value !== null) return;
     last.current = next;
-    playSound("tick");
+    if (!silent) playSound("tick");
     onChange(next);
   };
   const selectAt = (event: PointerEvent<HTMLElement>) => {

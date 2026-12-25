@@ -113,7 +113,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      // Plus Jakarta Sans for the app; Baloo 2 for the wordmark. The landing page also uses Satoshi.
+      // Plus Jakarta Sans for the app; Baloo 2 for the wordmark. Satoshi is for the share cards.
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
