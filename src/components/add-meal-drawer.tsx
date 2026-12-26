@@ -212,11 +212,11 @@ export function AddMealDrawer({
               <div>
                 <h2
                   id="add-meal-drawer-title"
-                  className="font-display text-[25px] leading-[1.15] font-semibold tracking-tight"
+                  className="font-display text-[20px] leading-7 font-semibold tracking-tight"
                 >
                   Looks good?
                 </h2>
-                <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
+                <p className="mt-1 text-[14.5px] leading-6 text-muted-foreground">
                   Add a few details, then save this memory.
                 </p>
               </div>
@@ -279,7 +279,7 @@ export function AddMealDrawer({
                 </button>
               </div>
             </section>
-            <section className="space-y-9 pt-4">
+            <section className="space-y-10 pt-4">
               <MealForm values={values} onChange={setValues} />
               <button
                 type="button"

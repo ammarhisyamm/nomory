@@ -27,6 +27,7 @@ import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
 import { SegmentedTabs } from "@/components/segmented-tabs";
 import { FieldGroup, NoteField, TextField } from "@/components/field";
+import { FormSheet } from "@/components/sheet";
 import { toast } from "@/lib/feedback";
 import { requestAddMeal } from "@/lib/add-meal";
 import { cn } from "@/lib/utils";
@@ -196,7 +197,7 @@ function WishlistPage() {
       setFormOpen(true);
     } catch {
       setFormOpen(true);
-      urlRef.current?.focus();
+      window.setTimeout(() => urlRef.current?.focus(), 80);
       toast.info("Long-press the link field and choose Paste.", { title: "Paste manually" });
     }
   };
@@ -320,131 +321,35 @@ function WishlistPage() {
           }
         />
 
-        <section
-          className="surface-card enter-card overflow-hidden p-4"
-          aria-label="Save a new spot"
-        >
-          <div className="flex gap-2">
+        <section className="enter-card" aria-label="Save a new spot">
+          <div className="flex gap-3">
             <button
               type="button"
               onClick={pasteFromClipboard}
-              className="primary-button press flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-[15px] font-bold text-accent-foreground"
+              className="primary-button press flex h-14 flex-1 items-center justify-center gap-2 rounded-full text-[16px] font-semibold text-accent-foreground"
             >
               <ClipboardPaste className="size-[18px]" strokeWidth={2} />
               Paste link
             </button>
             <button
               type="button"
-              aria-expanded={formOpen}
-              aria-controls="wishlist-form"
+              aria-haspopup="dialog"
+              aria-label="Type it in"
               onClick={() => {
-                setFormOpen((open) => !open);
-                if (!formOpen) window.setTimeout(() => urlRef.current?.focus(), 80);
+                setFormOpen(true);
+                window.setTimeout(() => urlRef.current?.focus(), 80);
               }}
-              className="press grid size-12 shrink-0 place-items-center rounded-full bg-muted text-foreground"
-              aria-label={formOpen ? "Hide form" : "Type it in"}
+              className="press grid size-14 shrink-0 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
             >
-              <Plus
-                className={cn("size-5 transition-transform duration-300", formOpen && "rotate-45")}
-                strokeWidth={2.2}
-              />
+              <Plus className="size-5" strokeWidth={1.9} />
             </button>
           </div>
-          <p className="mt-3 text-center text-[12.5px] text-subtle">
-            Tip: on your phone, tap Share on TikTok or Instagram and pick Nomory.
+          <p className="mt-4 text-center text-[13.5px] leading-5 text-muted-foreground">
+            On your phone, tap Share on TikTok or Instagram and pick Nomory.
           </p>
-
-          <div id="wishlist-form" className="note-reveal" data-open={formOpen}>
-            <div>
-              <div className="space-y-5 pt-6">
-                <TextField
-                  ref={urlRef}
-                  label="Link"
-                  value={draft.url}
-                  onValueChange={(url) => setDraft({ ...draft, url })}
-                  onPaste={(event) => {
-                    const text = event.clipboardData.getData("text");
-                    const parsed = parseSharedText(text);
-                    if (parsed.url && parsed.caption) {
-                      event.preventDefault();
-                      setDraft((prev) => ({
-                        ...prev,
-                        url: parsed.url,
-                        title: prev.title || parsed.caption.slice(0, 160),
-                      }));
-                    }
-                  }}
-                  inputMode="url"
-                  autoComplete="off"
-                  icon={<Link2 className="size-[19px]" strokeWidth={1.7} />}
-                  placeholder="https://vt.tiktok.com/…"
-                  end={
-                    draftPlatform ? (
-                      <span
-                        className={cn(
-                          "pop-in rounded-full px-2.5 py-0.5 text-[11px] font-bold",
-                          PLATFORM_BADGE,
-                        )}
-                      >
-                        {PLATFORM_LABELS[draftPlatform]}
-                      </span>
-                    ) : null
-                  }
-                />
-                {preview && preview.url === draftUrl ? (
-                  <LinkPreviewStrip
-                    status={preview.status}
-                    image={draft.image}
-                    filledCount={filled.size}
-                  />
-                ) : null}
-                <FieldGroup>
-                  <TextField
-                    label="What looks good?"
-                    value={draft.title}
-                    maxLength={160}
-                    onValueChange={(title) => setDraft({ ...draft, title })}
-                    placeholder="Croissant almond"
-                    autoComplete="off"
-                    className={cn(filled.has("title") && "field-filled")}
-                  />
-                  <TextField
-                    label="Where"
-                    value={draft.place}
-                    maxLength={160}
-                    onValueChange={(place) => setDraft({ ...draft, place })}
-                    placeholder="Cafe name or area"
-                    autoComplete="off"
-                    className={cn(filled.has("place") && "field-filled")}
-                  />
-                  <NoteField
-                    label="Note"
-                    value={draft.note}
-                    maxLength={1000}
-                    onValueChange={(note) => setDraft({ ...draft, note })}
-                    placeholder="Open till late, must order the sambal…"
-                    className={cn(filled.has("note") && "field-filled")}
-                  />
-                </FieldGroup>
-                <button
-                  type="button"
-                  onClick={save}
-                  disabled={!canSave || saving}
-                  className="ink-button press flex h-[52px] w-full items-center justify-center gap-2 rounded-[17px] text-[15px] font-bold"
-                >
-                  {saving ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <Check className="size-4" />
-                  )}
-                  Save to list
-                </button>
-              </div>
-            </div>
-          </div>
         </section>
 
-        <div className="mt-6">
+        <div className="mt-10">
           <SegmentedTabs
             value={filter}
             onChange={setFilter}
@@ -455,7 +360,7 @@ function WishlistPage() {
           />
         </div>
 
-        <div className="mt-4 space-y-3" aria-live="polite">
+        <div className="mt-6 space-y-3" aria-live="polite">
           {!ready ? (
             <div className="grid place-items-center py-10">
               <Loader2 className="size-6 animate-spin text-accent" />
@@ -492,6 +397,90 @@ function WishlistPage() {
           </ul>
         </div>
       </Page>
+
+      <FormSheet
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        title="Save a spot"
+        description="Paste a link and we’ll fill in what we can."
+        action={
+          <button
+            type="button"
+            onClick={save}
+            disabled={!canSave || saving}
+            className="primary-button press flex h-14 w-full items-center justify-center gap-2 rounded-full text-[16px] font-semibold text-accent-foreground"
+          >
+            {saving ? <Loader2 className="size-5 animate-spin" /> : null}
+            Save to list
+          </button>
+        }
+      >
+        <TextField
+          ref={urlRef}
+          label="Link"
+          value={draft.url}
+          onValueChange={(url) => setDraft({ ...draft, url })}
+          onPaste={(event) => {
+            const text = event.clipboardData.getData("text");
+            const parsed = parseSharedText(text);
+            if (parsed.url && parsed.caption) {
+              event.preventDefault();
+              setDraft((prev) => ({
+                ...prev,
+                url: parsed.url,
+                title: prev.title || parsed.caption.slice(0, 160),
+              }));
+            }
+          }}
+          inputMode="url"
+          autoComplete="off"
+          icon={<Link2 className="size-[19px]" strokeWidth={1.7} />}
+          placeholder="https://vt.tiktok.com/…"
+          end={
+            draftPlatform ? (
+              <span
+                className={cn(
+                  "pop-in rounded-full px-2.5 py-0.5 text-[11px] font-bold",
+                  PLATFORM_BADGE,
+                )}
+              >
+                {PLATFORM_LABELS[draftPlatform]}
+              </span>
+            ) : null
+          }
+        />
+        {preview && preview.url === draftUrl ? (
+          <LinkPreviewStrip status={preview.status} image={draft.image} filledCount={filled.size} />
+        ) : null}
+        <FieldGroup>
+          <TextField
+            label="What looks good?"
+            value={draft.title}
+            maxLength={160}
+            onValueChange={(title) => setDraft({ ...draft, title })}
+            placeholder="Croissant almond"
+            autoComplete="off"
+            className={cn(filled.has("title") && "field-filled")}
+          />
+          <TextField
+            label="Where"
+            value={draft.place}
+            maxLength={160}
+            onValueChange={(place) => setDraft({ ...draft, place })}
+            placeholder="Cafe name or area"
+            autoComplete="off"
+            className={cn(filled.has("place") && "field-filled")}
+          />
+          <NoteField
+            label="Note"
+            value={draft.note}
+            maxLength={1000}
+            onValueChange={(note) => setDraft({ ...draft, note })}
+            placeholder="Open till late, must order the sambal…"
+            className={cn(filled.has("note") && "field-filled")}
+          />
+        </FieldGroup>
+      </FormSheet>
     </AppShell>
   );
 }

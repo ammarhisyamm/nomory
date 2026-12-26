@@ -85,7 +85,7 @@ function TodayPage() {
     <AppShell>
       <Page>
         <header className="flex items-start justify-between gap-4 pt-12 pb-10">
-          <h1 className="min-w-0 text-[32px] leading-[1.12] font-medium break-words">
+          <h1 className="min-w-0 text-[26px] leading-[1.12] font-medium break-words">
             <span className="block text-[oklch(0.66_0_0)]">{greeting}</span>
             {displayName}
           </h1>
@@ -110,7 +110,7 @@ function TodayPage() {
         </header>
         <section>
           <div className="mb-5 flex items-baseline justify-between">
-            <h2 className="text-[21px] font-semibold">Today</h2>
+            <h2 className="text-[18px] font-semibold">Today</h2>
             {todayMeals.length > 0 ? (
               <p className="text-[14px] text-subtle">
                 {todayMeals.length} {todayMeals.length === 1 ? "meal" : "meals"}
@@ -160,7 +160,7 @@ function PublicNomoryHome() {
           <NomoryLogo className="text-[32px]" />
           <div className="mt-16">
             <NomoryMark className="size-24 text-[76px]" />
-            <h1 className="mt-7 font-display text-[38px] leading-[1.04] font-extrabold tracking-tight">
+            <h1 className="mt-7 font-display text-[32px] leading-[1.04] font-extrabold tracking-tight">
               Your meals, remembered.
             </h1>
             <p className="mt-4 max-w-sm text-[18px] leading-7 text-muted-foreground">

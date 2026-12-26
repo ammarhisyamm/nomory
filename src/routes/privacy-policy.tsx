@@ -24,7 +24,7 @@ function PublicPrivacyPolicyPage() {
       </Link>
       <header className="mt-7">
         <p className="section-label">Nomory</p>
-        <h1 className="mt-1 text-[32px] font-extrabold tracking-tight">Privacy Policy</h1>
+        <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">Privacy Policy</h1>
         <p className="mt-1 text-[15px] text-muted-foreground">Effective September 13, 2026</p>
       </header>
       <PrivacyPolicyContent />

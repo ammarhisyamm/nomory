@@ -7,7 +7,8 @@ import { EmptyState } from "@/components/empty-state";
 import { FoodSticker } from "@/components/food-sticker";
 import { RollingNumber } from "@/components/rolling-number";
 import { useScrub } from "@/hooks/use-scrub";
-import { PriceField } from "@/components/field";
+import { FormSection, PriceField } from "@/components/field";
+import { FormSheet } from "@/components/sheet";
 import { playSound } from "@/lib/sound";
 import { getAuthStatus } from "@/lib/auth";
 import { toast } from "@/lib/feedback";
@@ -132,7 +133,7 @@ function SpendingPage() {
           <p
             key={`${cursor.year}-${cursor.month}`}
             className={cn(
-              "font-display text-[20px] font-extrabold",
+              "font-display text-[17px] font-semibold",
               direction === "next" ? "onboarding-step" : "enter-card",
             )}
           >
@@ -151,11 +152,11 @@ function SpendingPage() {
         </div>
 
         <section
-          className="surface-card enter-card relative mt-6 overflow-hidden p-6"
+          className="surface-card enter-card relative mt-8 overflow-hidden p-7"
           aria-label="Monthly total"
         >
           <p className="relative text-[13.5px] text-muted-foreground">Spent this month</p>
-          <p className="relative mt-2 font-display text-[40px] leading-[1.1] font-medium tracking-[-0.035em]">
+          <p className="relative mt-2 font-display text-[32px] leading-[1.15] font-medium tracking-[-0.035em]">
             <RollingNumber value={formatRupiah(spending.total)} />
           </p>
           <p className="relative mt-2 text-[13.5px] text-muted-foreground">
@@ -221,59 +222,13 @@ function SpendingPage() {
             type="button"
             onClick={() => {
               setBudgetInput(budget ? String(budget) : "");
-              setEditingBudget((open) => !open);
+              setEditingBudget(true);
             }}
-            className="press relative mt-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-[13px] font-bold"
+            className="press mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-card px-4 text-[14px] font-semibold shadow-[var(--shadow-pill)]"
           >
             <Pencil className="size-3.5" />
             {budget ? "Edit monthly budget" : "Set a monthly budget"}
           </button>
-
-          <div className="note-reveal" data-open={editingBudget}>
-            <div>
-              <div className="relative space-y-3 pt-4">
-                <div className="flex flex-wrap gap-2">
-                  {BUDGET_PRESETS.map((amount) => (
-                    <button
-                      key={amount}
-                      type="button"
-                      className="chip"
-                      aria-pressed={Number(budgetInput) === amount}
-                      onClick={() => setBudgetInput(String(amount))}
-                    >
-                      {formatRupiah(amount, true)}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex items-end gap-3 pt-2">
-                  <div className="min-w-0 flex-1">
-                    <PriceField
-                      label="Monthly budget"
-                      value={budgetInput}
-                      onValueChange={setBudgetInput}
-                      placeholder="1.500.000"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => applyBudget(Number(budgetInput) || 0)}
-                    className="primary-button press h-[54px] rounded-[16px] px-6 text-[14.5px] font-bold text-accent-foreground"
-                  >
-                    Save
-                  </button>
-                </div>
-                {budget ? (
-                  <button
-                    type="button"
-                    onClick={() => applyBudget(0)}
-                    className="text-[13px] font-semibold text-muted-foreground underline underline-offset-2"
-                  >
-                    Remove budget
-                  </button>
-                ) : null}
-              </div>
-            </div>
-          </div>
         </section>
 
         {ready && spending.total === 0 ? (
@@ -289,9 +244,9 @@ function SpendingPage() {
 
         {spending.total > 0 ? (
           <>
-            <section className="surface-card enter-card mt-4 p-6" aria-label="Daily spending">
+            <section className="surface-card enter-card mt-5 p-7" aria-label="Daily spending">
               <div className="flex items-baseline justify-between">
-                <h2 className="text-[17px] font-bold">Day by day</h2>
+                <h2 className="text-[16px] font-semibold">Day by day</h2>
                 <p className="text-[13px] font-semibold text-muted-foreground tabular-nums">
                   {activeDay !== null
                     ? `${activeDay + 1} ${new Date(cursor.year, cursor.month, 1).toLocaleDateString(undefined, { month: "short" })} · ${formatRupiah(spending.daily[activeDay] ?? 0)}`
@@ -338,8 +293,8 @@ function SpendingPage() {
               </div>
             </section>
 
-            <section className="surface-card enter-card mt-4 p-6" aria-label="By meal type">
-              <h2 className="text-[17px] font-bold">By meal</h2>
+            <section className="surface-card enter-card mt-5 p-7" aria-label="By meal type">
+              <h2 className="text-[16px] font-semibold">By meal</h2>
               <div className="mt-4 space-y-3">
                 {spending.byType.map((entry) => (
                   <div key={entry.type}>
@@ -362,8 +317,8 @@ function SpendingPage() {
             </section>
 
             {spending.topPlaces.length ? (
-              <section className="surface-card enter-card mt-4 p-6" aria-label="Top places">
-                <h2 className="text-[17px] font-bold">Where it went</h2>
+              <section className="surface-card enter-card mt-5 p-7" aria-label="Top places">
+                <h2 className="text-[16px] font-semibold">Where it went</h2>
                 <ol className="stagger-in mt-3 divide-y divide-border/70">
                   {spending.topPlaces.map((place, index) => (
                     <li
@@ -390,8 +345,8 @@ function SpendingPage() {
             ) : null}
 
             {spending.priciest.length ? (
-              <section className="surface-card enter-card mt-4 p-6" aria-label="Priciest meals">
-                <h2 className="text-[17px] font-bold">Biggest treats</h2>
+              <section className="surface-card enter-card mt-5 p-7" aria-label="Priciest meals">
+                <h2 className="text-[16px] font-semibold">Biggest treats</h2>
                 <div className="stagger-in mt-3 space-y-2">
                   {spending.priciest.map((meal, index) => (
                     <Link
@@ -428,6 +383,56 @@ function SpendingPage() {
           </>
         ) : null}
       </Page>
+
+      <FormSheet
+        open={editingBudget}
+        onClose={() => setEditingBudget(false)}
+        title="Monthly budget"
+        description="We’ll show how much is left as you log meals."
+        action={
+          <>
+            <button
+              type="button"
+              onClick={() => applyBudget(Number(budgetInput) || 0)}
+              disabled={!budgetInput && !budget}
+              className="primary-button press h-14 w-full rounded-full text-[16px] font-semibold text-accent-foreground"
+            >
+              Save budget
+            </button>
+            {budget ? (
+              <button
+                type="button"
+                onClick={() => applyBudget(0)}
+                className="press h-12 w-full rounded-full text-[14.5px] font-semibold text-muted-foreground"
+              >
+                Remove budget
+              </button>
+            ) : null}
+          </>
+        }
+      >
+        <PriceField
+          label="Amount"
+          value={budgetInput}
+          onValueChange={setBudgetInput}
+          placeholder="1.500.000"
+        />
+        <FormSection title="Or pick one">
+          <div className="flex flex-wrap gap-2.5">
+            {BUDGET_PRESETS.map((amount) => (
+              <button
+                key={amount}
+                type="button"
+                className="chip"
+                aria-pressed={Number(budgetInput) === amount}
+                onClick={() => setBudgetInput(String(amount))}
+              >
+                {formatRupiah(amount, true)}
+              </button>
+            ))}
+          </div>
+        </FormSection>
+      </FormSheet>
     </AppShell>
   );
 }

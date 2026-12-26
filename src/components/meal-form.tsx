@@ -180,7 +180,7 @@ export function MealForm({
     .slice(0, 5);
 
   return (
-    <div className="w-full min-w-0 space-y-8">
+    <div className="w-full min-w-0 space-y-10">
       <TextField
         label="What did you eat?"
         value={values.mealName}
@@ -191,16 +191,7 @@ export function MealForm({
       />
 
       <FormSection title="Which meal?">
-        <div
-          className="meal-types"
-          role="radiogroup"
-          aria-label="Meal type"
-          style={
-            {
-              "--at": MEAL_TYPES.findIndex((type) => type.value === values.mealType),
-            } as CSSProperties
-          }
-        >
+        <div className="meal-types" role="radiogroup" aria-label="Meal type">
           {MEAL_TYPES.map(({ value, label }) => {
             const Icon = TYPE_ICONS[value];
             return (
@@ -212,7 +203,7 @@ export function MealForm({
                 aria-checked={values.mealType === value}
                 onClick={() => set("mealType", value)}
               >
-                <Icon className="size-[21px]" strokeWidth={1.6} aria-hidden />
+                <Icon className="size-[19px]" strokeWidth={1.7} aria-hidden />
                 {label}
               </button>
             );
@@ -321,6 +312,19 @@ export function MealForm({
                 placeholder="Dish or drink"
                 autoComplete="off"
                 onValueChange={(name) => updateMenuItem(index, "name", name)}
+                end={
+                  values.menuItems.length > 1 ? (
+                    <button
+                      type="button"
+                      aria-label={`Remove menu item ${index + 1}`}
+                      data-sound="remove"
+                      onClick={() => removeMenuItem(index)}
+                      className="field-button"
+                    >
+                      <X className="size-4" strokeWidth={1.9} />
+                    </button>
+                  ) : null
+                }
               />
               <PriceField
                 label="Price"
@@ -328,17 +332,6 @@ export function MealForm({
                 placeholder="0"
                 onValueChange={(price) => updateMenuItem(index, "price", price)}
               />
-              {values.menuItems.length > 1 ? (
-                <button
-                  type="button"
-                  aria-label={`Remove menu item ${index + 1}`}
-                  data-sound="remove"
-                  onClick={() => removeMenuItem(index)}
-                  className="field-button"
-                >
-                  <X className="size-4" strokeWidth={1.9} />
-                </button>
-              ) : null}
             </div>
           ))}
           <button

@@ -2416,7 +2416,7 @@ html:active-view-transition-type(page-back) {
 /* Related fields, evenly spaced. */
 .field-group {
   display: grid;
-  gap: 20px;
+  gap: 24px;
 }
 
 .field-group[data-columns="true"] {
@@ -2427,17 +2427,11 @@ html:active-view-transition-type(page-back) {
 .menu-row {
   display: flex;
   align-items: end;
-  gap: 10px;
-}
-
-.menu-row > .field-button {
-  width: 32px;
-  height: 54px;
-  margin: 0 -6px 0 -4px;
+  gap: 12px;
 }
 
 .menu-row > .field-wrap + .field-wrap {
-  flex: 0 0 124px;
+  flex: 0 0 128px;
 }
 
 .menu-row .field-label {
@@ -2448,7 +2442,7 @@ html:active-view-transition-type(page-back) {
 
 /* Only the first row needs its labels on screen. */
 .menu-row + .menu-row {
-  margin-top: -8px;
+  margin-top: -12px;
 }
 
 .menu-row + .menu-row .field-label {
@@ -2466,7 +2460,7 @@ html:active-view-transition-type(page-back) {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: -6px;
+  margin-top: -12px;
   border: 1.5px dashed oklch(0.85 0 0);
   border-radius: 16px;
   font-size: 14.5px;
@@ -2481,53 +2475,39 @@ html:active-view-transition-type(page-back) {
   scale: 0.98;
 }
 
-/* Meal type: five white tiles; the dark outline slides to the chosen one. */
+/* Meal type: roomy tiles that wrap; the chosen one gets a dark outline. */
 .meal-types {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
-.meal-types::before {
-  position: absolute;
-  z-index: 1;
-  inset: 0 auto 0 0;
-  width: calc((100% - 32px) / 5);
-  border: 2px solid var(--color-foreground);
-  border-radius: 16px;
-  content: "";
-  pointer-events: none;
-  transform: translateX(calc(var(--at) * (100% + 8px)));
-  transition: transform 420ms cubic-bezier(0.3, 1.25, 0.5, 1);
-}
-
 .meal-types > button {
-  display: grid;
-  justify-items: center;
-  gap: 9px;
-  padding: 16px 0 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding-inline: 14px;
   border-radius: 16px;
   background: var(--color-card);
   box-shadow:
     inset 0 0 0 1px oklch(0.895 0 0),
     0 1px 2px oklch(0.2 0 0 / 0.05);
   color: var(--color-muted-foreground);
-  font-size: 11.5px;
-  letter-spacing: -0.01em;
+  font-size: 14.5px;
   font-weight: 500;
-  transition: color 200ms ease-out;
+  transition:
+    color 200ms ease-out,
+    box-shadow 200ms ease-out,
+    scale 320ms cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 
-.meal-types > button svg {
-  transition: transform 320ms cubic-bezier(0.3, 1.4, 0.5, 1);
-}
-
-.meal-types > button:active svg {
-  transform: scale(0.84);
+.meal-types > button:active {
+  scale: 0.95;
 }
 
 .meal-types > button[aria-checked="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--color-foreground);
   color: var(--color-foreground);
 }
 
@@ -2779,8 +2759,8 @@ html:active-view-transition-type(page-back) {
   position: relative;
   overflow: hidden;
   border-radius: 28px;
-  background: radial-gradient(120% 90% at 50% -20%, #a8451c, transparent 78%) #121417;
-  box-shadow: 0 14px 34px oklch(0.2 0 0 / 0.14);
+  background: #17181b;
+  box-shadow: 0 8px 24px oklch(0.2 0 0 / 0.08);
   color: #fff;
 }
 
@@ -2876,7 +2856,7 @@ html:active-view-transition-type(page-back) {
 
 .streak-hero {
   margin-top: 6px;
-  padding: 30px 12px 22px;
+  padding: 32px 12px 26px;
   text-align: center;
 }
 

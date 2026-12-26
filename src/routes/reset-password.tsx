@@ -48,13 +48,15 @@ function ResetPasswordPage() {
         >
           <ArrowLeft className="size-[19px]" strokeWidth={1.9} />
         </Link>
-        <form onSubmit={submit} className="surface-card mt-12 space-y-6 p-6">
-          <h1 className="font-display text-[28px] font-extrabold tracking-tight">
-            Choose a new password
-          </h1>
-          <p className="text-[15px] leading-relaxed text-muted-foreground">
-            Use at least 8 characters. This reset link can only be used once.
-          </p>
+        <form onSubmit={submit} className="mt-12 space-y-8">
+          <div>
+            <h1 className="font-display text-[22px] font-extrabold tracking-tight">
+              Choose a new password
+            </h1>
+            <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
+              Use at least 8 characters. This reset link can only be used once.
+            </p>
+          </div>
           <FieldGroup>
             <PasswordField
               id="new-password"
@@ -83,7 +85,7 @@ function ResetPasswordPage() {
           <button
             type="submit"
             disabled={busy}
-            className="primary-button press flex h-13 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-accent-foreground disabled:opacity-60"
+            className="primary-button press flex h-14 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-accent-foreground disabled:opacity-60"
           >
             {busy ? <Loader2 className="size-4 animate-spin" /> : null} Update password
           </button>

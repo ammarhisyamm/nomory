@@ -200,7 +200,7 @@ export function PhotoStudio({
           <div>
             <h2
               id="photo-studio-title"
-              className="font-display text-[26px] font-extrabold tracking-tight"
+              className="font-display text-[20px] font-extrabold tracking-tight"
             >
               Crop &amp; style
             </h2>

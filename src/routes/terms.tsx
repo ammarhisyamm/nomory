@@ -23,7 +23,7 @@ function TermsPage() {
       </Link>
       <header className="mt-7">
         <p className="section-label">Nomory</p>
-        <h1 className="mt-1 text-[32px] font-extrabold tracking-tight">Terms of Use</h1>
+        <h1 className="mt-1 text-[24px] font-extrabold tracking-tight">Terms of Use</h1>
         <p className="mt-1 text-[15px] text-muted-foreground">Effective September 13, 2026</p>
       </header>
       <div className="mt-6 space-y-6 text-[14px] leading-6 text-muted-foreground">

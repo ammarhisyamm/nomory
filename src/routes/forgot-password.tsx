@@ -43,13 +43,13 @@ function ForgotPasswordPage() {
         <div className="mt-12 text-center">
           <NomoryLogo className="text-[42px]" withTagline />
         </div>
-        <section className="surface-card mt-8 p-6">
+        <section className="mt-12">
           {sent ? (
             <div className="text-center">
               <span className="mx-auto grid size-14 place-items-center rounded-full bg-accent/10 text-accent">
                 <Mail className="size-6" />
               </span>
-              <h1 className="font-display mt-5 text-[28px] font-extrabold tracking-tight">
+              <h1 className="font-display mt-5 text-[22px] font-extrabold tracking-tight">
                 Check your inbox
               </h1>
               <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
@@ -65,13 +65,13 @@ function ForgotPasswordPage() {
             </div>
           ) : (
             <form onSubmit={submit}>
-              <h1 className="font-display text-[28px] font-extrabold tracking-tight">
+              <h1 className="font-display text-[22px] font-extrabold tracking-tight">
                 Forgot password?
               </h1>
               <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
                 Enter your recovery email and we’ll send a secure reset link.
               </p>
-              <div className="mt-6">
+              <div className="mt-9">
                 <TextField
                   id="recovery-email"
                   type="email"
@@ -86,7 +86,7 @@ function ForgotPasswordPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="primary-button press mt-5 flex h-13 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-accent-foreground disabled:opacity-60"
+                className="primary-button press mt-8 flex h-14 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-accent-foreground disabled:opacity-60"
               >
                 {busy ? <Loader2 className="size-4 animate-spin" /> : null} Send reset link
               </button>

@@ -69,7 +69,7 @@ function SecurityPage() {
   };
   return (
     <SettingsDetail title="Password & security" subtitle="Keep your Nomory account secure.">
-      <form onSubmit={submit} className="surface-card space-y-6 p-5">
+      <form onSubmit={submit} className="space-y-8">
         <FieldGroup>
           <PasswordField
             label="Current password"
@@ -88,15 +88,15 @@ function SecurityPage() {
         <button
           type="submit"
           disabled={saving}
-          className="primary-button press flex h-13 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-accent-foreground disabled:opacity-60"
+          className="primary-button press flex h-14 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-accent-foreground disabled:opacity-60"
         >
           {saving ? <Loader2 className="size-4 animate-spin" /> : null} Save new password
         </button>
       </form>
-      <form onSubmit={saveRecoveryEmail} className="surface-card mt-5 space-y-6 p-5">
+      <form onSubmit={saveRecoveryEmail} className="mt-12 space-y-8 border-t border-border pt-12">
         <div>
-          <h2 className="text-[16px] font-bold">Recovery email</h2>
-          <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
+          <h2 className="text-[17px] font-semibold">Recovery email</h2>
+          <p className="mt-1 text-[14.5px] leading-6 text-muted-foreground">
             Use an email you can access to receive password reset links.
           </p>
         </div>
@@ -121,7 +121,7 @@ function SecurityPage() {
         <button
           type="submit"
           disabled={savingRecovery}
-          className="primary-button press flex h-13 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-accent-foreground disabled:opacity-60"
+          className="primary-button press flex h-14 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-accent-foreground disabled:opacity-60"
         >
           {savingRecovery ? <Loader2 className="size-4 animate-spin" /> : null} Save recovery email
         </button>

@@ -1,8 +1,7 @@
-import { ChevronRight, Plus } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Flame } from "@/components/flame";
 import { RollingNumber } from "@/components/rolling-number";
 import { WeekFlames } from "@/components/week-flames";
-import { requestAddMeal } from "@/lib/add-meal";
 import { toDateKey, type Meal } from "@/lib/meals";
 import { nextStreakGoal } from "@/lib/streak";
 
@@ -15,11 +14,11 @@ export function StreakCard({ meals, streak }: { meals: Meal[]; streak: number })
 
   const summary = (
     <>
-      <Flame lit={lit} className="w-[68px] shrink-0" />
+      <Flame lit={lit} className="w-[62px] shrink-0" />
       <span className="min-w-0 flex-1">
         {lit ? (
           <>
-            <span className="block text-[46px] leading-none font-bold tracking-[-0.045em]">
+            <span className="block text-[40px] leading-none font-bold tracking-[-0.045em]">
               <RollingNumber value={String(streak)} />
             </span>
             <span className="mt-2 block text-[15px] font-semibold">Day streak</span>
@@ -39,7 +38,7 @@ export function StreakCard({ meals, streak }: { meals: Meal[]; streak: number })
   );
 
   return (
-    <section className="streak-panel p-6" aria-label="Daily streak">
+    <section className="streak-panel p-7" aria-label="Daily streak">
       {lit ? (
         <button
           type="button"
@@ -56,20 +55,9 @@ export function StreakCard({ meals, streak }: { meals: Meal[]; streak: number })
         <div className="flex items-center gap-5">{summary}</div>
       )}
 
-      <div className="mt-6 border-t border-white/10 pt-5">
+      <div className="mt-7 border-t border-white/10 pt-6">
         <WeekFlames meals={meals} />
       </div>
-
-      {loggedToday ? null : (
-        <button
-          type="button"
-          onClick={() => requestAddMeal()}
-          className="primary-button press mt-6 flex h-[52px] w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-accent-foreground"
-        >
-          <Plus className="size-[18px]" strokeWidth={2} />
-          Add today’s meal
-        </button>
-      )}
     </section>
   );
 }

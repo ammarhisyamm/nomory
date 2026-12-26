@@ -176,7 +176,7 @@ function AlbumPage() {
             ) : null}
           </div>
           <div
-            className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5"
+            className="no-scrollbar -mx-6 mt-3 flex gap-2 overflow-x-auto px-6"
             role="group"
             aria-label="Show meals from"
           >
@@ -374,7 +374,7 @@ function SharedMealSheet({
           className="size-52"
           rounded="rounded-[36px]"
         />
-        <h2 className="mt-5 font-display text-[26px] font-extrabold leading-tight">
+        <h2 className="mt-5 font-display text-[22px] font-extrabold leading-tight">
           {meal.mealName || "A shared meal"}
         </h2>
         <p className="mt-1 text-[13.5px] text-muted-foreground">
@@ -446,7 +446,7 @@ function MealPicker({
 
   return (
     <BottomSheet label="Add my meals" onClose={onClose}>
-      <h2 className="pr-12 font-display text-[24px] font-extrabold">Add my meals</h2>
+      <h2 className="pr-12 font-display text-[20px] font-extrabold">Add my meals</h2>
       <p className="mt-1 text-[13.5px] text-muted-foreground">
         Everyone in the album will see the photo, name, place, rating and note.
       </p>
@@ -489,7 +489,7 @@ function MealPicker({
           })}
         </div>
       )}
-      <div className="sticky bottom-0 -mx-5 mt-4 bg-background/95 px-5 pt-3 backdrop-blur">
+      <div className="sticky bottom-0 -mx-6 mt-4 bg-background/95 px-6 pt-3 backdrop-blur">
         <button
           type="button"
           disabled={picked.size === 0 || saving}
@@ -556,7 +556,7 @@ function InviteSheet({
 
   return (
     <BottomSheet label="Invite friends" onClose={onClose}>
-      <h2 className="pr-12 font-display text-[24px] font-extrabold">Invite friends</h2>
+      <h2 className="pr-12 font-display text-[20px] font-extrabold">Invite friends</h2>
       <p className="mt-1 text-[13.5px] text-muted-foreground">
         Anyone with this link and a Nomory account can join and see the album’s meals.
       </p>

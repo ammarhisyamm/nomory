@@ -117,7 +117,7 @@ function LoginPage() {
       <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col">
         <div className="mt-8 flex flex-col items-center text-center">
           <NomoryLogo className="text-[44px]" withTagline />
-          <h1 className="font-display mt-6 text-[30px] leading-tight font-extrabold tracking-tight">
+          <h1 className="font-display mt-6 text-[24px] leading-tight font-extrabold tracking-tight">
             {mode === "login" ? "Welcome back!" : "Join Nomory!"}
           </h1>
           <p className="mt-2 text-[15px] text-muted-foreground">
@@ -127,7 +127,7 @@ function LoginPage() {
           </p>
         </div>
 
-        <div className="mt-6">
+        <div className="mt-9">
           <SegmentedTabs
             label="Masuk atau daftar"
             value={mode}
@@ -140,7 +140,7 @@ function LoginPage() {
         </div>
 
         {cloudDown ? (
-          <div className="surface-card mt-4 flex gap-3 p-5 text-left">
+          <div className="surface-card mt-6 flex gap-3 p-5 text-left">
             <TriangleAlert className="size-5 shrink-0 text-accent" strokeWidth={2} />
             <p className="text-[14px] leading-relaxed text-muted-foreground">
               Login username belum tersedia — database cloud belum disiapkan di deployment ini. Coba
@@ -150,7 +150,7 @@ function LoginPage() {
         ) : null}
 
         {signupClosed ? (
-          <div className="surface-card mt-4 flex gap-3 p-5 text-left">
+          <div className="surface-card mt-6 flex gap-3 p-5 text-left">
             <TriangleAlert className="size-5 shrink-0 text-accent" strokeWidth={2} />
             <p className="text-[14px] leading-relaxed text-muted-foreground">
               Pendaftaran akun baru sedang ditutup. Masuk dengan akun yang sudah ada ya.
@@ -158,7 +158,7 @@ function LoginPage() {
           </div>
         ) : null}
 
-        <form onSubmit={submit} className="surface-card mt-4 space-y-5 p-6">
+        <form onSubmit={submit} className="mt-10 space-y-8">
           {mode === "register" ? (
             <FieldGroup columns>
               <TextField
@@ -208,7 +208,7 @@ function LoginPage() {
           </FieldGroup>
 
           {mode === "login" ? (
-            <div className="-mt-1 text-right">
+            <div className="-mt-3 text-right">
               <Link
                 to="/forgot-password"
                 className="text-[13px] font-semibold text-accent underline-offset-4 hover:underline"

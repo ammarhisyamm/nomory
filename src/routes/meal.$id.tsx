@@ -331,7 +331,7 @@ function MealDetailPage() {
             if (isFavorite) setHeartBurst((count) => count + 1);
             else void toggleFavorite();
           }}
-          className="relative -mx-5 grid aspect-[1/1.06] touch-manipulation place-items-center overflow-hidden rounded-b-[40px] bg-muted"
+          className="relative -mx-6 grid aspect-[1/1.06] touch-manipulation place-items-center overflow-hidden rounded-b-[40px] bg-muted"
         >
           <div className="meal-hero grid size-full place-items-center">
             <FoodSticker
@@ -363,7 +363,7 @@ function MealDetailPage() {
         </div>
 
         <header className="stagger-in px-1 pt-9">
-          <h1 className="text-[32px] leading-[1.12] font-medium break-words">
+          <h1 className="text-[25px] leading-[1.12] font-medium break-words">
             {meal.mealName || typeLabel}
           </h1>
           <p className="mt-3 text-[15px] leading-6 text-muted-foreground">

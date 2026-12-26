@@ -109,7 +109,7 @@ function SettingsPage() {
         />
         <SettingsGroup title="General">
           {user?.username ? (
-            <form onSubmit={saveName} className="space-y-5 p-5">
+            <form onSubmit={saveName} className="space-y-6 p-6">
               <TextField
                 id="settings-display-name"
                 label="Display name"
@@ -134,7 +134,7 @@ function SettingsPage() {
             </form>
           ) : null}
           <div
-            className={`flex items-center gap-4 p-5 ${user?.username ? "border-t border-border/60" : ""}`}
+            className={`flex items-center gap-4 p-6 ${user?.username ? "border-t border-border/60" : ""}`}
           >
             <div className="min-w-0 flex-1">
               <p className="truncate text-[16px] font-bold">

@@ -228,16 +228,16 @@ export function PageHeader({
   eyebrow?: ReactNode;
 }) {
   return (
-    <header className="flex min-w-0 items-start justify-between gap-3 pt-8 pb-8">
+    <header className="flex min-w-0 items-start justify-between gap-3 pt-8 pb-10">
       <div className="flex min-w-0 flex-1 items-start gap-4">
         {left ? <div className="shrink-0">{left}</div> : null}
-        <div className="min-w-0 flex-1">
+        <div className={cn("min-w-0 flex-1", left && "pt-2")}>
           {eyebrow}
-          <h1 className="font-display break-words text-[30px] leading-[1.1] font-semibold tracking-tight">
+          <h1 className="font-display break-words text-[22px] leading-7 font-semibold tracking-tight">
             {title}
           </h1>
           {subtitle ? (
-            <p className="mt-2.5 max-w-xl text-[15px] leading-6 text-muted-foreground">
+            <p className="mt-1 max-w-xl text-[14.5px] leading-6 text-muted-foreground">
               {subtitle}
             </p>
           ) : null}
@@ -250,6 +250,6 @@ export function PageHeader({
 
 export function Page({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto w-full min-w-0 max-w-full overflow-x-hidden px-5 pb-16">{children}</div>
+    <div className="mx-auto w-full min-w-0 max-w-full overflow-x-hidden px-6 pb-16">{children}</div>
   );
 }
