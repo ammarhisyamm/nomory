@@ -144,7 +144,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="Primary navigation"
         className="app-nav fixed inset-x-0 bottom-0 z-40 px-5 pb-[max(14px,env(safe-area-inset-bottom))]"
       >
-        <div className="mx-auto flex max-w-[430px] items-center gap-2.5">
+        <div className="mx-auto flex max-w-[430px] items-center gap-2">
           <div className="relative flex min-h-[64px] min-w-0 flex-1 rounded-[32px] border border-border bg-card p-2 shadow-[var(--shadow-card)]">
             <span
               aria-hidden
@@ -231,13 +231,13 @@ export function PageHeader({
     <header className="flex min-w-0 items-start justify-between gap-3 pt-8 pb-8">
       <div className="flex min-w-0 flex-1 items-start gap-4">
         {left ? <div className="shrink-0">{left}</div> : null}
-        <div className="min-w-0 flex-1">
+        <div className={cn("min-w-0 flex-1", left && "pt-2")}>
           {eyebrow}
-          <h1 className="font-display break-words text-[30px] leading-[1.1] font-semibold tracking-tight">
+          <h1 className="font-display break-words text-[22px] leading-7 font-semibold tracking-tight">
             {title}
           </h1>
           {subtitle ? (
-            <p className="mt-2.5 max-w-xl text-[15px] leading-6 text-muted-foreground">
+            <p className="mt-1 max-w-xl text-[14.5px] leading-6 text-muted-foreground">
               {subtitle}
             </p>
           ) : null}
@@ -250,6 +250,6 @@ export function PageHeader({
 
 export function Page({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto w-full min-w-0 max-w-full overflow-x-hidden px-5 pb-16">{children}</div>
+    <div className="mx-auto w-full min-w-0 max-w-full overflow-x-hidden px-6 pb-16">{children}</div>
   );
 }

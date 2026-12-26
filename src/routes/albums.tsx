@@ -5,6 +5,8 @@ import { ArrowLeft, ChevronRight, Loader2, Plus, Users } from "lucide-react";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
 import { FoodSticker } from "@/components/food-sticker";
+import { FormSection, TextField } from "@/components/field";
+import { FormSheet } from "@/components/sheet";
 import { ALBUM_EMOJIS, createAlbumCloud, useAlbums } from "@/lib/albums";
 import { toast } from "@/lib/feedback";
 import { displayImage } from "@/lib/meals";
@@ -65,71 +67,17 @@ function AlbumsPage() {
           }
         />
 
-        <section className="surface-card enter-card p-4">
-          <button
-            type="button"
-            onClick={() => setCreating((open) => !open)}
-            aria-expanded={creating}
-            className="primary-button press flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-bold text-accent-foreground"
-          >
-            <Plus
-              className={cn("size-5 transition-transform duration-300", creating && "rotate-45")}
-              strokeWidth={2.2}
-            />
-            {creating ? "Cancel" : "New album"}
-          </button>
-          <div className="note-reveal" data-open={creating}>
-            <div>
-              <div className="space-y-3 pt-4">
-                <label className="block">
-                  <span className="mb-1.5 block text-[13px] font-semibold text-muted-foreground">
-                    Album name
-                  </span>
-                  <input
-                    value={name}
-                    maxLength={60}
-                    onChange={(event) => setName(event.target.value)}
-                    placeholder="Kulineran bareng, Date nights, Family dinners…"
-                    className="input-soft block h-12 w-full px-4 text-[15px]"
-                  />
-                </label>
-                <div>
-                  <p className="mb-1.5 text-[13px] font-semibold text-muted-foreground">Cover</p>
-                  <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Album emoji">
-                    {ALBUM_EMOJIS.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        role="radio"
-                        aria-checked={emoji === option}
-                        onClick={() => setEmoji(option)}
-                        className={cn(
-                          "press grid size-11 place-items-center rounded-[14px] text-[22px] transition-all duration-200",
-                          emoji === option
-                            ? "scale-110 bg-accent-soft ring-2 ring-accent"
-                            : "bg-muted",
-                        )}
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={create}
-                  disabled={!name.trim() || saving}
-                  className="press flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground text-[15px] font-bold text-background disabled:opacity-40"
-                >
-                  {saving ? <Loader2 className="size-4 animate-spin" /> : null}
-                  Create album
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
+        <button
+          type="button"
+          onClick={() => setCreating(true)}
+          aria-haspopup="dialog"
+          className="primary-button press flex h-14 w-full items-center justify-center gap-2 rounded-full text-[16px] font-semibold text-accent-foreground"
+        >
+          <Plus className="size-5" strokeWidth={2} />
+          New album
+        </button>
 
-        <div className="mt-5" aria-live="polite">
+        <div className="mt-8" aria-live="polite">
           {isLoading ? (
             <div className="grid place-items-center py-10">
               <Loader2 className="size-6 animate-spin text-accent" />
@@ -178,7 +126,7 @@ function AlbumsPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[16px] font-bold">{album.name}</p>
-                    <p className="mt-1 flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                    <p className="mt-1 flex items-center gap-2 text-[13px] text-muted-foreground">
                       <Users className="size-3.5" strokeWidth={2} />
                       {album.memberCount} {album.memberCount === 1 ? "member" : "members"} ·{" "}
                       {album.mealCount} {album.mealCount === 1 ? "meal" : "meals"}
@@ -191,6 +139,55 @@ function AlbumsPage() {
           </ul>
         </div>
       </Page>
+
+      <FormSheet
+        open={creating}
+        onClose={() => setCreating(false)}
+        title="New album"
+        description="You can invite friends right after."
+        action={
+          <button
+            type="button"
+            onClick={create}
+            disabled={!name.trim() || saving}
+            className="primary-button press flex h-14 w-full items-center justify-center gap-2 rounded-full text-[16px] font-semibold text-accent-foreground"
+          >
+            {saving ? <Loader2 className="size-4 animate-spin" /> : null}
+            Create album
+          </button>
+        }
+      >
+        <TextField
+          label="Album name"
+          value={name}
+          maxLength={60}
+          onValueChange={setName}
+          placeholder="Kulineran bareng, Date nights…"
+          autoComplete="off"
+          clearable
+        />
+        <FormSection title="Cover">
+          <div className="flex flex-wrap gap-3" role="radiogroup" aria-label="Album emoji">
+            {ALBUM_EMOJIS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                role="radio"
+                aria-checked={emoji === option}
+                onClick={() => setEmoji(option)}
+                className={cn(
+                  "press grid size-12 place-items-center rounded-[14px] text-[22px] transition-all duration-200",
+                  emoji === option
+                    ? "scale-110 bg-card ring-2 ring-foreground"
+                    : "bg-card shadow-[var(--shadow-pill)]",
+                )}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </FormSection>
+      </FormSheet>
     </AppShell>
   );
 }

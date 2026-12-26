@@ -169,14 +169,14 @@ function AlbumPage() {
               <button
                 type="button"
                 onClick={() => setInviteOpen(true)}
-                className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-foreground px-4 text-[13.5px] font-bold text-background"
+                className="ink-button press inline-flex h-10 items-center gap-2 rounded-[13px] px-4 text-[13.5px] font-bold"
               >
                 <Share2 className="size-4" /> Invite
               </button>
             ) : null}
           </div>
           <div
-            className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5"
+            className="no-scrollbar -mx-6 mt-3 flex gap-2 overflow-x-auto px-6"
             role="group"
             aria-label="Show meals from"
           >
@@ -221,7 +221,7 @@ function AlbumPage() {
             />
           </div>
         ) : (
-          <div className="stagger-in mt-5 grid grid-cols-3 gap-2.5" key={filter ?? "all"}>
+          <div className="stagger-in mt-5 grid grid-cols-3 gap-2" key={filter ?? "all"}>
             {visibleMeals.map((meal, index) => (
               <button
                 key={meal.id}
@@ -374,7 +374,7 @@ function SharedMealSheet({
           className="size-52"
           rounded="rounded-[36px]"
         />
-        <h2 className="mt-5 font-display text-[26px] font-extrabold leading-tight">
+        <h2 className="mt-5 font-display text-[22px] font-extrabold leading-tight">
           {meal.mealName || "A shared meal"}
         </h2>
         <p className="mt-1 text-[13.5px] text-muted-foreground">
@@ -382,18 +382,19 @@ function SharedMealSheet({
           {formatDateLabel(meal.mealDate, { day: "numeric", month: "short", year: "numeric" })}
         </p>
         {meal.rating ? (
-          <div className="mt-2 flex gap-0.5 text-foreground" aria-label={`${meal.rating} out of 5`}>
+          <div className="mt-2 flex gap-1 text-accent" aria-label={`${meal.rating} out of 5`}>
             {Array.from({ length: 5 }, (_, index) => (
               <Star
                 key={index}
-                className="size-4"
-                fill={index < meal.rating ? "currentColor" : "none"}
+                className={cn("size-4", index >= meal.rating && "text-border")}
+                fill="currentColor"
+                strokeLinejoin="round"
               />
             ))}
           </div>
         ) : null}
         {meal.location ? (
-          <p className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold">
+          <p className="mt-3 inline-flex items-center gap-2 text-[14px] font-semibold">
             <MapPin className="size-4" /> {meal.location}
           </p>
         ) : null}
@@ -446,7 +447,7 @@ function MealPicker({
 
   return (
     <BottomSheet label="Add my meals" onClose={onClose}>
-      <h2 className="pr-12 font-display text-[24px] font-extrabold">Add my meals</h2>
+      <h2 className="pr-12 font-display text-[20px] font-extrabold">Add my meals</h2>
       <p className="mt-1 text-[13.5px] text-muted-foreground">
         Everyone in the album will see the photo, name, place, rating and note.
       </p>
@@ -455,7 +456,7 @@ function MealPicker({
           All your meals are already in this album.
         </p>
       ) : (
-        <div className="mt-4 grid grid-cols-3 gap-2.5">
+        <div className="mt-4 grid grid-cols-3 gap-2">
           {available.map((meal) => {
             const on = picked.has(meal.id);
             return (
@@ -489,7 +490,7 @@ function MealPicker({
           })}
         </div>
       )}
-      <div className="sticky bottom-0 -mx-5 mt-4 bg-background/95 px-5 pt-3 backdrop-blur">
+      <div className="sticky bottom-0 -mx-6 mt-4 bg-background/95 px-6 pt-3 backdrop-blur">
         <button
           type="button"
           disabled={picked.size === 0 || saving}
@@ -556,7 +557,7 @@ function InviteSheet({
 
   return (
     <BottomSheet label="Invite friends" onClose={onClose}>
-      <h2 className="pr-12 font-display text-[24px] font-extrabold">Invite friends</h2>
+      <h2 className="pr-12 font-display text-[20px] font-extrabold">Invite friends</h2>
       <p className="mt-1 text-[13.5px] text-muted-foreground">
         Anyone with this link and a Nomory account can join and see the album’s meals.
       </p>
@@ -566,7 +567,7 @@ function InviteSheet({
           type="button"
           onClick={copy}
           className={cn(
-            "press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold",
+            "press inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[13px] font-bold",
             copied ? "bg-foreground text-background" : "bg-muted",
           )}
         >
@@ -629,7 +630,7 @@ function InviteSheet({
                     );
                   }
                 }}
-                className="press inline-flex h-9 items-center gap-1.5 rounded-full bg-muted px-3 text-[12.5px] font-bold text-muted-foreground"
+                className="press inline-flex h-9 items-center gap-2 rounded-full bg-muted px-3 text-[12.5px] font-bold text-muted-foreground"
               >
                 <UserMinus className="size-3.5" /> Remove
               </button>

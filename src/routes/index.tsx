@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import { AppShell, Page } from "@/components/app-shell";
 import { NomoryLogo, NomoryMark } from "@/components/nomory-logo";
-import { StreakScrubber } from "@/components/streak-scrubber";
+import { StreakCard } from "@/components/streak-card";
 import { MealDeck } from "@/components/meal-deck";
 import { EmptyState } from "@/components/empty-state";
 import { PageLoadingState } from "@/components/loading-state";
@@ -85,7 +85,7 @@ function TodayPage() {
     <AppShell>
       <Page>
         <header className="flex items-start justify-between gap-4 pt-12 pb-10">
-          <h1 className="min-w-0 text-[32px] leading-[1.12] font-medium break-words">
+          <h1 className="min-w-0 text-[26px] leading-[1.12] font-medium break-words">
             <span className="block text-[oklch(0.66_0_0)]">{greeting}</span>
             {displayName}
           </h1>
@@ -110,7 +110,7 @@ function TodayPage() {
         </header>
         <section>
           <div className="mb-5 flex items-baseline justify-between">
-            <h2 className="text-[21px] font-semibold">Today</h2>
+            <h2 className="text-[18px] font-semibold">Today</h2>
             {todayMeals.length > 0 ? (
               <p className="text-[14px] text-subtle">
                 {todayMeals.length} {todayMeals.length === 1 ? "meal" : "meals"}
@@ -132,8 +132,8 @@ function TodayPage() {
             ) : null}
           </div>
         </section>
-        <div className="mt-12 space-y-4">
-          <StreakScrubber meals={meals} streak={streak} />
+        <div className="mt-8 space-y-4">
+          <StreakCard meals={meals} streak={streak} />
           {recapTeaser ? (
             <RecapTeaser label={recapTeaser.label} count={recapTeaser.totalMeals} />
           ) : null}
@@ -160,7 +160,7 @@ function PublicNomoryHome() {
           <NomoryLogo className="text-[32px]" />
           <div className="mt-16">
             <NomoryMark className="size-24 text-[76px]" />
-            <h1 className="mt-7 font-display text-[38px] leading-[1.04] font-extrabold tracking-tight">
+            <h1 className="mt-7 font-display text-[32px] leading-[1.04] font-extrabold tracking-tight">
               Your meals, remembered.
             </h1>
             <p className="mt-4 max-w-sm text-[18px] leading-7 text-muted-foreground">
@@ -214,8 +214,8 @@ function OnThisDayCard({ memory }: { memory: OnThisDayMemory }) {
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-[13.5px] text-subtle">On this day</p>
-        <p className="mt-0.5 text-[16px] font-semibold">{memory.label}</p>
-        <p className="mt-0.5 truncate text-[13.5px] text-muted-foreground">
+        <p className="mt-1 text-[16px] font-semibold">{memory.label}</p>
+        <p className="mt-1 truncate text-[13.5px] text-muted-foreground">
           {names || `${memory.meals.length} ${memory.meals.length === 1 ? "meal" : "meals"} saved`}
           {" · "}
           {formatDateLabel(memory.date, { month: "short", day: "numeric", year: "numeric" })}
@@ -234,8 +234,8 @@ function RecapTeaser({ label, count }: { label: string; count: number }) {
     >
       <span className="relative min-w-0 flex-1">
         <span className="block text-[13.5px] text-muted-foreground">Your recap is ready</span>
-        <span className="mt-0.5 block truncate text-[16px] font-semibold">{label} in food</span>
-        <span className="mt-0.5 block text-[13px] text-muted-foreground">{count} memories</span>
+        <span className="mt-1 block truncate text-[16px] font-semibold">{label} in food</span>
+        <span className="mt-1 block text-[13px] text-muted-foreground">{count} memories</span>
       </span>
       <OpenPill />
     </Link>
@@ -250,7 +250,7 @@ function WishlistTeaser() {
     <Link to="/wishlist" className="surface-card press flex items-center gap-4 p-6">
       <span className="min-w-0 flex-1">
         <span className="block text-[13.5px] text-subtle">Want to try</span>
-        <span className="mt-0.5 block text-[15.5px] leading-snug font-semibold">
+        <span className="mt-1 block text-[15.5px] leading-snug font-semibold">
           {waiting.length > 0
             ? `${waiting.length} ${waiting.length === 1 ? "spot" : "spots"} saved from your feed`
             : "Save food from your feed"}
@@ -263,7 +263,7 @@ function WishlistTeaser() {
 
 function OpenPill() {
   return (
-    <span className="relative shrink-0 rounded-full bg-foreground px-4.5 py-2 text-[13px] font-medium text-background">
+    <span className="ink-button relative shrink-0 rounded-[13px] px-4.5 py-2.5 text-[13.5px] font-medium">
       Open
     </span>
   );

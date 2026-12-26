@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const EXIT_MS = 260;
@@ -171,11 +172,55 @@ export function Sheet({
           <span />
         </div>
         {/* Starts below the rounded corners, so scrolling content never has to be clipped by them. */}
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           {open ? children : lastChildren.current}
         </div>
       </section>
     </div>
+  );
+}
+
+/** A sheet for filling something in: title, fields with room between them, one main action. */
+export function FormSheet({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  action,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  description?: string;
+  children: ReactNode;
+  /** The button, or buttons, at the end. */
+  action: ReactNode;
+}) {
+  const titleId = useId();
+  return (
+    <Sheet open={open} onClose={onClose} labelledBy={titleId}>
+      <header className="flex items-start justify-between gap-4 pt-3">
+        <div className="min-w-0">
+          <h2 id={titleId} className="text-[20px] leading-7 font-semibold">
+            {title}
+          </h2>
+          {description ? (
+            <p className="mt-1 text-[14.5px] leading-6 text-muted-foreground">{description}</p>
+          ) : null}
+        </div>
+        <button
+          type="button"
+          aria-label="Close"
+          onClick={onClose}
+          className="press -mt-2 -mr-2 grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground"
+        >
+          <X className="size-5" strokeWidth={1.8} />
+        </button>
+      </header>
+      <div className="mt-6 space-y-6">{children}</div>
+      <div className="mt-8 space-y-2 pb-1">{action}</div>
+    </Sheet>
   );
 }
 
@@ -226,7 +271,7 @@ export function ConfirmSheet({
       >
         {description}
       </p>
-      <div className="mt-7 grid gap-2.5">
+      <div className="mt-7 grid gap-2">
         <button
           type="button"
           onClick={confirm}

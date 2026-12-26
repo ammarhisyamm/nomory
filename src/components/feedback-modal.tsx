@@ -64,7 +64,7 @@ export function FeedbackModal() {
             onMouseEnter={() => setHeld(true)}
             onMouseLeave={() => setHeld(false)}
           >
-            <StatusIcon kind={toast.kind} className="size-7" />
+            <StatusIcon kind={toast.kind} className="size-9" />
             <div className="min-w-0 flex-1">
               <p className="text-[14.5px] font-semibold">{toast.title}</p>
               <p className="text-[13px] leading-[1.35] text-muted-foreground">{toast.message}</p>
@@ -108,7 +108,7 @@ export function FeedbackModal() {
               type="button"
               data-autofocus
               onClick={() => setProblem(null)}
-              className="press mt-7 h-14 w-full rounded-full bg-foreground px-6 text-[15px] font-semibold text-background"
+              className="ink-button press mt-7 h-14 w-full rounded-[18px] px-6 text-[16px] font-semibold"
             >
               Okay
             </button>

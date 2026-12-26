@@ -13,6 +13,8 @@ import {
   type Meal,
   type MealType,
 } from "@/lib/meals";
+import { DateField, FieldGroup, PriceField, FormSection } from "@/components/field";
+import { FormSheet } from "@/components/sheet";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/search")({
@@ -153,8 +155,8 @@ function SearchPage() {
         <label htmlFor="meal-search" className="sr-only">
           Search meals
         </label>
-        <div className="surface-card flex h-14 items-center gap-3 px-5 transition-colors focus-within:border-accent">
-          <SearchIcon className="size-[19px] text-subtle" strokeWidth={1.9} />
+        <div className="field search-field">
+          <SearchIcon className="field-icon size-5" strokeWidth={1.8} />
           <input
             id="meal-search"
             autoFocus
@@ -162,29 +164,30 @@ function SearchPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ramen, coffee, homemade…"
             data-bare
-            className="h-full w-full bg-transparent text-[15px] placeholder:text-subtle"
+            className="h-full w-full !bg-transparent text-[16px] placeholder:text-subtle"
           />
           {query ? (
             <button
               type="button"
+              aria-label="Clear search"
               onClick={() => setQuery("")}
-              className="press pop-in rounded-full px-3 py-2 text-[13px] font-semibold text-muted-foreground"
+              className="field-button pop-in"
             >
-              Clear
+              <X className="size-[18px]" strokeWidth={1.9} />
             </button>
           ) : null}
         </div>
 
         <div
-          className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1"
+          className="no-scrollbar -mx-6 mt-4 flex gap-2 overflow-x-auto px-6 pb-1"
           role="group"
           aria-label="Quick filters"
         >
           <button
             type="button"
             className="chip"
-            aria-pressed={moreOpen || filterCount > 0}
-            onClick={() => setMoreOpen((open) => !open)}
+            aria-pressed={filterCount > 0}
+            onClick={() => setMoreOpen(true)}
           >
             <SlidersHorizontal className="size-4" strokeWidth={2} />
             Filters{filterCount ? ` · ${filterCount}` : ""}
@@ -228,116 +231,7 @@ function SearchPage() {
           ))}
         </div>
 
-        <div className="note-reveal" data-open={moreOpen}>
-          <div>
-            <section className="surface-card mt-3 space-y-4 p-4" aria-label="More filters">
-              <div>
-                <p className="mb-2 text-[13px] font-semibold text-muted-foreground">Sort by</p>
-                <div className="flex flex-wrap gap-2">
-                  {SORTS.map((sort) => (
-                    <button
-                      key={sort.value}
-                      type="button"
-                      className="chip"
-                      aria-pressed={filters.sort === sort.value}
-                      onClick={() => set("sort", sort.value)}
-                    >
-                      {sort.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="mb-2 text-[13px] font-semibold text-muted-foreground">
-                  Minimum rating
-                </p>
-                <div className="flex gap-1" role="radiogroup" aria-label="Minimum rating">
-                  {[1, 2, 3, 4, 5].map((value) => (
-                    <button
-                      key={value}
-                      type="button"
-                      role="radio"
-                      aria-checked={filters.minRating === value}
-                      aria-label={`${value} stars and up`}
-                      onClick={() => set("minRating", filters.minRating === value ? 0 : value)}
-                      className="press grid size-10 place-items-center rounded-full text-foreground"
-                    >
-                      <Star
-                        className={cn(
-                          "size-6 transition-transform duration-200",
-                          value <= filters.minRating && "scale-110",
-                        )}
-                        fill={value <= filters.minRating ? "currentColor" : "none"}
-                        strokeWidth={1.8}
-                      />
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <label className="block min-w-0">
-                  <span className="mb-1.5 block text-[13px] font-semibold text-muted-foreground">
-                    From
-                  </span>
-                  <input
-                    type="date"
-                    value={filters.from}
-                    max={filters.to || undefined}
-                    onChange={(e) => set("from", e.target.value)}
-                    className="input-soft block h-12 w-full min-w-0 px-3 text-[14px]"
-                  />
-                </label>
-                <label className="block min-w-0">
-                  <span className="mb-1.5 block text-[13px] font-semibold text-muted-foreground">
-                    To
-                  </span>
-                  <input
-                    type="date"
-                    value={filters.to}
-                    min={filters.from || undefined}
-                    onChange={(e) => set("to", e.target.value)}
-                    className="input-soft block h-12 w-full min-w-0 px-3 text-[14px]"
-                  />
-                </label>
-                <label className="block min-w-0">
-                  <span className="mb-1.5 block text-[13px] font-semibold text-muted-foreground">
-                    Min price (Rp)
-                  </span>
-                  <input
-                    inputMode="numeric"
-                    value={filters.minPrice}
-                    onChange={(e) => set("minPrice", e.target.value.replace(/\D/g, ""))}
-                    placeholder="0"
-                    className="input-soft block h-12 w-full min-w-0 px-3 text-[14px]"
-                  />
-                </label>
-                <label className="block min-w-0">
-                  <span className="mb-1.5 block text-[13px] font-semibold text-muted-foreground">
-                    Max price (Rp)
-                  </span>
-                  <input
-                    inputMode="numeric"
-                    value={filters.maxPrice}
-                    onChange={(e) => set("maxPrice", e.target.value.replace(/\D/g, ""))}
-                    placeholder="Any"
-                    className="input-soft block h-12 w-full min-w-0 px-3 text-[14px]"
-                  />
-                </label>
-              </div>
-              {filterCount > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => setFilters({ ...EMPTY_FILTERS, sort: filters.sort })}
-                  className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-[13px] font-bold text-muted-foreground"
-                >
-                  <X className="size-4" /> Reset filters
-                </button>
-              ) : null}
-            </section>
-          </div>
-        </div>
-
-        <div className="mt-6 space-y-3" aria-live="polite">
+        <div className="mt-8 space-y-3" aria-live="polite">
           {!searching ? (
             <EmptyState
               kind="search"
@@ -381,7 +275,7 @@ function SearchPage() {
                   rounded="rounded-[18px]"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1.5 truncate text-[16px] font-bold">
+                  <p className="flex items-center gap-2 truncate text-[16px] font-bold">
                     <span className="truncate">{meal.mealName || "Saved meal"}</span>
                     {meal.favorite ? (
                       <Heart
@@ -407,6 +301,98 @@ function SearchPage() {
           </div>
         </div>
       </Page>
+
+      <FormSheet
+        open={moreOpen}
+        onClose={() => setMoreOpen(false)}
+        title="Filters"
+        action={
+          <>
+            <button
+              type="button"
+              onClick={() => setMoreOpen(false)}
+              className="primary-button press h-14 w-full rounded-full text-[16px] font-semibold text-accent-foreground"
+            >
+              {filterCount > 0
+                ? `Show ${results.length} ${results.length === 1 ? "memory" : "memories"}`
+                : "Done"}
+            </button>
+            {filterCount > 0 ? (
+              <button
+                type="button"
+                onClick={() => setFilters({ ...EMPTY_FILTERS, sort: filters.sort })}
+                className="press h-12 w-full rounded-full text-[14.5px] font-semibold text-muted-foreground"
+              >
+                Reset filters
+              </button>
+            ) : null}
+          </>
+        }
+      >
+        <FormSection title="Sort by">
+          <div className="flex flex-wrap gap-2">
+            {SORTS.map((sort) => (
+              <button
+                key={sort.value}
+                type="button"
+                className="chip"
+                aria-pressed={filters.sort === sort.value}
+                onClick={() => set("sort", sort.value)}
+              >
+                {sort.label}
+              </button>
+            ))}
+          </div>
+        </FormSection>
+        <FormSection title="Minimum rating">
+          <div className="star-input" role="radiogroup" aria-label="Minimum rating">
+            {[1, 2, 3, 4, 5].map((value) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={filters.minRating === value}
+                aria-label={`${value} stars and up`}
+                onClick={() => set("minRating", filters.minRating === value ? 0 : value)}
+                data-on={value <= filters.minRating}
+                style={{ "--i": value } as CSSProperties}
+              >
+                <Star fill="currentColor" strokeWidth={1.5} strokeLinejoin="round" />
+              </button>
+            ))}
+          </div>
+        </FormSection>
+        <FieldGroup>
+          <DateField
+            label="From"
+            value={filters.from}
+            max={filters.to || undefined}
+            placeholder="Any day"
+            onValueChange={(from) => set("from", from)}
+          />
+          <DateField
+            label="To"
+            value={filters.to}
+            min={filters.from || undefined}
+            placeholder="Any day"
+            onValueChange={(to) => set("to", to)}
+          />
+        </FieldGroup>
+        <FieldGroup>
+          <PriceField
+            label="Lowest price"
+            value={filters.minPrice}
+            placeholder="0"
+            onValueChange={(price) => set("minPrice", price)}
+          />
+          <PriceField
+            label="Highest price"
+            value={filters.maxPrice}
+            placeholder="Any"
+            onValueChange={(price) => set("maxPrice", price)}
+          />
+        </FieldGroup>
+      </FormSheet>
     </AppShell>
   );
 }

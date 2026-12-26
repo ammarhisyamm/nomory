@@ -66,7 +66,7 @@ function JoinPage() {
           ) : !signedIn ? (
             <div className="enter-card">
               <NomoryMark className="float-soft mx-auto size-24 text-[76px]" />
-              <h1 className="mt-6 font-display text-[30px] leading-tight font-extrabold">
+              <h1 className="mt-6 font-display text-[24px] leading-tight font-extrabold">
                 You’re invited to a shared food album
               </h1>
               <p className="mt-3 text-[16px] text-muted-foreground">
@@ -82,7 +82,7 @@ function JoinPage() {
           ) : !preview ? (
             <div className="enter-card">
               <p className="text-[48px]">🥲</p>
-              <h1 className="mt-4 font-display text-[28px] font-extrabold">
+              <h1 className="mt-4 font-display text-[24px] font-extrabold">
                 This invite link doesn’t work
               </h1>
               <p className="mt-2 text-[15px] text-muted-foreground">
@@ -103,10 +103,10 @@ function JoinPage() {
               <p className="mt-6 text-[13px] font-bold tracking-[0.14em] text-accent uppercase">
                 {preview.ownerName} invited you
               </p>
-              <h1 className="mt-1 font-display text-[32px] leading-tight font-extrabold break-words">
+              <h1 className="mt-1 font-display text-[24px] leading-tight font-extrabold break-words">
                 {preview.name}
               </h1>
-              <p className="mt-2 inline-flex items-center gap-1.5 text-[14px] text-muted-foreground">
+              <p className="mt-2 inline-flex items-center gap-2 text-[14px] text-muted-foreground">
                 <Users className="size-4" /> {preview.memberCount}{" "}
                 {preview.memberCount === 1 ? "member" : "members"}
               </p>

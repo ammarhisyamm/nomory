@@ -8,6 +8,7 @@ import {
 } from "react";
 import { Check, Loader2, Minus, Plus, RotateCcw, X } from "lucide-react";
 import { FoodSticker } from "@/components/food-sticker";
+import { RangeSlider } from "@/components/field";
 import { cropToSticker, loadEditableImage } from "@/lib/image";
 import { STICKER_SHAPES, type StickerShape } from "@/lib/meals";
 import { cn } from "@/lib/utils";
@@ -199,7 +200,7 @@ export function PhotoStudio({
           <div>
             <h2
               id="photo-studio-title"
-              className="font-display text-[26px] font-extrabold tracking-tight"
+              className="font-display text-[20px] font-extrabold tracking-tight"
             >
               Crop &amp; style
             </h2>
@@ -275,15 +276,13 @@ export function PhotoStudio({
             >
               <Minus className="size-4" />
             </button>
-            <input
-              type="range"
+            <RangeSlider
+              label="Zoom"
               min={MIN_ZOOM}
               max={MAX_ZOOM}
               step={0.01}
               value={zoom}
-              onChange={(event) => applyZoom(Number(event.target.value))}
-              aria-label="Zoom"
-              className="h-2 w-full cursor-pointer accent-[var(--color-accent)]"
+              onValueChange={applyZoom}
             />
             <button
               type="button"
@@ -310,7 +309,7 @@ export function PhotoStudio({
               aria-checked={shape === option.value}
               onClick={() => setShape(option.value)}
               className={cn(
-                "press flex shrink-0 flex-col items-center gap-1.5 rounded-[20px] border-2 p-2 transition-all duration-200",
+                "press flex shrink-0 flex-col items-center gap-2 rounded-[20px] border-2 p-2 transition-all duration-200",
                 shape === option.value
                   ? "-translate-y-0.5 border-accent bg-accent-soft"
                   : "border-transparent bg-card",

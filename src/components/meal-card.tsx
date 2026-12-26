@@ -47,7 +47,7 @@ export function MealCard({ meal }: { meal: Meal }) {
           </span>
         </div>
         {meal.location ? (
-          <p className="mt-3 flex min-w-0 items-center gap-1.5 truncate text-[12.5px] text-subtle">
+          <p className="mt-3 flex min-w-0 items-center gap-2 truncate text-[12.5px] text-subtle">
             <MapPin className="size-3.5 shrink-0" strokeWidth={1.9} />
             <span className="truncate">{meal.location}</span>
           </p>

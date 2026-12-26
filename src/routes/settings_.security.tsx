@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { SettingsDetail } from "@/components/settings-detail";
+import { FieldGroup, PasswordField, TextField } from "@/components/field";
 import { toast } from "@/lib/feedback";
 import { changePassword } from "@/lib/password-auth";
 import { setRecoveryEmail } from "@/lib/password-recovery";
@@ -68,69 +69,59 @@ function SecurityPage() {
   };
   return (
     <SettingsDetail title="Password & security" subtitle="Keep your Nomory account secure.">
-      <form onSubmit={submit} className="surface-card space-y-4 p-5">
-        <label className="block text-[14px] font-semibold">
-          Current password
-          <input
-            type="password"
+      <form onSubmit={submit} className="space-y-6">
+        <FieldGroup>
+          <PasswordField
+            label="Current password"
             value={current}
-            onChange={(e) => setCurrent(e.target.value)}
+            onValueChange={setCurrent}
             autoComplete="current-password"
-            className="input-soft mt-2 h-13 px-4 font-normal"
           />
-        </label>
-        <label className="block text-[14px] font-semibold">
-          New password
-          <input
-            type="password"
+          <PasswordField
+            label="New password"
             value={next}
-            onChange={(e) => setNext(e.target.value)}
+            onValueChange={setNext}
             autoComplete="new-password"
-            className="input-soft mt-2 h-13 px-4 font-normal"
+            minLength={8}
           />
-        </label>
+        </FieldGroup>
         <button
           type="submit"
           disabled={saving}
-          className="primary-button press flex h-13 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-accent-foreground disabled:opacity-60"
+          className="primary-button press flex h-14 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-accent-foreground disabled:opacity-60"
         >
           {saving ? <Loader2 className="size-4 animate-spin" /> : null} Save new password
         </button>
       </form>
-      <form onSubmit={saveRecoveryEmail} className="surface-card mt-5 space-y-4 p-5">
+      <form onSubmit={saveRecoveryEmail} className="mt-8 space-y-6 border-t border-border pt-8">
         <div>
-          <h2 className="text-[16px] font-bold">Recovery email</h2>
-          <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
+          <h2 className="text-[17px] font-semibold">Recovery email</h2>
+          <p className="mt-1 text-[14.5px] leading-6 text-muted-foreground">
             Use an email you can access to receive password reset links.
           </p>
         </div>
-        <label className="block text-[14px] font-semibold" htmlFor="recovery-email">
-          Email address
-          <input
+        <FieldGroup>
+          <TextField
             id="recovery-email"
             type="email"
+            label="Email address"
             value={recoveryEmail}
-            onChange={(e) => setRecoveryEmailValue(e.target.value)}
+            onValueChange={setRecoveryEmailValue}
             autoComplete="email"
             placeholder="you@example.com"
-            className="input-soft mt-2 h-13 w-full px-4 font-normal"
           />
-        </label>
-        <label className="block text-[14px] font-semibold" htmlFor="recovery-current-password">
-          Current password
-          <input
+          <PasswordField
             id="recovery-current-password"
-            type="password"
+            label="Current password"
             value={recoveryCurrent}
-            onChange={(e) => setRecoveryCurrent(e.target.value)}
+            onValueChange={setRecoveryCurrent}
             autoComplete="current-password"
-            className="input-soft mt-2 h-13 w-full px-4 font-normal"
           />
-        </label>
+        </FieldGroup>
         <button
           type="submit"
           disabled={savingRecovery}
-          className="primary-button press flex h-13 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-accent-foreground disabled:opacity-60"
+          className="primary-button press flex h-14 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-accent-foreground disabled:opacity-60"
         >
           {savingRecovery ? <Loader2 className="size-4 animate-spin" /> : null} Save recovery email
         </button>

@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type CSSProperties } from "react";
 import { Clock3, MapPin } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { TextField } from "@/components/field";
 import { cn } from "@/lib/utils";
 import { getAuthStatus } from "@/lib/auth";
 import { completeGoogleUsername } from "@/lib/auth";
@@ -163,29 +164,27 @@ function Onboarding() {
           <form onSubmit={saveUsername} className="flex flex-1 flex-col justify-center">
             <NomoryLogo className="text-[35px]" />
             <p className="section-label mt-12">Make it yours</p>
-            <h1 className="font-display mt-2 text-[32px] leading-[1.06] font-semibold tracking-tight">
+            <h1 className="font-display mt-2 text-[26px] leading-[1.15] font-semibold tracking-tight">
               Choose a username.
             </h1>
             <p className="mt-4 text-[16px] leading-[1.5] text-muted-foreground">
               This is how your diary will appear across your devices.
             </p>
-            <label className="mt-8 block text-[14px] font-semibold">
-              Username
-              <input
+            <div className="mt-8">
+              <TextField
+                label="Username"
+                prefix="@"
                 value={username}
-                onChange={(event) => setUsername(event.target.value)}
+                onValueChange={setUsername}
                 placeholder="your_nomory"
                 autoComplete="username"
                 autoCapitalize="none"
                 autoCorrect="off"
                 spellCheck={false}
                 maxLength={20}
-                className="input-soft mt-2 h-13 px-4 font-normal"
+                error={usernameError}
               />
-            </label>
-            {usernameError ? (
-              <p className="mt-3 text-[13px] font-medium text-destructive">{usernameError}</p>
-            ) : null}
+            </div>
             <button
               type="submit"
               disabled={!username.trim() || savingUsername}
@@ -207,10 +206,10 @@ function Onboarding() {
               <div className="onboarding-illustration relative mt-6 grid min-h-[300px] w-full place-items-center">
                 <StepVisual visual={step.visual} />
               </div>
-              <span className="onboarding-copy mt-4 inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-[12.5px] font-medium text-muted-foreground shadow-[var(--shadow-pill)]">
+              <span className="onboarding-copy mt-4 inline-flex items-center gap-2 rounded-full bg-card px-3 py-1.5 text-[12.5px] font-medium text-muted-foreground shadow-[var(--shadow-pill)]">
                 {index + 1} of {steps.length} · {step.pill}
               </span>
-              <h1 className="onboarding-copy font-display mt-4 text-balance text-[31px] leading-[1.08] font-semibold tracking-tight">
+              <h1 className="onboarding-copy font-display mt-4 text-balance text-[26px] leading-[1.15] font-semibold tracking-tight">
                 {step.title}
               </h1>
               <p className="onboarding-copy mt-3 max-w-[22rem] text-[15.5px] leading-[1.5] text-muted-foreground">

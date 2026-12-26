@@ -67,7 +67,7 @@ function ProfilePage() {
           <p className="mt-4 max-w-full truncate text-[20px] font-semibold tracking-[-0.02em]">
             {user?.name || (user?.username ? `@${user.username}` : "My Nomory diary")}
           </p>
-          <p className="mt-0.5 max-w-full truncate text-[14px] text-subtle">
+          <p className="mt-1 max-w-full truncate text-[14px] text-subtle">
             {user?.username
               ? `@${user.username}`
               : user?.email || "Saved privately on this device."}
@@ -120,7 +120,7 @@ function ProfilePage() {
               cta="Add your first meal"
             />
           ) : (
-            <div className="grid grid-cols-3 gap-1.5" aria-label="Saved meal photos">
+            <div className="grid grid-cols-3 gap-2" aria-label="Saved meal photos">
               {meals.map((meal) => (
                 <Link
                   key={meal.id}
@@ -150,7 +150,7 @@ function ProfileStat({ label, value }: { label: string; value: number }) {
   return (
     <div>
       <p className="text-[20px] leading-tight font-medium tabular-nums">{value}</p>
-      <p className="mt-1.5 truncate text-[13px] text-subtle">{label}</p>
+      <p className="mt-2 truncate text-[13px] text-subtle">{label}</p>
     </div>
   );
 }

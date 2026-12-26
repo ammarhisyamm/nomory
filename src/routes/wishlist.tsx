@@ -26,6 +26,8 @@ import { z } from "zod";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
 import { SegmentedTabs } from "@/components/segmented-tabs";
+import { FieldGroup, NoteField, TextField } from "@/components/field";
+import { FormSheet } from "@/components/sheet";
 import { toast } from "@/lib/feedback";
 import { requestAddMeal } from "@/lib/add-meal";
 import { cn } from "@/lib/utils";
@@ -195,7 +197,7 @@ function WishlistPage() {
       setFormOpen(true);
     } catch {
       setFormOpen(true);
-      urlRef.current?.focus();
+      window.setTimeout(() => urlRef.current?.focus(), 80);
       toast.info("Long-press the link field and choose Paste.", { title: "Paste manually" });
     }
   };
@@ -319,150 +321,35 @@ function WishlistPage() {
           }
         />
 
-        <section
-          className="surface-card enter-card overflow-hidden p-4"
-          aria-label="Save a new spot"
-        >
-          <div className="flex gap-2">
+        <section className="enter-card" aria-label="Save a new spot">
+          <div className="flex gap-3">
             <button
               type="button"
               onClick={pasteFromClipboard}
-              className="primary-button press flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-[15px] font-bold text-accent-foreground"
+              className="primary-button press flex h-14 flex-1 items-center justify-center gap-2 rounded-full text-[16px] font-semibold text-accent-foreground"
             >
               <ClipboardPaste className="size-[18px]" strokeWidth={2} />
               Paste link
             </button>
             <button
               type="button"
-              aria-expanded={formOpen}
-              aria-controls="wishlist-form"
+              aria-haspopup="dialog"
+              aria-label="Type it in"
               onClick={() => {
-                setFormOpen((open) => !open);
-                if (!formOpen) window.setTimeout(() => urlRef.current?.focus(), 80);
+                setFormOpen(true);
+                window.setTimeout(() => urlRef.current?.focus(), 80);
               }}
-              className="press grid size-12 shrink-0 place-items-center rounded-full bg-muted text-foreground"
-              aria-label={formOpen ? "Hide form" : "Type it in"}
+              className="press grid size-14 shrink-0 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
             >
-              <Plus
-                className={cn("size-5 transition-transform duration-300", formOpen && "rotate-45")}
-                strokeWidth={2.2}
-              />
+              <Plus className="size-5" strokeWidth={1.9} />
             </button>
           </div>
-          <p className="mt-3 text-center text-[12.5px] text-subtle">
-            Tip: on your phone, tap Share on TikTok or Instagram and pick Nomory.
+          <p className="mt-4 text-center text-[13.5px] leading-5 text-muted-foreground">
+            On your phone, tap Share on TikTok or Instagram and pick Nomory.
           </p>
-
-          <div id="wishlist-form" className="note-reveal" data-open={formOpen}>
-            <div>
-              <div className="space-y-3 pt-4">
-                <label className="block">
-                  <span className="mb-1.5 flex items-center justify-between text-[13px] font-semibold text-muted-foreground">
-                    Link
-                    {draftPlatform ? (
-                      <span
-                        className={cn(
-                          "pop-in rounded-full px-2.5 py-0.5 text-[11px] font-bold",
-                          PLATFORM_BADGE,
-                        )}
-                      >
-                        {PLATFORM_LABELS[draftPlatform]}
-                      </span>
-                    ) : null}
-                  </span>
-                  <input
-                    ref={urlRef}
-                    value={draft.url}
-                    onChange={(event) => setDraft({ ...draft, url: event.target.value })}
-                    onPaste={(event) => {
-                      const text = event.clipboardData.getData("text");
-                      const parsed = parseSharedText(text);
-                      if (parsed.url && parsed.caption) {
-                        event.preventDefault();
-                        setDraft((prev) => ({
-                          ...prev,
-                          url: parsed.url,
-                          title: prev.title || parsed.caption.slice(0, 160),
-                        }));
-                      }
-                    }}
-                    inputMode="url"
-                    placeholder="https://vt.tiktok.com/…"
-                    className="input-soft block h-12 w-full px-4 text-[15px]"
-                  />
-                </label>
-                {preview && preview.url === draftUrl ? (
-                  <LinkPreviewStrip
-                    status={preview.status}
-                    image={draft.image}
-                    filledCount={filled.size}
-                  />
-                ) : null}
-                <label className="block">
-                  <span className="mb-1.5 block text-[13px] font-semibold text-muted-foreground">
-                    What looks good?
-                  </span>
-                  <input
-                    value={draft.title}
-                    maxLength={160}
-                    onChange={(event) => setDraft({ ...draft, title: event.target.value })}
-                    placeholder="Mie gacoan level 3, croissant almond…"
-                    className={cn(
-                      "input-soft block h-12 w-full px-4 text-[15px]",
-                      filled.has("title") && "field-filled",
-                    )}
-                  />
-                </label>
-                <label className="block">
-                  <span className="mb-1.5 block text-[13px] font-semibold text-muted-foreground">
-                    Where
-                  </span>
-                  <input
-                    value={draft.place}
-                    maxLength={160}
-                    onChange={(event) => setDraft({ ...draft, place: event.target.value })}
-                    placeholder="Cafe name or area"
-                    className={cn(
-                      "input-soft block h-12 w-full px-4 text-[15px]",
-                      filled.has("place") && "field-filled",
-                    )}
-                  />
-                </label>
-                <label className="block">
-                  <span className="mb-1.5 block text-[13px] font-semibold text-muted-foreground">
-                    Note
-                  </span>
-                  <textarea
-                    value={draft.note}
-                    maxLength={1000}
-                    onChange={(event) => setDraft({ ...draft, note: event.target.value })}
-                    placeholder="Open till late, must order the sambal…"
-                    rows={2}
-                    className={cn(
-                      "input-soft block w-full resize-none px-4 py-3 text-[15px]",
-                      filled.has("note") && "field-filled",
-                    )}
-                  />
-                </label>
-                <button
-                  type="button"
-                  onClick={save}
-                  disabled={!canSave || saving}
-                  className="press flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground text-[15px] font-bold text-background disabled:opacity-40"
-                >
-                  {saving ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <Check className="size-4" />
-                  )}
-                  Save to list
-                </button>
-              </div>
-            </div>
-          </div>
         </section>
 
-        <div className="mt-6">
+        <div className="mt-8">
           <SegmentedTabs
             value={filter}
             onChange={setFilter}
@@ -473,7 +360,7 @@ function WishlistPage() {
           />
         </div>
 
-        <div className="mt-4 space-y-3" aria-live="polite">
+        <div className="mt-6 space-y-3" aria-live="polite">
           {!ready ? (
             <div className="grid place-items-center py-10">
               <Loader2 className="size-6 animate-spin text-accent" />
@@ -510,6 +397,90 @@ function WishlistPage() {
           </ul>
         </div>
       </Page>
+
+      <FormSheet
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        title="Save a spot"
+        description="Paste a link and we’ll fill in what we can."
+        action={
+          <button
+            type="button"
+            onClick={save}
+            disabled={!canSave || saving}
+            className="primary-button press flex h-14 w-full items-center justify-center gap-2 rounded-full text-[16px] font-semibold text-accent-foreground"
+          >
+            {saving ? <Loader2 className="size-5 animate-spin" /> : null}
+            Save to list
+          </button>
+        }
+      >
+        <TextField
+          ref={urlRef}
+          label="Link"
+          value={draft.url}
+          onValueChange={(url) => setDraft({ ...draft, url })}
+          onPaste={(event) => {
+            const text = event.clipboardData.getData("text");
+            const parsed = parseSharedText(text);
+            if (parsed.url && parsed.caption) {
+              event.preventDefault();
+              setDraft((prev) => ({
+                ...prev,
+                url: parsed.url,
+                title: prev.title || parsed.caption.slice(0, 160),
+              }));
+            }
+          }}
+          inputMode="url"
+          autoComplete="off"
+          icon={<Link2 className="size-[19px]" strokeWidth={1.7} />}
+          placeholder="https://vt.tiktok.com/…"
+          end={
+            draftPlatform ? (
+              <span
+                className={cn(
+                  "pop-in rounded-full px-2.5 py-0.5 text-[11px] font-bold",
+                  PLATFORM_BADGE,
+                )}
+              >
+                {PLATFORM_LABELS[draftPlatform]}
+              </span>
+            ) : null
+          }
+        />
+        {preview && preview.url === draftUrl ? (
+          <LinkPreviewStrip status={preview.status} image={draft.image} filledCount={filled.size} />
+        ) : null}
+        <FieldGroup>
+          <TextField
+            label="What looks good?"
+            value={draft.title}
+            maxLength={160}
+            onValueChange={(title) => setDraft({ ...draft, title })}
+            placeholder="Croissant almond"
+            autoComplete="off"
+            className={cn(filled.has("title") && "field-filled")}
+          />
+          <TextField
+            label="Where"
+            value={draft.place}
+            maxLength={160}
+            onValueChange={(place) => setDraft({ ...draft, place })}
+            placeholder="Cafe name or area"
+            autoComplete="off"
+            className={cn(filled.has("place") && "field-filled")}
+          />
+          <NoteField
+            label="Note"
+            value={draft.note}
+            maxLength={1000}
+            onValueChange={(note) => setDraft({ ...draft, note })}
+            placeholder="Open till late, must order the sambal…"
+            className={cn(filled.has("note") && "field-filled")}
+          />
+        </FieldGroup>
+      </FormSheet>
     </AppShell>
   );
 }
@@ -633,17 +604,17 @@ function WishlistCard({
             {item.title || item.place || host || "Saved spot"}
           </p>
           {item.place && item.title ? (
-            <p className="mt-1 flex items-center gap-1.5 text-[13px] text-muted-foreground">
+            <p className="mt-1 flex items-center gap-2 text-[13px] text-muted-foreground">
               <MapPin className="size-3.5 shrink-0" strokeWidth={2} />
               <span className="truncate">{item.place}</span>
             </p>
           ) : null}
           {item.note ? (
-            <p className="mt-1.5 line-clamp-2 text-[13.5px] leading-snug text-muted-foreground">
+            <p className="mt-2 line-clamp-2 text-[13.5px] leading-snug text-muted-foreground">
               {item.note}
             </p>
           ) : null}
-          <p className="mt-1.5 text-[12px] text-subtle">
+          <p className="mt-2 text-[12px] text-subtle">
             {PLATFORM_LABELS[item.platform]}
             {host ? ` · ${host}` : ""} ·{" "}
             {new Date(item.createdAt).toLocaleDateString(undefined, {
@@ -659,7 +630,7 @@ function WishlistCard({
             href={item.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-[13.5px] font-bold text-foreground"
+            className="press inline-flex h-10 items-center gap-2 rounded-full bg-muted px-4 text-[13.5px] font-bold text-foreground"
           >
             <ExternalLink className="size-4" strokeWidth={2} />
             Open
@@ -670,7 +641,7 @@ function WishlistCard({
             type="button"
             onClick={onEnrich}
             disabled={enriching}
-            className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-[13.5px] font-bold text-foreground disabled:opacity-60"
+            className="press inline-flex h-10 items-center gap-2 rounded-full bg-muted px-4 text-[13.5px] font-bold text-foreground disabled:opacity-60"
           >
             {enriching ? (
               <Loader2 className="size-4 animate-spin" />
@@ -684,7 +655,7 @@ function WishlistCard({
           type="button"
           onClick={onToggle}
           className={cn(
-            "press inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-bold",
+            "press inline-flex h-10 items-center gap-2 rounded-full px-4 text-[13.5px] font-bold",
             tried ? "bg-muted text-foreground" : "bg-foreground text-background",
           )}
         >
@@ -695,7 +666,7 @@ function WishlistCard({
           <button
             type="button"
             onClick={requestAddMeal}
-            className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-[13.5px] font-bold text-foreground"
+            className="press inline-flex h-10 items-center gap-2 rounded-full bg-muted px-4 text-[13.5px] font-bold text-foreground"
           >
             <UtensilsCrossed className="size-4" strokeWidth={2} />
             Log meal
@@ -706,7 +677,7 @@ function WishlistCard({
           onClick={() => (confirmDelete ? onRemove() : setConfirmDelete(true))}
           aria-label={confirmDelete ? "Tap again to remove" : "Remove"}
           className={cn(
-            "press ml-auto inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold transition-all duration-200",
+            "press ml-auto inline-flex h-10 items-center gap-2 rounded-full px-3 text-[13px] font-bold transition-all duration-200",
             confirmDelete ? "bg-destructive px-4 text-destructive-foreground" : "text-subtle",
           )}
         >

@@ -7,6 +7,7 @@ import { PhotoStudio } from "@/components/photo-studio";
 import { PhotoStack } from "@/components/photo-stack";
 import { processPhoto } from "@/lib/image";
 import {
+  MEAL_TYPES,
   calculateStreak,
   formatDateLabel,
   suggestMealType,
@@ -16,7 +17,7 @@ import {
   type Meal,
   type StickerShape,
 } from "@/lib/meals";
-import { flyToMemories } from "@/components/save-flight";
+import { celebrateSave, type SavedNote } from "@/components/save-flight";
 import { QuickAdd } from "@/components/quick-add";
 import { Sheet } from "@/components/sheet";
 import { cn } from "@/lib/utils";
@@ -47,6 +48,15 @@ function freshValues(): MealFormValues {
     latitude: null,
     longitude: null,
   };
+}
+
+/** What to say when a meal is saved: round numbers get a mention, the rest name the meal. */
+function savedNote(meal: Meal, total: number): SavedNote {
+  const type = MEAL_TYPES.find((item) => item.value === meal.mealType)?.label ?? "Meal";
+  const detail = meal.mealName || `Meal ${total} in your diary`;
+  if (total === 1) return { title: "Your first memory", detail };
+  if (total % 25 === 0 || total === 10) return { title: `That’s ${total} meals`, detail };
+  return { title: `${type} saved`, detail };
 }
 
 export function AddMealDrawer({
@@ -142,15 +152,10 @@ export function AddMealDrawer({
       await saveMeal(meal);
       setSaving(false);
       close(true);
-      await flyToMemories(meal.thumbnailImage || meal.processedImage);
+      await celebrateSave(meal.processedImage, savedNote(meal, meals.length + 1));
       if (startsNewDay) {
         window.dispatchEvent(
           new CustomEvent("nomory:streak", { detail: { days: calculateStreak([...meals, meal]) } }),
-        );
-      } else {
-        toast.success(
-          values.mealName ? `“${values.mealName}” is saved to your memories.` : "Memory saved.",
-          { title: "Meal remembered" },
         );
       }
     } catch (error) {
@@ -207,11 +212,11 @@ export function AddMealDrawer({
               <div>
                 <h2
                   id="add-meal-drawer-title"
-                  className="font-display text-[25px] leading-[1.15] font-semibold tracking-tight"
+                  className="font-display text-[20px] leading-7 font-semibold tracking-tight"
                 >
                   Looks good?
                 </h2>
-                <p className="mt-2 text-[15px] leading-6 text-muted-foreground">
+                <p className="mt-1 text-[14.5px] leading-6 text-muted-foreground">
                   Add a few details, then save this memory.
                 </p>
               </div>
@@ -274,7 +279,7 @@ export function AddMealDrawer({
                 </button>
               </div>
             </section>
-            <section className="surface-card space-y-5 p-5">
+            <section className="space-y-8 pt-2">
               <MealForm values={values} onChange={setValues} />
               <button
                 type="button"

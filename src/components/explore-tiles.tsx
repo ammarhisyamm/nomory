@@ -27,7 +27,7 @@ export function ExploreTiles({ photos }: { photos: string[] }) {
       >
         <span className="relative min-w-0 flex-1">
           <span className="block text-[18px] font-semibold tracking-[-0.02em]">Recap</span>
-          <span className="mt-0.5 block text-[13px] text-muted-foreground">Your month in food</span>
+          <span className="mt-1 block text-[13px] text-muted-foreground">Your month in food</span>
         </span>
         <PhotoStack photos={photos} size={74} className="mx-0 shrink-0" />
       </Link>
@@ -39,7 +39,7 @@ export function ExploreTiles({ photos }: { photos: string[] }) {
               key={to}
               to={to}
               aria-label={name}
-              className="press flex flex-col items-center gap-2.5 text-[13px] font-medium"
+              className="press flex flex-col items-center gap-2 text-[13px] font-medium"
             >
               <span className="grid size-[60px] place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]">
                 <Icon aria-hidden className="size-[22px]" strokeWidth={1.5} />

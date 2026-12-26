@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowLeft, Loader2, Mail } from "lucide-react";
+import { TextField } from "@/components/field";
 import { requestPasswordReset } from "@/lib/password-recovery";
 import { NomoryLogo } from "@/components/nomory-logo";
 
@@ -42,13 +43,13 @@ function ForgotPasswordPage() {
         <div className="mt-12 text-center">
           <NomoryLogo className="text-[42px]" withTagline />
         </div>
-        <section className="surface-card mt-8 p-6">
+        <section className="mt-10">
           {sent ? (
             <div className="text-center">
               <span className="mx-auto grid size-14 place-items-center rounded-full bg-accent/10 text-accent">
                 <Mail className="size-6" />
               </span>
-              <h1 className="font-display mt-5 text-[28px] font-extrabold tracking-tight">
+              <h1 className="font-display mt-5 text-[22px] font-extrabold tracking-tight">
                 Check your inbox
               </h1>
               <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
@@ -64,39 +65,28 @@ function ForgotPasswordPage() {
             </div>
           ) : (
             <form onSubmit={submit}>
-              <h1 className="font-display text-[28px] font-extrabold tracking-tight">
+              <h1 className="font-display text-[22px] font-extrabold tracking-tight">
                 Forgot password?
               </h1>
               <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
                 Enter your recovery email and we’ll send a secure reset link.
               </p>
-              <label
-                htmlFor="recovery-email"
-                className="mt-6 block text-[13px] font-semibold text-muted-foreground"
-              >
-                Recovery email
-              </label>
-              <input
-                id="recovery-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                placeholder="you@example.com"
-                className="input-soft mt-2 h-12 w-full px-4 text-[15px]"
-              />
-              {error ? (
-                <p
-                  role="alert"
-                  className="mt-3 rounded-[14px] bg-destructive/10 px-4 py-3 text-[14px] font-medium text-destructive"
-                >
-                  {error}
-                </p>
-              ) : null}
+              <div className="mt-6">
+                <TextField
+                  id="recovery-email"
+                  type="email"
+                  label="Recovery email"
+                  value={email}
+                  onValueChange={setEmail}
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  error={error}
+                />
+              </div>
               <button
                 type="submit"
                 disabled={busy}
-                className="primary-button press mt-5 flex h-13 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-accent-foreground disabled:opacity-60"
+                className="primary-button press mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-accent-foreground disabled:opacity-60"
               >
                 {busy ? <Loader2 className="size-4 animate-spin" /> : null} Send reset link
               </button>

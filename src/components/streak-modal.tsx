@@ -2,10 +2,15 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { Share2 } from "lucide-react";
 import { toast } from "@/lib/feedback";
 import { playSound, type SoundName } from "@/lib/sound";
+import { formatDateLabel, useMeals } from "@/lib/meals";
+import { bestStreak, isStreakGoal, nextStreakGoal, streakStart } from "@/lib/streak";
+import { Flame } from "./flame";
 import { RollingNumber } from "./rolling-number";
 import { Sheet } from "./sheet";
+import { WeekFlames } from "./week-flames";
 
 export function StreakModal() {
+  const { meals } = useMeals();
   const [days, setDays] = useState<number | null>(null);
 
   useEffect(() => {
@@ -49,46 +54,65 @@ export function StreakModal() {
     }
   };
 
-  // The last seven days, ending today.
-  const week = Array.from({ length: 7 }, (_, index) => {
-    const date = new Date();
-    date.setDate(date.getDate() - (6 - index));
-    return {
-      label: date.toLocaleDateString(undefined, { weekday: "short" }),
-      on: index >= 7 - Math.min(count, 7),
-    };
-  });
+  const { goal, previous, left, progress } = nextStreakGoal(count);
+  const stats = [
+    {
+      label: "Started",
+      value: formatDateLabel(streakStart(meals, count), { day: "numeric", month: "short" }),
+    },
+    { label: "Best streak", value: String(Math.max(bestStreak(meals), count)) },
+    { label: "Days logged", value: String(new Set(meals.map((meal) => meal.mealDate)).size) },
+  ];
 
   return (
     <Sheet open={days !== null} onClose={close} labelledBy="streak-title" layer="z-[110]">
-      <div className="pt-6 pb-7 text-center">
-        <p className="text-[84px] leading-none font-medium tracking-[-0.05em]">
+      <div className="streak-hero">
+        <div className="streak-flame">
+          <Flame className="w-[128px]" />
+          {Array.from({ length: 9 }, (_, index) => (
+            <i key={index} style={{ "--i": index } as CSSProperties} />
+          ))}
+        </div>
+        <h2 id="streak-title" className="streak-count">
           <RollingNumber value={String(count)} />
-        </p>
-        <h2 id="streak-title" className="mt-3 text-[22px] font-semibold">
-          {unit} in a row
+          <span>Day streak</span>
         </h2>
-        <p className="mx-auto mt-2 max-w-xs text-[15px] leading-6 text-muted-foreground">
-          Come back tomorrow to keep it going.
-        </p>
+        <dl className="streak-stats">
+          {stats.map((stat) => (
+            <div key={stat.label}>
+              <dt>{stat.label}</dt>
+              <dd>{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
-      <div className="surface-card grid grid-cols-7 p-4" aria-hidden>
-        {week.map((day, index) => (
-          <span key={index} className="grid justify-items-center gap-3">
-            <span
-              className={`h-9 w-[3px] rounded-full ${day.on ? "week-mark bg-accent" : "bg-border"}`}
-              style={{ "--i": index } as CSSProperties}
-            />
-            <span className="text-[11.5px] text-subtle">{day.label}</span>
-          </span>
-        ))}
+
+      <div className="surface-card mt-3 px-4 py-5">
+        <WeekFlames meals={meals} />
       </div>
-      <div className="mt-5 flex gap-2.5">
+
+      <div className="surface-card mt-3 flex items-center gap-4 px-5 py-4">
+        <GoalBadge days={previous || 1} lit />
+        <div className="min-w-0 flex-1 text-center">
+          <p className="text-[14.5px] font-semibold">
+            {isStreakGoal(count) ? "Goal reached" : `${left} more ${left === 1 ? "day" : "days"}`}
+          </p>
+          <div className="streak-goal my-2">
+            <span style={{ width: `${Math.max(progress * 100, 5)}%` }} />
+          </div>
+          <p className="text-[13px] text-muted-foreground">
+            {isStreakGoal(count) ? `${left} more to reach ${goal}` : `to reach ${goal} days`}
+          </p>
+        </div>
+        <GoalBadge days={goal} />
+      </div>
+
+      <div className="mt-5 flex gap-3">
         <button
           type="button"
           aria-label="Share your streak"
           onClick={share}
-          className="press grid size-14 shrink-0 place-items-center rounded-full bg-card shadow-[var(--shadow-pill)]"
+          className="press grid size-14 shrink-0 place-items-center rounded-[18px] bg-card shadow-[var(--shadow-pill)]"
         >
           <Share2 className="size-5" strokeWidth={1.7} />
         </button>
@@ -96,11 +120,20 @@ export function StreakModal() {
           type="button"
           data-autofocus
           onClick={close}
-          className="press h-14 flex-1 rounded-full bg-foreground text-[15px] font-semibold text-background"
+          className="ink-button press h-14 flex-1 rounded-[18px] text-[16px] font-semibold"
         >
           Keep going
         </button>
       </div>
     </Sheet>
+  );
+}
+
+function GoalBadge({ days, lit = false }: { days: number; lit?: boolean }) {
+  return (
+    <span className="goal-badge" data-lit={lit}>
+      <Flame lit={lit} still className="w-[30px]" />
+      <b>{days}</b>
+    </span>
   );
 }

@@ -104,6 +104,7 @@ function MealDetailPage() {
   const startEdit = () => {
     setValues(mealToForm(meal));
     setEditing(true);
+    window.scrollTo(0, 0);
   };
 
   const saveEdit = async () => {
@@ -330,7 +331,7 @@ function MealDetailPage() {
             if (isFavorite) setHeartBurst((count) => count + 1);
             else void toggleFavorite();
           }}
-          className="relative -mx-5 grid aspect-[1/1.06] touch-manipulation place-items-center overflow-hidden rounded-b-[40px] bg-muted"
+          className="relative -mx-6 grid aspect-[1/1.06] touch-manipulation place-items-center overflow-hidden rounded-b-[40px] bg-muted"
         >
           <div className="meal-hero grid size-full place-items-center">
             <FoodSticker
@@ -362,7 +363,7 @@ function MealDetailPage() {
         </div>
 
         <header className="stagger-in px-1 pt-9">
-          <h1 className="text-[32px] leading-[1.12] font-medium break-words">
+          <h1 className="text-[25px] leading-[1.12] font-medium break-words">
             {meal.mealName || typeLabel}
           </h1>
           <p className="mt-3 text-[15px] leading-6 text-muted-foreground">
@@ -379,7 +380,11 @@ function MealDetailPage() {
             <p className="text-[15px] text-muted-foreground">
               {rating ? "Your rating" : "Rate it"}
             </p>
-            <div className="-mr-2 flex" role="radiogroup" aria-label="Rate this meal">
+            <div
+              className="star-input star-input-small"
+              role="radiogroup"
+              aria-label="Rate this meal"
+            >
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
                   key={star}
@@ -389,14 +394,15 @@ function MealDetailPage() {
                   aria-checked={rating === star}
                   aria-label={`${star} out of 5 stars`}
                   onClick={() => rate(star)}
-                  className="press grid h-11 w-9 place-items-center"
+                  data-on={star <= rating}
                 >
                   <Star
                     key={star <= rating ? `on-${rateCount}` : "off"}
-                    className={cn("size-[22px]", rateCount > 0 && star <= rating && "star-pop")}
+                    className={cn(rateCount > 0 && star <= rating && "star-pop")}
                     style={{ "--i": star } as CSSProperties}
-                    fill={star <= rating ? "currentColor" : "none"}
-                    strokeWidth={1.6}
+                    fill="currentColor"
+                    strokeWidth={1.5}
+                    strokeLinejoin="round"
                   />
                 </button>
               ))}
@@ -407,7 +413,7 @@ function MealDetailPage() {
           {menu.length > 0 ? (
             <div className="border-t border-border py-5">
               <p className="text-[15px] text-muted-foreground">Ordered</p>
-              <ul className="mt-3 space-y-2.5">
+              <ul className="mt-3 space-y-2">
                 {menu.map((item, index) => (
                   <li key={index} className="flex justify-between gap-4 text-[15px]">
                     <span className="min-w-0 break-words">{item.name}</span>
