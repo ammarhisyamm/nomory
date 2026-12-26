@@ -26,7 +26,7 @@ export function StreakCard({ meals, streak }: { meals: Meal[]; streak: number })
         ) : (
           <span className="block text-[23px] leading-tight font-semibold">Start a streak</span>
         )}
-        <span className="mt-0.5 block text-[13.5px] text-white/60">
+        <span className="mt-0.5 block text-[13.5px] text-muted-foreground">
           {!lit
             ? "One meal a day keeps it lit."
             : loggedToday
@@ -38,7 +38,7 @@ export function StreakCard({ meals, streak }: { meals: Meal[]; streak: number })
   );
 
   return (
-    <section className="streak-panel p-7" aria-label="Daily streak">
+    <section className="surface-card p-7" aria-label="Daily streak">
       {lit ? (
         <button
           type="button"
@@ -49,13 +49,13 @@ export function StreakCard({ meals, streak }: { meals: Meal[]; streak: number })
           className="press flex w-full items-center gap-5 text-left"
         >
           {summary}
-          <ChevronRight className="size-5 shrink-0 text-white/50" strokeWidth={1.8} />
+          <ChevronRight className="size-5 shrink-0 text-subtle" strokeWidth={1.8} />
         </button>
       ) : (
         <div className="flex items-center gap-5">{summary}</div>
       )}
 
-      <div className="mt-7 border-t border-white/10 pt-6">
+      <div className="mt-7 border-t border-border pt-6">
         <WeekFlames meals={meals} />
       </div>
     </section>

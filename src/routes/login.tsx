@@ -160,7 +160,7 @@ function LoginPage() {
 
         <form onSubmit={submit} className="mt-10 space-y-8">
           {mode === "register" ? (
-            <FieldGroup columns>
+            <FieldGroup>
               <TextField
                 label="Nama depan"
                 value={name}

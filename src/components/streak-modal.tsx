@@ -66,7 +66,7 @@ export function StreakModal() {
 
   return (
     <Sheet open={days !== null} onClose={close} labelledBy="streak-title" layer="z-[110]">
-      <div className="streak-panel streak-hero">
+      <div className="streak-hero">
         <div className="streak-flame">
           <Flame className="w-[128px]" />
           {Array.from({ length: 9 }, (_, index) => (

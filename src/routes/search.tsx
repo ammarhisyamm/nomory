@@ -365,7 +365,7 @@ function SearchPage() {
             ))}
           </div>
         </FormSection>
-        <FieldGroup columns>
+        <FieldGroup>
           <DateField
             label="From"
             value={filters.from}
@@ -381,7 +381,7 @@ function SearchPage() {
             onValueChange={(to) => set("to", to)}
           />
         </FieldGroup>
-        <FieldGroup columns>
+        <FieldGroup>
           <PriceField
             label="Lowest price"
             value={filters.minPrice}

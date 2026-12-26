@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Every text input in the app: a label, then a white box with a soft edge.
- * `FieldGroup` spaces related fields evenly, stacked or side by side.
+ * `FieldGroup` stacks related fields, one per row, evenly spaced.
  */
 
 type BoxProps = {
@@ -333,18 +333,9 @@ export function NoteField({
 }
 
 /** Even spacing between related fields. */
-export function FieldGroup({
-  children,
-  columns,
-  ref,
-}: {
-  children: ReactNode;
-  /** Side by side instead of stacked. */
-  columns?: boolean;
-  ref?: Ref<HTMLDivElement>;
-}) {
+export function FieldGroup({ children, ref }: { children: ReactNode; ref?: Ref<HTMLDivElement> }) {
   return (
-    <div ref={ref} className="field-group" data-columns={columns}>
+    <div ref={ref} className="field-group">
       {children}
     </div>
   );

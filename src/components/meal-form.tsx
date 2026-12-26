@@ -231,7 +231,7 @@ export function MealForm({
         </div>
       </FormSection>
 
-      <FieldGroup columns>
+      <FieldGroup>
         <DateField
           label="Date"
           value={values.mealDate}
