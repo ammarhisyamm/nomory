@@ -152,7 +152,7 @@ function SpendingPage() {
         </div>
 
         <section
-          className="surface-card enter-card relative mt-8 overflow-hidden p-7"
+          className="surface-card enter-card relative mt-6 overflow-hidden p-6"
           aria-label="Monthly total"
         >
           <p className="relative text-[13.5px] text-muted-foreground">Spent this month</p>
@@ -244,7 +244,7 @@ function SpendingPage() {
 
         {spending.total > 0 ? (
           <>
-            <section className="surface-card enter-card mt-5 p-7" aria-label="Daily spending">
+            <section className="surface-card enter-card mt-4 p-6" aria-label="Daily spending">
               <div className="flex items-baseline justify-between">
                 <h2 className="text-[16px] font-semibold">Day by day</h2>
                 <p className="text-[13px] font-semibold text-muted-foreground tabular-nums">
@@ -293,7 +293,7 @@ function SpendingPage() {
               </div>
             </section>
 
-            <section className="surface-card enter-card mt-5 p-7" aria-label="By meal type">
+            <section className="surface-card enter-card mt-4 p-6" aria-label="By meal type">
               <h2 className="text-[16px] font-semibold">By meal</h2>
               <div className="mt-4 space-y-3">
                 {spending.byType.map((entry) => (
@@ -305,7 +305,7 @@ function SpendingPage() {
                         {Math.round((entry.total / spending.total) * 100)}%
                       </span>
                     </div>
-                    <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-muted">
+                    <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted">
                       <div
                         className={cn("fill-grow h-full rounded-full", TYPE_COLORS[entry.type])}
                         style={{ width: `${(entry.total / spending.total) * 100}%` }}
@@ -317,7 +317,7 @@ function SpendingPage() {
             </section>
 
             {spending.topPlaces.length ? (
-              <section className="surface-card enter-card mt-5 p-7" aria-label="Top places">
+              <section className="surface-card enter-card mt-4 p-6" aria-label="Top places">
                 <h2 className="text-[16px] font-semibold">Where it went</h2>
                 <ol className="stagger-in mt-3 divide-y divide-border/70">
                   {spending.topPlaces.map((place, index) => (
@@ -345,7 +345,7 @@ function SpendingPage() {
             ) : null}
 
             {spending.priciest.length ? (
-              <section className="surface-card enter-card mt-5 p-7" aria-label="Priciest meals">
+              <section className="surface-card enter-card mt-4 p-6" aria-label="Priciest meals">
                 <h2 className="text-[16px] font-semibold">Biggest treats</h2>
                 <div className="stagger-in mt-3 space-y-2">
                   {spending.priciest.map((meal, index) => (
@@ -418,7 +418,7 @@ function SpendingPage() {
           placeholder="1.500.000"
         />
         <FormSection title="Or pick one">
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-2">
             {BUDGET_PRESETS.map((amount) => (
               <button
                 key={amount}

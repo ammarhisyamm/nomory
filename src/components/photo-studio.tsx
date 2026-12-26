@@ -309,7 +309,7 @@ export function PhotoStudio({
               aria-checked={shape === option.value}
               onClick={() => setShape(option.value)}
               className={cn(
-                "press flex shrink-0 flex-col items-center gap-1.5 rounded-[20px] border-2 p-2 transition-all duration-200",
+                "press flex shrink-0 flex-col items-center gap-2 rounded-[20px] border-2 p-2 transition-all duration-200",
                 shape === option.value
                   ? "-translate-y-0.5 border-accent bg-accent-soft"
                   : "border-transparent bg-card",

@@ -169,7 +169,7 @@ function AlbumPage() {
               <button
                 type="button"
                 onClick={() => setInviteOpen(true)}
-                className="ink-button press inline-flex h-10 items-center gap-1.5 rounded-[13px] px-4 text-[13.5px] font-bold"
+                className="ink-button press inline-flex h-10 items-center gap-2 rounded-[13px] px-4 text-[13.5px] font-bold"
               >
                 <Share2 className="size-4" /> Invite
               </button>
@@ -221,7 +221,7 @@ function AlbumPage() {
             />
           </div>
         ) : (
-          <div className="stagger-in mt-5 grid grid-cols-3 gap-2.5" key={filter ?? "all"}>
+          <div className="stagger-in mt-5 grid grid-cols-3 gap-2" key={filter ?? "all"}>
             {visibleMeals.map((meal, index) => (
               <button
                 key={meal.id}
@@ -382,18 +382,19 @@ function SharedMealSheet({
           {formatDateLabel(meal.mealDate, { day: "numeric", month: "short", year: "numeric" })}
         </p>
         {meal.rating ? (
-          <div className="mt-2 flex gap-0.5 text-foreground" aria-label={`${meal.rating} out of 5`}>
+          <div className="mt-2 flex gap-1 text-accent" aria-label={`${meal.rating} out of 5`}>
             {Array.from({ length: 5 }, (_, index) => (
               <Star
                 key={index}
-                className="size-4"
-                fill={index < meal.rating ? "currentColor" : "none"}
+                className={cn("size-4", index >= meal.rating && "text-border")}
+                fill="currentColor"
+                strokeLinejoin="round"
               />
             ))}
           </div>
         ) : null}
         {meal.location ? (
-          <p className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold">
+          <p className="mt-3 inline-flex items-center gap-2 text-[14px] font-semibold">
             <MapPin className="size-4" /> {meal.location}
           </p>
         ) : null}
@@ -455,7 +456,7 @@ function MealPicker({
           All your meals are already in this album.
         </p>
       ) : (
-        <div className="mt-4 grid grid-cols-3 gap-2.5">
+        <div className="mt-4 grid grid-cols-3 gap-2">
           {available.map((meal) => {
             const on = picked.has(meal.id);
             return (
@@ -566,7 +567,7 @@ function InviteSheet({
           type="button"
           onClick={copy}
           className={cn(
-            "press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold",
+            "press inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[13px] font-bold",
             copied ? "bg-foreground text-background" : "bg-muted",
           )}
         >
@@ -629,7 +630,7 @@ function InviteSheet({
                     );
                   }
                 }}
-                className="press inline-flex h-9 items-center gap-1.5 rounded-full bg-muted px-3 text-[12.5px] font-bold text-muted-foreground"
+                className="press inline-flex h-9 items-center gap-2 rounded-full bg-muted px-3 text-[12.5px] font-bold text-muted-foreground"
               >
                 <UserMinus className="size-3.5" /> Remove
               </button>

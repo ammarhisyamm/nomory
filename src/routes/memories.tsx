@@ -16,6 +16,7 @@ import {
   useMeals,
   type Meal,
 } from "@/lib/meals";
+import { cn } from "@/lib/utils";
 import { formatRupiah } from "@/lib/spending";
 
 export const Route = createFileRoute("/memories")({
@@ -324,9 +325,10 @@ function MemoryFlipDialog({
                   {[1, 2, 3, 4, 5].map((star) => (
                     <Star
                       key={star}
-                      className="size-3.5"
-                      fill={star <= meal.rating ? "currentColor" : "none"}
-                      strokeWidth={1.8}
+                      className={cn("size-4", star <= meal.rating ? "text-accent" : "text-border")}
+                      fill="currentColor"
+                      strokeWidth={1.5}
+                      strokeLinejoin="round"
                     />
                   ))}
                 </div>

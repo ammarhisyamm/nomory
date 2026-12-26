@@ -213,13 +213,13 @@ export function FormSheet({
           type="button"
           aria-label="Close"
           onClick={onClose}
-          className="press -mt-1.5 -mr-1.5 grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground"
+          className="press -mt-2 -mr-2 grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground"
         >
           <X className="size-5" strokeWidth={1.8} />
         </button>
       </header>
-      <div className="mt-8 space-y-8">{children}</div>
-      <div className="mt-10 space-y-2 pb-2">{action}</div>
+      <div className="mt-6 space-y-6">{children}</div>
+      <div className="mt-8 space-y-2 pb-1">{action}</div>
     </Sheet>
   );
 }
@@ -271,7 +271,7 @@ export function ConfirmSheet({
       >
         {description}
       </p>
-      <div className="mt-7 grid gap-2.5">
+      <div className="mt-7 grid gap-2">
         <button
           type="button"
           onClick={confirm}

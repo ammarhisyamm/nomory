@@ -275,7 +275,7 @@ function SearchPage() {
                   rounded="rounded-[18px]"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1.5 truncate text-[16px] font-bold">
+                  <p className="flex items-center gap-2 truncate text-[16px] font-bold">
                     <span className="truncate">{meal.mealName || "Saved meal"}</span>
                     {meal.favorite ? (
                       <Heart
@@ -330,7 +330,7 @@ function SearchPage() {
         }
       >
         <FormSection title="Sort by">
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-2">
             {SORTS.map((sort) => (
               <button
                 key={sort.value}
@@ -357,10 +357,7 @@ function SearchPage() {
                 data-on={value <= filters.minRating}
                 style={{ "--i": value } as CSSProperties}
               >
-                <Star
-                  fill={value <= filters.minRating ? "currentColor" : "none"}
-                  strokeWidth={1.5}
-                />
+                <Star fill="currentColor" strokeWidth={1.5} strokeLinejoin="round" />
               </button>
             ))}
           </div>

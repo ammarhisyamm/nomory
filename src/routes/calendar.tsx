@@ -153,7 +153,7 @@ function CalendarPage() {
             data-direction={direction}
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
-            className="calendar-month grid min-w-0 touch-pan-y grid-cols-7 gap-x-1.5 gap-y-2.5"
+            className="calendar-month grid min-w-0 touch-pan-y grid-cols-7 gap-x-2 gap-y-2"
           >
             {cells.map((key, i) => {
               if (!key) return <span key={`empty-${i}`} />;

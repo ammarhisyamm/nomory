@@ -36,7 +36,7 @@ function PrivacyDataPage() {
     >
       <DetailSection title="Cloud sync">
         <div className="flex items-start gap-3">
-          <Cloud className="mt-0.5 size-5 shrink-0 text-accent" />
+          <Cloud className="mt-1 size-5 shrink-0 text-accent" />
           <div className="flex-1">
             <p className="font-semibold text-foreground">
               {cloudEnabled ? "Synced to your account" : "Cloud unavailable"}

@@ -127,7 +127,7 @@ function LoginPage() {
           </p>
         </div>
 
-        <div className="mt-9">
+        <div className="mt-8">
           <SegmentedTabs
             label="Masuk atau daftar"
             value={mode}
@@ -158,7 +158,7 @@ function LoginPage() {
           </div>
         ) : null}
 
-        <form onSubmit={submit} className="mt-10 space-y-8">
+        <form onSubmit={submit} className="mt-8 space-y-6">
           {mode === "register" ? (
             <FieldGroup>
               <TextField
@@ -208,7 +208,7 @@ function LoginPage() {
           </FieldGroup>
 
           {mode === "login" ? (
-            <div className="-mt-3 text-right">
+            <div className="-mt-2 text-right">
               <Link
                 to="/forgot-password"
                 className="text-[13px] font-semibold text-accent underline-offset-4 hover:underline"

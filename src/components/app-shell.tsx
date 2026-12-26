@@ -144,7 +144,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="Primary navigation"
         className="app-nav fixed inset-x-0 bottom-0 z-40 px-5 pb-[max(14px,env(safe-area-inset-bottom))]"
       >
-        <div className="mx-auto flex max-w-[430px] items-center gap-2.5">
+        <div className="mx-auto flex max-w-[430px] items-center gap-2">
           <div className="relative flex min-h-[64px] min-w-0 flex-1 rounded-[32px] border border-border bg-card p-2 shadow-[var(--shadow-card)]">
             <span
               aria-hidden
@@ -228,7 +228,7 @@ export function PageHeader({
   eyebrow?: ReactNode;
 }) {
   return (
-    <header className="flex min-w-0 items-start justify-between gap-3 pt-8 pb-10">
+    <header className="flex min-w-0 items-start justify-between gap-3 pt-8 pb-8">
       <div className="flex min-w-0 flex-1 items-start gap-4">
         {left ? <div className="shrink-0">{left}</div> : null}
         <div className={cn("min-w-0 flex-1", left && "pt-2")}>

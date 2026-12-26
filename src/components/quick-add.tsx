@@ -96,7 +96,7 @@ function QuickAddItem({
       <button
         type="button"
         onClick={onClick}
-        className="press flex h-14 w-full items-center gap-3.5 rounded-[20px] px-3.5 text-left text-[15.5px] font-semibold hover:bg-muted active:bg-muted"
+        className="press flex h-14 w-full items-center gap-4 rounded-[20px] px-3.5 text-left text-[15.5px] font-semibold hover:bg-muted active:bg-muted"
       >
         <Icon className="size-[22px]" strokeWidth={1.6} />
         {label}

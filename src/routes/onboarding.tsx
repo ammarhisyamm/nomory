@@ -206,7 +206,7 @@ function Onboarding() {
               <div className="onboarding-illustration relative mt-6 grid min-h-[300px] w-full place-items-center">
                 <StepVisual visual={step.visual} />
               </div>
-              <span className="onboarding-copy mt-4 inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-[12.5px] font-medium text-muted-foreground shadow-[var(--shadow-pill)]">
+              <span className="onboarding-copy mt-4 inline-flex items-center gap-2 rounded-full bg-card px-3 py-1.5 text-[12.5px] font-medium text-muted-foreground shadow-[var(--shadow-pill)]">
                 {index + 1} of {steps.length} · {step.pill}
               </span>
               <h1 className="onboarding-copy font-display mt-4 text-balance text-[26px] leading-[1.15] font-semibold tracking-tight">

@@ -279,7 +279,7 @@ export function AddMealDrawer({
                 </button>
               </div>
             </section>
-            <section className="space-y-10 pt-4">
+            <section className="space-y-8 pt-2">
               <MealForm values={values} onChange={setValues} />
               <button
                 type="button"

@@ -349,7 +349,7 @@ function WishlistPage() {
           </p>
         </section>
 
-        <div className="mt-10">
+        <div className="mt-8">
           <SegmentedTabs
             value={filter}
             onChange={setFilter}
@@ -604,17 +604,17 @@ function WishlistCard({
             {item.title || item.place || host || "Saved spot"}
           </p>
           {item.place && item.title ? (
-            <p className="mt-1 flex items-center gap-1.5 text-[13px] text-muted-foreground">
+            <p className="mt-1 flex items-center gap-2 text-[13px] text-muted-foreground">
               <MapPin className="size-3.5 shrink-0" strokeWidth={2} />
               <span className="truncate">{item.place}</span>
             </p>
           ) : null}
           {item.note ? (
-            <p className="mt-1.5 line-clamp-2 text-[13.5px] leading-snug text-muted-foreground">
+            <p className="mt-2 line-clamp-2 text-[13.5px] leading-snug text-muted-foreground">
               {item.note}
             </p>
           ) : null}
-          <p className="mt-1.5 text-[12px] text-subtle">
+          <p className="mt-2 text-[12px] text-subtle">
             {PLATFORM_LABELS[item.platform]}
             {host ? ` · ${host}` : ""} ·{" "}
             {new Date(item.createdAt).toLocaleDateString(undefined, {
@@ -630,7 +630,7 @@ function WishlistCard({
             href={item.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-[13.5px] font-bold text-foreground"
+            className="press inline-flex h-10 items-center gap-2 rounded-full bg-muted px-4 text-[13.5px] font-bold text-foreground"
           >
             <ExternalLink className="size-4" strokeWidth={2} />
             Open
@@ -641,7 +641,7 @@ function WishlistCard({
             type="button"
             onClick={onEnrich}
             disabled={enriching}
-            className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-[13.5px] font-bold text-foreground disabled:opacity-60"
+            className="press inline-flex h-10 items-center gap-2 rounded-full bg-muted px-4 text-[13.5px] font-bold text-foreground disabled:opacity-60"
           >
             {enriching ? (
               <Loader2 className="size-4 animate-spin" />
@@ -655,7 +655,7 @@ function WishlistCard({
           type="button"
           onClick={onToggle}
           className={cn(
-            "press inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-bold",
+            "press inline-flex h-10 items-center gap-2 rounded-full px-4 text-[13.5px] font-bold",
             tried ? "bg-muted text-foreground" : "bg-foreground text-background",
           )}
         >
@@ -666,7 +666,7 @@ function WishlistCard({
           <button
             type="button"
             onClick={requestAddMeal}
-            className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-[13.5px] font-bold text-foreground"
+            className="press inline-flex h-10 items-center gap-2 rounded-full bg-muted px-4 text-[13.5px] font-bold text-foreground"
           >
             <UtensilsCrossed className="size-4" strokeWidth={2} />
             Log meal
@@ -677,7 +677,7 @@ function WishlistCard({
           onClick={() => (confirmDelete ? onRemove() : setConfirmDelete(true))}
           aria-label={confirmDelete ? "Tap again to remove" : "Remove"}
           className={cn(
-            "press ml-auto inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold transition-all duration-200",
+            "press ml-auto inline-flex h-10 items-center gap-2 rounded-full px-3 text-[13px] font-bold transition-all duration-200",
             confirmDelete ? "bg-destructive px-4 text-destructive-foreground" : "text-subtle",
           )}
         >

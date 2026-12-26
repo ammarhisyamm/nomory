@@ -106,7 +106,7 @@ function JoinPage() {
               <h1 className="mt-1 font-display text-[24px] leading-tight font-extrabold break-words">
                 {preview.name}
               </h1>
-              <p className="mt-2 inline-flex items-center gap-1.5 text-[14px] text-muted-foreground">
+              <p className="mt-2 inline-flex items-center gap-2 text-[14px] text-muted-foreground">
                 <Users className="size-4" /> {preview.memberCount}{" "}
                 {preview.memberCount === 1 ? "member" : "members"}
               </p>

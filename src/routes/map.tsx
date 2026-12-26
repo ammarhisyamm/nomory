@@ -370,7 +370,7 @@ function FoodMap({
           <button
             type="button"
             onClick={requestAddMeal}
-            className="primary-button press mt-3 inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold text-accent-foreground"
+            className="primary-button press mt-3 inline-flex h-10 items-center gap-2 rounded-full px-4 text-[13px] font-bold text-accent-foreground"
           >
             <Plus className="size-4" /> Add a meal
           </button>
@@ -409,7 +409,7 @@ function PinSheet({ pin, onClose }: { pin: Pin; onClose: () => void }) {
         href={`https://www.google.com/maps/dir/?api=1&destination=${pin.latitude},${pin.longitude}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="press mt-3 inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-[13px] font-bold"
+        className="press mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-muted px-4 text-[13px] font-bold"
       >
         <Navigation className="size-4" /> Directions
       </a>
@@ -435,7 +435,7 @@ function MealStrip({ meals }: { meals: Meal[] }) {
             className="size-20"
             rounded="rounded-[20px]"
           />
-          <p className="mt-1.5 truncate text-[12px] font-semibold">{meal.mealName || "Meal"}</p>
+          <p className="mt-2 truncate text-[12px] font-semibold">{meal.mealName || "Meal"}</p>
         </Link>
       ))}
     </div>
@@ -467,13 +467,13 @@ function PlaceRow({
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[16px] font-bold">{place.name}</p>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12.5px] text-muted-foreground">
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[12.5px] text-muted-foreground">
             <span>
               {place.visits} {place.visits === 1 ? "visit" : "visits"}
             </span>
             {place.avgRating ? (
-              <span className="inline-flex items-center gap-0.5">
-                <Star className="size-3 text-foreground" fill="currentColor" />
+              <span className="inline-flex items-center gap-1">
+                <Star className="size-3 text-accent" fill="currentColor" />
                 {place.avgRating.toFixed(1)}
               </span>
             ) : null}
@@ -495,7 +495,7 @@ function PlaceRow({
               <button
                 type="button"
                 onClick={onShowOnMap}
-                className="press mt-2 inline-flex h-10 items-center gap-1.5 rounded-full bg-muted px-4 text-[13px] font-semibold"
+                className="press mt-2 inline-flex h-10 items-center gap-2 rounded-full bg-muted px-4 text-[13px] font-semibold"
               >
                 <MapPin className="size-4" /> Show on map
               </button>

@@ -97,7 +97,7 @@ export function StreakModal() {
           <p className="text-[14.5px] font-semibold">
             {isStreakGoal(count) ? "Goal reached" : `${left} more ${left === 1 ? "day" : "days"}`}
           </p>
-          <div className="streak-goal my-2.5">
+          <div className="streak-goal my-2">
             <span style={{ width: `${Math.max(progress * 100, 5)}%` }} />
           </div>
           <p className="text-[13px] text-muted-foreground">

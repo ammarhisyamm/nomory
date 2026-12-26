@@ -325,7 +325,7 @@ function SettingsGroup({
   danger?: boolean;
 }) {
   return (
-    <section className="mt-10" aria-label={title}>
+    <section className="mt-8 [header+&]:mt-0" aria-label={title}>
       <h2
         className={`mb-3 px-1 text-[14px] font-medium ${danger ? "text-destructive" : "text-muted-foreground"}`}
       >

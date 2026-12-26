@@ -132,7 +132,7 @@ function TodayPage() {
             ) : null}
           </div>
         </section>
-        <div className="mt-12 space-y-4">
+        <div className="mt-8 space-y-4">
           <StreakCard meals={meals} streak={streak} />
           {recapTeaser ? (
             <RecapTeaser label={recapTeaser.label} count={recapTeaser.totalMeals} />
@@ -214,8 +214,8 @@ function OnThisDayCard({ memory }: { memory: OnThisDayMemory }) {
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-[13.5px] text-subtle">On this day</p>
-        <p className="mt-0.5 text-[16px] font-semibold">{memory.label}</p>
-        <p className="mt-0.5 truncate text-[13.5px] text-muted-foreground">
+        <p className="mt-1 text-[16px] font-semibold">{memory.label}</p>
+        <p className="mt-1 truncate text-[13.5px] text-muted-foreground">
           {names || `${memory.meals.length} ${memory.meals.length === 1 ? "meal" : "meals"} saved`}
           {" · "}
           {formatDateLabel(memory.date, { month: "short", day: "numeric", year: "numeric" })}
@@ -234,8 +234,8 @@ function RecapTeaser({ label, count }: { label: string; count: number }) {
     >
       <span className="relative min-w-0 flex-1">
         <span className="block text-[13.5px] text-muted-foreground">Your recap is ready</span>
-        <span className="mt-0.5 block truncate text-[16px] font-semibold">{label} in food</span>
-        <span className="mt-0.5 block text-[13px] text-muted-foreground">{count} memories</span>
+        <span className="mt-1 block truncate text-[16px] font-semibold">{label} in food</span>
+        <span className="mt-1 block text-[13px] text-muted-foreground">{count} memories</span>
       </span>
       <OpenPill />
     </Link>
@@ -250,7 +250,7 @@ function WishlistTeaser() {
     <Link to="/wishlist" className="surface-card press flex items-center gap-4 p-6">
       <span className="min-w-0 flex-1">
         <span className="block text-[13.5px] text-subtle">Want to try</span>
-        <span className="mt-0.5 block text-[15.5px] leading-snug font-semibold">
+        <span className="mt-1 block text-[15.5px] leading-snug font-semibold">
           {waiting.length > 0
             ? `${waiting.length} ${waiting.length === 1 ? "spot" : "spots"} saved from your feed`
             : "Save food from your feed"}

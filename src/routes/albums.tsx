@@ -126,7 +126,7 @@ function AlbumsPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[16px] font-bold">{album.name}</p>
-                    <p className="mt-1 flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                    <p className="mt-1 flex items-center gap-2 text-[13px] text-muted-foreground">
                       <Users className="size-3.5" strokeWidth={2} />
                       {album.memberCount} {album.memberCount === 1 ? "member" : "members"} ·{" "}
                       {album.mealCount} {album.mealCount === 1 ? "meal" : "meals"}

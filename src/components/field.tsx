@@ -195,7 +195,7 @@ export function PasswordField({
         minLength === undefined ? (
           hint
         ) : (
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-2">
             <span className="grid size-4 place-items-center" aria-hidden>
               {longEnough ? (
                 <SuccessSeal animated className="size-4" />
@@ -353,7 +353,7 @@ export function FormSection({
 }) {
   return (
     <div role="group" aria-label={title} className="min-w-0">
-      <div className="mb-2.5 flex items-baseline justify-between gap-3 px-0.5">
+      <div className="mb-2 flex items-baseline justify-between gap-3">
         <p className="text-[14px] font-semibold">{title}</p>
         {aside ? <p className="text-[13px] text-muted-foreground">{aside}</p> : null}
       </div>

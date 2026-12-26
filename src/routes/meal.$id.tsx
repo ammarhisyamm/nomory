@@ -380,7 +380,11 @@ function MealDetailPage() {
             <p className="text-[15px] text-muted-foreground">
               {rating ? "Your rating" : "Rate it"}
             </p>
-            <div className="-mr-2 flex" role="radiogroup" aria-label="Rate this meal">
+            <div
+              className="star-input star-input-small"
+              role="radiogroup"
+              aria-label="Rate this meal"
+            >
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
                   key={star}
@@ -390,14 +394,15 @@ function MealDetailPage() {
                   aria-checked={rating === star}
                   aria-label={`${star} out of 5 stars`}
                   onClick={() => rate(star)}
-                  className="press grid h-11 w-9 place-items-center"
+                  data-on={star <= rating}
                 >
                   <Star
                     key={star <= rating ? `on-${rateCount}` : "off"}
-                    className={cn("size-[22px]", rateCount > 0 && star <= rating && "star-pop")}
+                    className={cn(rateCount > 0 && star <= rating && "star-pop")}
                     style={{ "--i": star } as CSSProperties}
-                    fill={star <= rating ? "currentColor" : "none"}
-                    strokeWidth={1.6}
+                    fill="currentColor"
+                    strokeWidth={1.5}
+                    strokeLinejoin="round"
                   />
                 </button>
               ))}
@@ -408,7 +413,7 @@ function MealDetailPage() {
           {menu.length > 0 ? (
             <div className="border-t border-border py-5">
               <p className="text-[15px] text-muted-foreground">Ordered</p>
-              <ul className="mt-3 space-y-2.5">
+              <ul className="mt-3 space-y-2">
                 {menu.map((item, index) => (
                   <li key={index} className="flex justify-between gap-4 text-[15px]">
                     <span className="min-w-0 break-words">{item.name}</span>
