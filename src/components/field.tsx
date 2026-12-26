@@ -13,9 +13,8 @@ import { formatDateLabel, formatTimeLabel, toDateKey } from "@/lib/meals";
 import { cn } from "@/lib/utils";
 
 /**
- * Every text input in the app. The label sits inside the box, above the value,
- * so what a field is for stays visible while typing. Put related fields in a
- * `FieldGroup` to join them into one card.
+ * Every text input in the app: a label, then a white box with a soft edge.
+ * `FieldGroup` spaces related fields evenly, stacked or side by side.
  */
 
 type BoxProps = {
@@ -50,16 +49,14 @@ function FieldBox({
 }: BoxProps & { id: string; children: ReactNode }) {
   return (
     <div className="field-wrap">
+      <label htmlFor={id} className="field-label">
+        {label}
+      </label>
       <div className={cn("field", className)} data-error={Boolean(error)} onClick={focusInput}>
         {icon ? <span className="field-icon">{icon}</span> : null}
-        <div className="min-w-0 flex-1">
-          <label htmlFor={id} className="field-label">
-            {label}
-          </label>
-          <div className="field-value">
-            {prefix ? <span className="field-prefix">{prefix}</span> : null}
-            {children}
-          </div>
+        <div className="field-value">
+          {prefix ? <span className="field-prefix">{prefix}</span> : null}
+          {children}
         </div>
         {end}
       </div>
@@ -335,7 +332,7 @@ export function NoteField({
   );
 }
 
-/** Joins fields into one card with hairlines between them. */
+/** Even spacing between related fields. */
 export function FieldGroup({
   children,
   columns,
@@ -365,7 +362,7 @@ export function FormSection({
 }) {
   return (
     <div role="group" aria-label={title} className="min-w-0">
-      <div className="mb-3 flex items-baseline justify-between gap-3 px-1">
+      <div className="mb-2.5 flex items-baseline justify-between gap-3 px-0.5">
         <p className="text-[14px] font-semibold">{title}</p>
         {aside ? <p className="text-[13px] text-muted-foreground">{aside}</p> : null}
       </div>

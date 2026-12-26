@@ -356,7 +356,7 @@ function WishlistPage() {
 
           <div id="wishlist-form" className="note-reveal" data-open={formOpen}>
             <div>
-              <div className="space-y-3 pt-4">
+              <div className="space-y-5 pt-6">
                 <TextField
                   ref={urlRef}
                   label="Link"
@@ -430,7 +430,7 @@ function WishlistPage() {
                   type="button"
                   onClick={save}
                   disabled={!canSave || saving}
-                  className="press flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground text-[15px] font-bold text-background disabled:opacity-40"
+                  className="ink-button press flex h-[52px] w-full items-center justify-center gap-2 rounded-[17px] text-[15px] font-bold"
                 >
                   {saving ? (
                     <Loader2 className="size-4 animate-spin" />

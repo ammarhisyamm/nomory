@@ -263,7 +263,7 @@ function WishlistTeaser() {
 
 function OpenPill() {
   return (
-    <span className="relative shrink-0 rounded-full bg-foreground px-4.5 py-2 text-[13px] font-medium text-background">
+    <span className="ink-button relative shrink-0 rounded-[13px] px-4.5 py-2.5 text-[13.5px] font-medium">
       Open
     </span>
   );

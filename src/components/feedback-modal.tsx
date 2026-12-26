@@ -108,7 +108,7 @@ export function FeedbackModal() {
               type="button"
               data-autofocus
               onClick={() => setProblem(null)}
-              className="press mt-7 h-14 w-full rounded-full bg-foreground px-6 text-[15px] font-semibold text-background"
+              className="ink-button press mt-7 h-14 w-full rounded-[18px] px-6 text-[16px] font-semibold"
             >
               Okay
             </button>

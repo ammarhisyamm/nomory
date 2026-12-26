@@ -180,7 +180,7 @@ export function MealForm({
     .slice(0, 5);
 
   return (
-    <div className="w-full min-w-0 space-y-7">
+    <div className="w-full min-w-0 space-y-8">
       <TextField
         label="What did you eat?"
         value={values.mealName}
@@ -266,7 +266,7 @@ export function MealForm({
           autoComplete="off"
           clearable
         />
-        <div className="no-scrollbar -mx-1 mt-2 flex gap-2 overflow-x-auto p-1">
+        <div className="no-scrollbar -mx-1 mt-2.5 flex gap-2 overflow-x-auto p-1">
           {pinned ? (
             <span className="pop-in inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-muted pr-1 pl-3 text-[13.5px] font-medium">
               <SuccessSeal animated className="size-[18px]" />
@@ -334,7 +334,7 @@ export function MealForm({
                   aria-label={`Remove menu item ${index + 1}`}
                   data-sound="remove"
                   onClick={() => removeMenuItem(index)}
-                  className="field-button self-center"
+                  className="field-button"
                 >
                   <X className="size-4" strokeWidth={1.9} />
                 </button>

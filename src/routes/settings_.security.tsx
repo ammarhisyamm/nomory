@@ -69,7 +69,7 @@ function SecurityPage() {
   };
   return (
     <SettingsDetail title="Password & security" subtitle="Keep your Nomory account secure.">
-      <form onSubmit={submit} className="surface-card space-y-4 p-5">
+      <form onSubmit={submit} className="surface-card space-y-6 p-5">
         <FieldGroup>
           <PasswordField
             label="Current password"
@@ -93,7 +93,7 @@ function SecurityPage() {
           {saving ? <Loader2 className="size-4 animate-spin" /> : null} Save new password
         </button>
       </form>
-      <form onSubmit={saveRecoveryEmail} className="surface-card mt-5 space-y-4 p-5">
+      <form onSubmit={saveRecoveryEmail} className="surface-card mt-5 space-y-6 p-5">
         <div>
           <h2 className="text-[16px] font-bold">Recovery email</h2>
           <p className="mt-1 text-[13px] leading-5 text-muted-foreground">

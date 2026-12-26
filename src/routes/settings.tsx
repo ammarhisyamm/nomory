@@ -109,7 +109,7 @@ function SettingsPage() {
         />
         <SettingsGroup title="General">
           {user?.username ? (
-            <form onSubmit={saveName} className="space-y-3 p-5">
+            <form onSubmit={saveName} className="space-y-5 p-5">
               <TextField
                 id="settings-display-name"
                 label="Display name"

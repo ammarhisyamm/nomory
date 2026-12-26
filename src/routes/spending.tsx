@@ -245,7 +245,7 @@ function SpendingPage() {
                     </button>
                   ))}
                 </div>
-                <div className="flex gap-2.5">
+                <div className="flex items-end gap-3 pt-2">
                   <div className="min-w-0 flex-1">
                     <PriceField
                       label="Monthly budget"
@@ -257,7 +257,7 @@ function SpendingPage() {
                   <button
                     type="button"
                     onClick={() => applyBudget(Number(budgetInput) || 0)}
-                    className="primary-button press h-[66px] rounded-[20px] px-6 text-[14.5px] font-bold text-accent-foreground"
+                    className="primary-button press h-[54px] rounded-[16px] px-6 text-[14.5px] font-bold text-accent-foreground"
                   >
                     Save
                   </button>

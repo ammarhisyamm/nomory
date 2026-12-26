@@ -232,7 +232,7 @@ function SearchPage() {
 
         <div className="note-reveal" data-open={moreOpen}>
           <div>
-            <section className="surface-card mt-3 space-y-4 p-4" aria-label="More filters">
+            <section className="surface-card mt-3 space-y-6 p-5" aria-label="More filters">
               <div>
                 <p className="mb-2 text-[13px] font-semibold text-muted-foreground">Sort by</p>
                 <div className="flex flex-wrap gap-2">

@@ -158,7 +158,7 @@ function LoginPage() {
           </div>
         ) : null}
 
-        <form onSubmit={submit} className="surface-card mt-4 space-y-4 p-6">
+        <form onSubmit={submit} className="surface-card mt-4 space-y-5 p-6">
           {mode === "register" ? (
             <FieldGroup columns>
               <TextField

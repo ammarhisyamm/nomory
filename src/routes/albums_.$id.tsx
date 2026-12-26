@@ -169,7 +169,7 @@ function AlbumPage() {
               <button
                 type="button"
                 onClick={() => setInviteOpen(true)}
-                className="press inline-flex h-10 items-center gap-1.5 rounded-full bg-foreground px-4 text-[13.5px] font-bold text-background"
+                className="ink-button press inline-flex h-10 items-center gap-1.5 rounded-[13px] px-4 text-[13.5px] font-bold"
               >
                 <Share2 className="size-4" /> Invite
               </button>

@@ -48,7 +48,7 @@ function ResetPasswordPage() {
         >
           <ArrowLeft className="size-[19px]" strokeWidth={1.9} />
         </Link>
-        <form onSubmit={submit} className="surface-card mt-12 space-y-4 p-6">
+        <form onSubmit={submit} className="surface-card mt-12 space-y-6 p-6">
           <h1 className="font-display text-[28px] font-extrabold tracking-tight">
             Choose a new password
           </h1>
