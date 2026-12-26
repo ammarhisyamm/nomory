@@ -1,6 +1,29 @@
-import { Check, Loader2, LocateFixed, MapPin, MessageSquarePlus, Star, X } from "lucide-react";
-import { useMemo, useState } from "react";
-import { cn } from "@/lib/utils";
+import {
+  Coffee,
+  Cookie,
+  CupSoda,
+  Loader2,
+  LocateFixed,
+  MapPin,
+  Moon,
+  Plus,
+  Star,
+  Sun,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import { useMemo, useState, type CSSProperties } from "react";
+import {
+  DateField,
+  FieldGroup,
+  FormSection,
+  NoteField,
+  PriceField,
+  TextField,
+  TimeField,
+  formatDigits,
+} from "@/components/field";
+import { SuccessSeal } from "@/components/success-seal";
 import { toast } from "@/lib/feedback";
 import { MEAL_TYPES, useMeals, type Meal, type MealType } from "@/lib/meals";
 
@@ -45,12 +68,15 @@ export function mealToForm(meal: Meal): MealFormValues {
   };
 }
 
-const fieldClass = "input-soft block h-12 w-full min-w-0 max-w-full px-4 text-[15px]";
+const TYPE_ICONS: Record<MealType, LucideIcon> = {
+  breakfast: Coffee,
+  lunch: Sun,
+  dinner: Moon,
+  snack: Cookie,
+  drink: CupSoda,
+};
 
-function formatPrice(value: string) {
-  if (!value) return "";
-  return new Intl.NumberFormat("id-ID").format(Number(value));
-}
+const RATING_WORDS = ["Tap a star", "Not for me", "It was okay", "Good", "Really good", "Loved it"];
 
 export function MealForm({
   values,
@@ -59,7 +85,6 @@ export function MealForm({
   values: MealFormValues;
   onChange: (next: MealFormValues) => void;
 }) {
-  const [showNote, setShowNote] = useState(Boolean(values.note));
   const [locating, setLocating] = useState(false);
   const { meals } = useMeals();
   const pinned = values.latitude !== null && values.longitude !== null;
@@ -139,194 +164,120 @@ export function MealForm({
     });
   };
 
+  const removeMenuItem = (index: number) => {
+    const menuItems = values.menuItems.filter((_, itemIndex) => itemIndex !== index);
+    onChange({
+      ...values,
+      menuItems,
+      price: String(menuItems.reduce((total, item) => total + Number(item.price || 0), 0)),
+    });
+  };
+
+  // Usual places first; once something is typed, only the ones that match it.
+  const typed = values.location.trim().toLowerCase();
+  const suggestions = knownPlaces
+    .filter(({ name }) => name.toLowerCase() !== typed && name.toLowerCase().includes(typed))
+    .slice(0, 5);
+
   return (
-    <div className="w-full min-w-0 space-y-5">
-      <Field label="Meal title">
-        <input
-          className={fieldClass}
-          value={values.mealName}
-          placeholder="Salmon bowl"
-          onChange={(e) => set("mealName", e.target.value)}
-        />
-      </Field>
+    <div className="w-full min-w-0 space-y-7">
+      <TextField
+        label="What did you eat?"
+        value={values.mealName}
+        placeholder="Salmon bowl"
+        autoComplete="off"
+        clearable
+        onValueChange={(mealName) => set("mealName", mealName)}
+      />
 
-      <Field label="Menu items">
-        <div className="space-y-2">
-          {values.menuItems.map((item, index) => (
-            <div key={index} className="grid min-w-0 grid-cols-[minmax(0,1fr)_40px] gap-2">
-              <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
-                <input
-                  className={`${fieldClass} min-w-0`}
-                  value={item.name}
-                  placeholder={`Menu ${index + 1}`}
-                  aria-label={`Menu item ${index + 1} name`}
-                  onChange={(e) => updateMenuItem(index, "name", e.target.value)}
-                />
-                <input
-                  className={`${fieldClass} min-w-0`}
-                  inputMode="numeric"
-                  type="text"
-                  value={formatPrice(item.price)}
-                  placeholder="Price"
-                  aria-label={`Menu item ${index + 1} price`}
-                  onChange={(e) =>
-                    updateMenuItem(index, "price", e.target.value.replace(/\D/g, ""))
-                  }
-                />
-              </div>
+      <FormSection title="Which meal?">
+        <div
+          className="meal-types"
+          role="radiogroup"
+          aria-label="Meal type"
+          style={
+            {
+              "--at": MEAL_TYPES.findIndex((type) => type.value === values.mealType),
+            } as CSSProperties
+          }
+        >
+          {MEAL_TYPES.map(({ value, label }) => {
+            const Icon = TYPE_ICONS[value];
+            return (
               <button
+                key={value}
                 type="button"
-                aria-label={`Remove menu item ${index + 1}`}
-                disabled={values.menuItems.length === 1}
-                onClick={() => {
-                  const menuItems = values.menuItems.filter((_, itemIndex) => itemIndex !== index);
-                  onChange({
-                    ...values,
-                    menuItems,
-                    price: String(
-                      menuItems.reduce((total, entry) => total + Number(entry.price || 0), 0),
-                    ),
-                  });
-                }}
-                className="press rounded-[14px] bg-muted text-lg text-muted-foreground disabled:opacity-30"
+                role="radio"
+                data-sound="tab"
+                aria-checked={values.mealType === value}
+                onClick={() => set("mealType", value)}
               >
-                −
+                <Icon className="size-[21px]" strokeWidth={1.6} aria-hidden />
+                {label}
               </button>
-            </div>
-          ))}
-          <button
-            type="button"
-            onClick={() => set("menuItems", [...values.menuItems, { name: "", price: "" }])}
-            className="press text-[13px] font-bold text-accent"
-          >
-            + Add another menu item
-          </button>
-          <p className="text-[12px] text-muted-foreground">
-            Total: {formatPrice(values.price) || "0"}
-          </p>
+            );
+          })}
         </div>
-      </Field>
+      </FormSection>
 
-      <Field label="Meal type">
-        <div className="grid min-w-0 grid-cols-2 gap-2">
-          {MEAL_TYPES.map((type) => (
+      <FormSection title="How was it?" aside={RATING_WORDS[values.rating]}>
+        <div className="star-input" role="radiogroup" aria-label="Rate this meal">
+          {[1, 2, 3, 4, 5].map((star) => (
             <button
-              key={type.value}
+              key={star}
               type="button"
-              onClick={() => set("mealType", type.value)}
-              data-selected={values.mealType === type.value}
-              className={cn(
-                "meal-type-option press relative text-[13.5px] font-semibold",
-                values.mealType === type.value ? "text-accent" : "text-muted-foreground",
-              )}
+              role="radio"
+              data-sound={`note-${star}`}
+              data-on={star <= values.rating}
+              aria-checked={values.rating === star}
+              aria-label={`${star} out of 5 stars`}
+              style={{ "--i": star } as CSSProperties}
+              onClick={() => set("rating", values.rating === star ? 0 : star)}
             >
-              <span>{type.label}</span>
-              {values.mealType === type.value ? (
-                <Check className="absolute top-3 right-3 size-4 text-accent" strokeWidth={2.5} />
-              ) : null}
+              <Star fill={star <= values.rating ? "currentColor" : "none"} strokeWidth={1.5} />
             </button>
           ))}
         </div>
-      </Field>
+      </FormSection>
 
-      <div className="grid w-full min-w-0 grid-cols-1 gap-5">
-        <Field label="Date">
-          <input
-            type="date"
-            className={fieldClass}
-            value={values.mealDate}
-            onChange={(e) => set("mealDate", e.target.value)}
-          />
-        </Field>
-        <Field label="Time">
-          <input
-            type="time"
-            className={fieldClass}
-            value={values.mealTime}
-            onChange={(e) => set("mealTime", e.target.value)}
-          />
-        </Field>
-      </div>
-
-      <div className="grid w-full min-w-0 grid-cols-1 gap-3">
-        <Field label="Rating">
-          <div
-            className="flex h-12 items-center gap-1 rounded-[14px] border border-input bg-card px-3 shadow-[var(--shadow-card)]"
-            role="radiogroup"
-            aria-label="Rate this meal"
-          >
-            {[1, 2, 3, 4, 5].map((star) => (
-              <button
-                key={star}
-                type="button"
-                role="radio"
-                data-sound={`note-${star}`}
-                aria-checked={values.rating === star}
-                aria-label={`${star} out of 5 stars`}
-                onClick={() => set("rating", values.rating === star ? 0 : star)}
-                className="press rounded-full p-1 text-foreground focus-visible:outline-2 focus-visible:outline-accent"
-              >
-                <Star className="size-5" fill={star <= values.rating ? "currentColor" : "none"} />
-              </button>
-            ))}
-          </div>
-        </Field>
-      </div>
+      <FieldGroup columns>
+        <DateField
+          label="Date"
+          value={values.mealDate}
+          placeholder="Pick a day"
+          onValueChange={(mealDate) => set("mealDate", mealDate)}
+        />
+        <TimeField
+          label="Time"
+          value={values.mealTime}
+          placeholder="Pick a time"
+          onValueChange={(mealTime) => set("mealTime", mealTime)}
+        />
+      </FieldGroup>
 
       <div>
-        <button
-          type="button"
-          aria-expanded={showNote}
-          onClick={() => setShowNote(!showNote)}
-          className="press inline-flex h-10 items-center gap-2 rounded-full bg-muted px-4 text-[13.5px] font-semibold text-muted-foreground"
-        >
-          <MessageSquarePlus className="size-4" />
-          {showNote ? "Hide note" : "Add a note"}
-        </button>
-        <div className="note-reveal" data-open={showNote} aria-hidden={!showNote}>
-          <textarea
-            rows={3}
-            tabIndex={showNote ? 0 : -1}
-            className="input-soft mt-3 block min-h-24 w-full min-w-0 max-w-full resize-y px-4 py-3 text-[15px] leading-[1.45]"
-            placeholder="What do you want to remember?"
-            value={values.note}
-            onChange={(e) => set("note", e.target.value)}
-          />
-        </div>
-      </div>
-
-      <Field label="Location">
-        <div className="relative w-full min-w-0">
-          <span className="form-location-icon pointer-events-none absolute top-1/2 left-3 size-8 -translate-y-1/2 rounded-[10px]">
-            <MapPin className="size-[16px]" strokeWidth={2.1} />
-          </span>
-          <input
-            className={`${fieldClass} pl-11`}
-            placeholder="Home, cafe, or restaurant"
-            value={values.location}
-            onChange={(e) => changeLocation(e.target.value)}
-            maxLength={160}
-            list="nomory-known-places"
-            autoComplete="off"
-          />
-          <datalist id="nomory-known-places">
-            {knownPlaces.map((place) => (
-              <option key={place.name} value={place.name} />
-            ))}
-          </datalist>
-        </div>
-        <div className="mt-2 flex min-h-10 items-center">
+        <TextField
+          label="Where"
+          icon={<MapPin className="size-[19px]" strokeWidth={1.7} />}
+          placeholder="Home, cafe or restaurant"
+          value={values.location}
+          onValueChange={changeLocation}
+          maxLength={160}
+          autoComplete="off"
+          clearable
+        />
+        <div className="no-scrollbar -mx-1 mt-2 flex gap-2 overflow-x-auto p-1">
           {pinned ? (
-            <span className="pop-in inline-flex h-9 items-center gap-1.5 rounded-full bg-muted pl-3 pr-1 text-[13px] font-bold text-foreground">
-              <Check className="size-4" strokeWidth={2.4} />
-              Pinned on your food map
+            <span className="pop-in inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-muted pr-1 pl-3 text-[13.5px] font-medium">
+              <SuccessSeal animated className="size-[18px]" />
+              On your food map
               <button
                 type="button"
                 aria-label="Remove map pin"
                 onClick={() => onChange({ ...values, latitude: null, longitude: null })}
-                className="press grid size-7 place-items-center rounded-full hover:bg-foreground/10"
+                className="press grid size-8 place-items-center rounded-full text-muted-foreground"
               >
-                <X className="size-3.5" strokeWidth={2.4} />
+                <X className="size-3.5" strokeWidth={2} />
               </button>
             </span>
           ) : (
@@ -334,27 +285,79 @@ export function MealForm({
               type="button"
               onClick={pinCurrentLocation}
               disabled={locating}
-              className="press inline-flex h-9 items-center gap-1.5 rounded-full bg-muted px-3 text-[13px] font-bold text-muted-foreground disabled:opacity-60"
+              className="chip !min-h-10"
             >
               {locating ? (
                 <Loader2 className="size-4 animate-spin" />
               ) : (
-                <LocateFixed className="size-4" strokeWidth={2} />
+                <LocateFixed className="size-4" strokeWidth={1.7} />
               )}
-              {locating ? "Finding you…" : "Pin my current location"}
+              {locating ? "Finding you…" : "Pin where I am"}
             </button>
           )}
+          {suggestions.map((place) => (
+            <button
+              key={place.name}
+              type="button"
+              className="chip !min-h-10"
+              onClick={() => changeLocation(place.name)}
+            >
+              {place.name}
+            </button>
+          ))}
         </div>
-      </Field>
-    </div>
-  );
-}
+      </div>
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="w-full min-w-0">
-      <p className="mb-2 text-[13px] font-bold text-foreground">{label}</p>
-      {children}
+      <FormSection
+        title="What did you order?"
+        aside={Number(values.price) > 0 ? `Total Rp${formatDigits(values.price)}` : "Optional"}
+      >
+        <FieldGroup>
+          {values.menuItems.map((item, index) => (
+            <div key={index} className="menu-row">
+              <TextField
+                label={`Item ${index + 1}`}
+                value={item.name}
+                placeholder="Dish or drink"
+                autoComplete="off"
+                onValueChange={(name) => updateMenuItem(index, "name", name)}
+              />
+              <PriceField
+                label="Price"
+                value={item.price}
+                placeholder="0"
+                onValueChange={(price) => updateMenuItem(index, "price", price)}
+              />
+              {values.menuItems.length > 1 ? (
+                <button
+                  type="button"
+                  aria-label={`Remove menu item ${index + 1}`}
+                  data-sound="remove"
+                  onClick={() => removeMenuItem(index)}
+                  className="field-button self-center"
+                >
+                  <X className="size-4" strokeWidth={1.9} />
+                </button>
+              ) : null}
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => set("menuItems", [...values.menuItems, { name: "", price: "" }])}
+            className="field-add"
+          >
+            <Plus className="size-[18px]" strokeWidth={1.8} />
+            Add another item
+          </button>
+        </FieldGroup>
+      </FormSection>
+
+      <NoteField
+        label="Note"
+        placeholder="What do you want to remember?"
+        value={values.note}
+        onValueChange={(note) => set("note", note)}
+      />
     </div>
   );
 }

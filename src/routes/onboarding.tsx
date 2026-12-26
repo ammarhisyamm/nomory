@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type CSSProperties } from "react";
 import { Clock3, MapPin } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { TextField } from "@/components/field";
 import { cn } from "@/lib/utils";
 import { getAuthStatus } from "@/lib/auth";
 import { completeGoogleUsername } from "@/lib/auth";
@@ -169,23 +170,21 @@ function Onboarding() {
             <p className="mt-4 text-[16px] leading-[1.5] text-muted-foreground">
               This is how your diary will appear across your devices.
             </p>
-            <label className="mt-8 block text-[14px] font-semibold">
-              Username
-              <input
+            <div className="mt-8">
+              <TextField
+                label="Username"
+                prefix="@"
                 value={username}
-                onChange={(event) => setUsername(event.target.value)}
+                onValueChange={setUsername}
                 placeholder="your_nomory"
                 autoComplete="username"
                 autoCapitalize="none"
                 autoCorrect="off"
                 spellCheck={false}
                 maxLength={20}
-                className="input-soft mt-2 h-13 px-4 font-normal"
+                error={usernameError}
               />
-            </label>
-            {usernameError ? (
-              <p className="mt-3 text-[13px] font-medium text-destructive">{usernameError}</p>
-            ) : null}
+            </div>
             <button
               type="submit"
               disabled={!username.trim() || savingUsername}

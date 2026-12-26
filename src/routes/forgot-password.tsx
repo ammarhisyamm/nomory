@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowLeft, Loader2, Mail } from "lucide-react";
+import { TextField } from "@/components/field";
 import { requestPasswordReset } from "@/lib/password-recovery";
 import { NomoryLogo } from "@/components/nomory-logo";
 
@@ -70,29 +71,18 @@ function ForgotPasswordPage() {
               <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
                 Enter your recovery email and we’ll send a secure reset link.
               </p>
-              <label
-                htmlFor="recovery-email"
-                className="mt-6 block text-[13px] font-semibold text-muted-foreground"
-              >
-                Recovery email
-              </label>
-              <input
-                id="recovery-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                placeholder="you@example.com"
-                className="input-soft mt-2 h-12 w-full px-4 text-[15px]"
-              />
-              {error ? (
-                <p
-                  role="alert"
-                  className="mt-3 rounded-[14px] bg-destructive/10 px-4 py-3 text-[14px] font-medium text-destructive"
-                >
-                  {error}
-                </p>
-              ) : null}
+              <div className="mt-6">
+                <TextField
+                  id="recovery-email"
+                  type="email"
+                  label="Recovery email"
+                  value={email}
+                  onValueChange={setEmail}
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  error={error}
+                />
+              </div>
               <button
                 type="submit"
                 disabled={busy}

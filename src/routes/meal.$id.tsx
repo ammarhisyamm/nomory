@@ -104,6 +104,7 @@ function MealDetailPage() {
   const startEdit = () => {
     setValues(mealToForm(meal));
     setEditing(true);
+    window.scrollTo(0, 0);
   };
 
   const saveEdit = async () => {

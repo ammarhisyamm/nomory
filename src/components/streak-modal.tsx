@@ -1,12 +1,18 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Share2 } from "lucide-react";
 import { toast } from "@/lib/feedback";
 import { playSound, type SoundName } from "@/lib/sound";
+import { useMeals } from "@/lib/meals";
+import { isStreakGoal, nextStreakGoal } from "@/lib/streak";
+import { Flame } from "./flame";
 import { RollingNumber } from "./rolling-number";
 import { Sheet } from "./sheet";
+import { WeekPhotos, lastWeek } from "./week-photos";
 
 export function StreakModal() {
+  const { meals } = useMeals();
   const [days, setDays] = useState<number | null>(null);
+  const week = useMemo(() => lastWeek(meals), [meals]);
 
   useEffect(() => {
     const onStreak = (event: Event) => {
@@ -49,39 +55,29 @@ export function StreakModal() {
     }
   };
 
-  // The last seven days, ending today.
-  const week = Array.from({ length: 7 }, (_, index) => {
-    const date = new Date();
-    date.setDate(date.getDate() - (6 - index));
-    return {
-      label: date.toLocaleDateString(undefined, { weekday: "short" }),
-      on: index >= 7 - Math.min(count, 7),
-    };
-  });
+  const { goal, left } = nextStreakGoal(count);
 
   return (
     <Sheet open={days !== null} onClose={close} labelledBy="streak-title" layer="z-[110]">
-      <div className="pt-6 pb-7 text-center">
-        <p className="text-[84px] leading-none font-medium tracking-[-0.05em]">
-          <RollingNumber value={String(count)} />
-        </p>
-        <h2 id="streak-title" className="mt-3 text-[22px] font-semibold">
-          {unit} in a row
+      <div className="pt-5 pb-8 text-center">
+        <div className="streak-flame">
+          <Flame className="w-[132px]" />
+          <span className="streak-flame-number" data-long={count > 99}>
+            <RollingNumber value={String(count)} />
+          </span>
+          {Array.from({ length: 7 }, (_, index) => (
+            <i key={index} style={{ "--i": index } as CSSProperties} />
+          ))}
+        </div>
+        <h2 id="streak-title" className="mt-6 text-[25px] font-semibold">
+          {isStreakGoal(count) ? `${count} days, goal reached` : `${count} ${unit} in a row`}
         </h2>
         <p className="mx-auto mt-2 max-w-xs text-[15px] leading-6 text-muted-foreground">
-          Come back tomorrow to keep it going.
+          {left} more {left === 1 ? "day" : "days"} to your {goal}-day goal.
         </p>
       </div>
-      <div className="surface-card grid grid-cols-7 p-4" aria-hidden>
-        {week.map((day, index) => (
-          <span key={index} className="grid justify-items-center gap-3">
-            <span
-              className={`h-9 w-[3px] rounded-full ${day.on ? "week-mark bg-accent" : "bg-border"}`}
-              style={{ "--i": index } as CSSProperties}
-            />
-            <span className="text-[11.5px] text-subtle">{day.label}</span>
-          </span>
-        ))}
+      <div className="surface-card px-4 py-5" data-stamp aria-hidden>
+        <WeekPhotos days={week} />
       </div>
       <div className="mt-5 flex gap-2.5">
         <button

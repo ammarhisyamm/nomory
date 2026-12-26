@@ -15,6 +15,7 @@ import {
   Volume2,
 } from "lucide-react";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
+import { TextField } from "@/components/field";
 import { isSoundOn, playSound, setSoundOn } from "@/lib/sound";
 import { ConfirmSheet } from "@/components/sheet";
 import { getAuthStatus } from "@/lib/auth";
@@ -109,16 +110,14 @@ function SettingsPage() {
         <SettingsGroup title="General">
           {user?.username ? (
             <form onSubmit={saveName} className="space-y-3 p-5">
-              <label className="block text-[13px] font-bold" htmlFor="settings-display-name">
-                Display name
-              </label>
-              <input
+              <TextField
                 id="settings-display-name"
-                className="input-soft h-12 px-4 text-[15px] font-normal"
+                label="Display name"
                 value={displayName}
-                onChange={(event) => setDisplayName(event.target.value)}
+                onValueChange={setDisplayName}
                 autoComplete="name"
                 maxLength={40}
+                clearable
               />
               <button
                 type="submit"

@@ -13,6 +13,7 @@ import {
   type Meal,
   type MealType,
 } from "@/lib/meals";
+import { DateField, FieldGroup, PriceField } from "@/components/field";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/search")({
@@ -153,8 +154,8 @@ function SearchPage() {
         <label htmlFor="meal-search" className="sr-only">
           Search meals
         </label>
-        <div className="surface-card flex h-14 items-center gap-3 px-5 transition-colors focus-within:border-accent">
-          <SearchIcon className="size-[19px] text-subtle" strokeWidth={1.9} />
+        <div className="field search-field">
+          <SearchIcon className="field-icon size-5" strokeWidth={1.8} />
           <input
             id="meal-search"
             autoFocus
@@ -162,15 +163,16 @@ function SearchPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ramen, coffee, homemade…"
             data-bare
-            className="h-full w-full bg-transparent text-[15px] placeholder:text-subtle"
+            className="h-full w-full !bg-transparent text-[16px] placeholder:text-subtle"
           />
           {query ? (
             <button
               type="button"
+              aria-label="Clear search"
               onClick={() => setQuery("")}
-              className="press pop-in rounded-full px-3 py-2 text-[13px] font-semibold text-muted-foreground"
+              className="field-button pop-in"
             >
-              Clear
+              <X className="size-[18px]" strokeWidth={1.9} />
             </button>
           ) : null}
         </div>
@@ -274,56 +276,36 @@ function SearchPage() {
                   ))}
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <label className="block min-w-0">
-                  <span className="mb-1.5 block text-[13px] font-semibold text-muted-foreground">
-                    From
-                  </span>
-                  <input
-                    type="date"
-                    value={filters.from}
-                    max={filters.to || undefined}
-                    onChange={(e) => set("from", e.target.value)}
-                    className="input-soft block h-12 w-full min-w-0 px-3 text-[14px]"
-                  />
-                </label>
-                <label className="block min-w-0">
-                  <span className="mb-1.5 block text-[13px] font-semibold text-muted-foreground">
-                    To
-                  </span>
-                  <input
-                    type="date"
-                    value={filters.to}
-                    min={filters.from || undefined}
-                    onChange={(e) => set("to", e.target.value)}
-                    className="input-soft block h-12 w-full min-w-0 px-3 text-[14px]"
-                  />
-                </label>
-                <label className="block min-w-0">
-                  <span className="mb-1.5 block text-[13px] font-semibold text-muted-foreground">
-                    Min price (Rp)
-                  </span>
-                  <input
-                    inputMode="numeric"
-                    value={filters.minPrice}
-                    onChange={(e) => set("minPrice", e.target.value.replace(/\D/g, ""))}
-                    placeholder="0"
-                    className="input-soft block h-12 w-full min-w-0 px-3 text-[14px]"
-                  />
-                </label>
-                <label className="block min-w-0">
-                  <span className="mb-1.5 block text-[13px] font-semibold text-muted-foreground">
-                    Max price (Rp)
-                  </span>
-                  <input
-                    inputMode="numeric"
-                    value={filters.maxPrice}
-                    onChange={(e) => set("maxPrice", e.target.value.replace(/\D/g, ""))}
-                    placeholder="Any"
-                    className="input-soft block h-12 w-full min-w-0 px-3 text-[14px]"
-                  />
-                </label>
-              </div>
+              <FieldGroup columns>
+                <DateField
+                  label="From"
+                  value={filters.from}
+                  max={filters.to || undefined}
+                  placeholder="Any day"
+                  onValueChange={(from) => set("from", from)}
+                />
+                <DateField
+                  label="To"
+                  value={filters.to}
+                  min={filters.from || undefined}
+                  placeholder="Any day"
+                  onValueChange={(to) => set("to", to)}
+                />
+              </FieldGroup>
+              <FieldGroup columns>
+                <PriceField
+                  label="Lowest price"
+                  value={filters.minPrice}
+                  placeholder="0"
+                  onValueChange={(price) => set("minPrice", price)}
+                />
+                <PriceField
+                  label="Highest price"
+                  value={filters.maxPrice}
+                  placeholder="Any"
+                  onValueChange={(price) => set("maxPrice", price)}
+                />
+              </FieldGroup>
               {filterCount > 0 ? (
                 <button
                   type="button"

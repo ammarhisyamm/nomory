@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/empty-state";
 import { FoodSticker } from "@/components/food-sticker";
 import { RollingNumber } from "@/components/rolling-number";
 import { useScrub } from "@/hooks/use-scrub";
+import { PriceField } from "@/components/field";
 import { playSound } from "@/lib/sound";
 import { getAuthStatus } from "@/lib/auth";
 import { toast } from "@/lib/feedback";
@@ -244,27 +245,19 @@ function SpendingPage() {
                     </button>
                   ))}
                 </div>
-                <div className="flex gap-2">
-                  <label className="min-w-0 flex-1">
-                    <span className="sr-only">Monthly budget in rupiah</span>
-                    <input
-                      inputMode="numeric"
-                      value={
-                        budgetInput
-                          ? new Intl.NumberFormat("id-ID").format(Number(budgetInput))
-                          : ""
-                      }
-                      onChange={(e) =>
-                        setBudgetInput(e.target.value.replace(/\D/g, "").slice(0, 11))
-                      }
-                      placeholder="e.g. 1.500.000"
-                      className="input-soft block h-12 w-full px-4 text-[15px]"
+                <div className="flex gap-2.5">
+                  <div className="min-w-0 flex-1">
+                    <PriceField
+                      label="Monthly budget"
+                      value={budgetInput}
+                      onValueChange={setBudgetInput}
+                      placeholder="1.500.000"
                     />
-                  </label>
+                  </div>
                   <button
                     type="button"
                     onClick={() => applyBudget(Number(budgetInput) || 0)}
-                    className="primary-button press h-12 rounded-full px-5 text-[14px] font-bold text-accent-foreground"
+                    className="primary-button press h-[66px] rounded-[20px] px-6 text-[14.5px] font-bold text-accent-foreground"
                   >
                     Save
                   </button>

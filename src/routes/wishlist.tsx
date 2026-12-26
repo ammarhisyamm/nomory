@@ -26,6 +26,7 @@ import { z } from "zod";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
 import { SegmentedTabs } from "@/components/segmented-tabs";
+import { FieldGroup, NoteField, TextField } from "@/components/field";
 import { toast } from "@/lib/feedback";
 import { requestAddMeal } from "@/lib/add-meal";
 import { cn } from "@/lib/utils";
@@ -356,10 +357,29 @@ function WishlistPage() {
           <div id="wishlist-form" className="note-reveal" data-open={formOpen}>
             <div>
               <div className="space-y-3 pt-4">
-                <label className="block">
-                  <span className="mb-1.5 flex items-center justify-between text-[13px] font-semibold text-muted-foreground">
-                    Link
-                    {draftPlatform ? (
+                <TextField
+                  ref={urlRef}
+                  label="Link"
+                  value={draft.url}
+                  onValueChange={(url) => setDraft({ ...draft, url })}
+                  onPaste={(event) => {
+                    const text = event.clipboardData.getData("text");
+                    const parsed = parseSharedText(text);
+                    if (parsed.url && parsed.caption) {
+                      event.preventDefault();
+                      setDraft((prev) => ({
+                        ...prev,
+                        url: parsed.url,
+                        title: prev.title || parsed.caption.slice(0, 160),
+                      }));
+                    }
+                  }}
+                  inputMode="url"
+                  autoComplete="off"
+                  icon={<Link2 className="size-[19px]" strokeWidth={1.7} />}
+                  placeholder="https://vt.tiktok.com/…"
+                  end={
+                    draftPlatform ? (
                       <span
                         className={cn(
                           "pop-in rounded-full px-2.5 py-0.5 text-[11px] font-bold",
@@ -368,29 +388,9 @@ function WishlistPage() {
                       >
                         {PLATFORM_LABELS[draftPlatform]}
                       </span>
-                    ) : null}
-                  </span>
-                  <input
-                    ref={urlRef}
-                    value={draft.url}
-                    onChange={(event) => setDraft({ ...draft, url: event.target.value })}
-                    onPaste={(event) => {
-                      const text = event.clipboardData.getData("text");
-                      const parsed = parseSharedText(text);
-                      if (parsed.url && parsed.caption) {
-                        event.preventDefault();
-                        setDraft((prev) => ({
-                          ...prev,
-                          url: parsed.url,
-                          title: prev.title || parsed.caption.slice(0, 160),
-                        }));
-                      }
-                    }}
-                    inputMode="url"
-                    placeholder="https://vt.tiktok.com/…"
-                    className="input-soft block h-12 w-full px-4 text-[15px]"
-                  />
-                </label>
+                    ) : null
+                  }
+                />
                 {preview && preview.url === draftUrl ? (
                   <LinkPreviewStrip
                     status={preview.status}
@@ -398,52 +398,34 @@ function WishlistPage() {
                     filledCount={filled.size}
                   />
                 ) : null}
-                <label className="block">
-                  <span className="mb-1.5 block text-[13px] font-semibold text-muted-foreground">
-                    What looks good?
-                  </span>
-                  <input
+                <FieldGroup>
+                  <TextField
+                    label="What looks good?"
                     value={draft.title}
                     maxLength={160}
-                    onChange={(event) => setDraft({ ...draft, title: event.target.value })}
-                    placeholder="Mie gacoan level 3, croissant almond…"
-                    className={cn(
-                      "input-soft block h-12 w-full px-4 text-[15px]",
-                      filled.has("title") && "field-filled",
-                    )}
+                    onValueChange={(title) => setDraft({ ...draft, title })}
+                    placeholder="Croissant almond"
+                    autoComplete="off"
+                    className={cn(filled.has("title") && "field-filled")}
                   />
-                </label>
-                <label className="block">
-                  <span className="mb-1.5 block text-[13px] font-semibold text-muted-foreground">
-                    Where
-                  </span>
-                  <input
+                  <TextField
+                    label="Where"
                     value={draft.place}
                     maxLength={160}
-                    onChange={(event) => setDraft({ ...draft, place: event.target.value })}
+                    onValueChange={(place) => setDraft({ ...draft, place })}
                     placeholder="Cafe name or area"
-                    className={cn(
-                      "input-soft block h-12 w-full px-4 text-[15px]",
-                      filled.has("place") && "field-filled",
-                    )}
+                    autoComplete="off"
+                    className={cn(filled.has("place") && "field-filled")}
                   />
-                </label>
-                <label className="block">
-                  <span className="mb-1.5 block text-[13px] font-semibold text-muted-foreground">
-                    Note
-                  </span>
-                  <textarea
+                  <NoteField
+                    label="Note"
                     value={draft.note}
                     maxLength={1000}
-                    onChange={(event) => setDraft({ ...draft, note: event.target.value })}
+                    onValueChange={(note) => setDraft({ ...draft, note })}
                     placeholder="Open till late, must order the sambal…"
-                    rows={2}
-                    className={cn(
-                      "input-soft block w-full resize-none px-4 py-3 text-[15px]",
-                      filled.has("note") && "field-filled",
-                    )}
+                    className={cn(filled.has("note") && "field-filled")}
                   />
-                </label>
+                </FieldGroup>
                 <button
                   type="button"
                   onClick={save}

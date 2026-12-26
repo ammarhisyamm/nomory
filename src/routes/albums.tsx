@@ -5,6 +5,7 @@ import { ArrowLeft, ChevronRight, Loader2, Plus, Users } from "lucide-react";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
 import { FoodSticker } from "@/components/food-sticker";
+import { TextField } from "@/components/field";
 import { ALBUM_EMOJIS, createAlbumCloud, useAlbums } from "@/lib/albums";
 import { toast } from "@/lib/feedback";
 import { displayImage } from "@/lib/meals";
@@ -81,18 +82,15 @@ function AlbumsPage() {
           <div className="note-reveal" data-open={creating}>
             <div>
               <div className="space-y-3 pt-4">
-                <label className="block">
-                  <span className="mb-1.5 block text-[13px] font-semibold text-muted-foreground">
-                    Album name
-                  </span>
-                  <input
-                    value={name}
-                    maxLength={60}
-                    onChange={(event) => setName(event.target.value)}
-                    placeholder="Kulineran bareng, Date nights, Family dinners…"
-                    className="input-soft block h-12 w-full px-4 text-[15px]"
-                  />
-                </label>
+                <TextField
+                  label="Album name"
+                  value={name}
+                  maxLength={60}
+                  onValueChange={setName}
+                  placeholder="Kulineran bareng, Date nights…"
+                  autoComplete="off"
+                  clearable
+                />
                 <div>
                   <p className="mb-1.5 text-[13px] font-semibold text-muted-foreground">Cover</p>
                   <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Album emoji">
@@ -106,7 +104,7 @@ function AlbumsPage() {
                         className={cn(
                           "press grid size-11 place-items-center rounded-[14px] text-[22px] transition-all duration-200",
                           emoji === option
-                            ? "scale-110 bg-accent-soft ring-2 ring-accent"
+                            ? "scale-110 bg-card ring-2 ring-foreground"
                             : "bg-muted",
                         )}
                       >

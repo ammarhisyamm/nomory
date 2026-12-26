@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, Eye, EyeOff, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
+import { FieldGroup, PasswordField } from "@/components/field";
 import { resetPassword } from "@/lib/password-recovery";
 
 export const Route = createFileRoute("/reset-password")({
@@ -16,7 +17,6 @@ function ResetPasswordPage() {
   const { token } = Route.useSearch();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const submit = async (event: React.FormEvent) => {
@@ -55,36 +55,23 @@ function ResetPasswordPage() {
           <p className="text-[15px] leading-relaxed text-muted-foreground">
             Use at least 8 characters. This reset link can only be used once.
           </p>
-          {[
-            { id: "new-password", label: "New password", value: password, set: setPassword },
-            { id: "confirm-password", label: "Confirm password", value: confirm, set: setConfirm },
-          ].map((field) => (
-            <label
-              key={field.id}
-              htmlFor={field.id}
-              className="block text-[13px] font-semibold text-muted-foreground"
-            >
-              {field.label}
-              <input
-                id={field.id}
-                type={show ? "text" : "password"}
-                value={field.value}
-                onChange={(e) => field.set(e.target.value)}
-                autoComplete={field.id === "new-password" ? "new-password" : "new-password"}
-                className="input-soft mt-2 h-12 w-full px-4 text-[15px]"
-              />
-            </label>
-          ))}
-          <button
-            type="button"
-            onClick={() => setShow(!show)}
-            className="press flex items-center gap-2 text-[13px] font-semibold text-muted-foreground"
-          >
-            <span className="grid size-8 place-items-center rounded-full bg-muted">
-              {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-            </span>
-            {show ? "Hide passwords" : "Show passwords"}
-          </button>
+          <FieldGroup>
+            <PasswordField
+              id="new-password"
+              label="New password"
+              value={password}
+              onValueChange={setPassword}
+              autoComplete="new-password"
+              minLength={8}
+            />
+            <PasswordField
+              id="confirm-password"
+              label="Confirm password"
+              value={confirm}
+              onValueChange={setConfirm}
+              autoComplete="new-password"
+            />
+          </FieldGroup>
           {error ? (
             <p
               role="alert"

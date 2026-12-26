@@ -7,6 +7,7 @@ import { PhotoStudio } from "@/components/photo-studio";
 import { PhotoStack } from "@/components/photo-stack";
 import { processPhoto } from "@/lib/image";
 import {
+  MEAL_TYPES,
   calculateStreak,
   formatDateLabel,
   suggestMealType,
@@ -16,7 +17,7 @@ import {
   type Meal,
   type StickerShape,
 } from "@/lib/meals";
-import { flyToMemories } from "@/components/save-flight";
+import { celebrateSave, type SavedNote } from "@/components/save-flight";
 import { QuickAdd } from "@/components/quick-add";
 import { Sheet } from "@/components/sheet";
 import { cn } from "@/lib/utils";
@@ -47,6 +48,15 @@ function freshValues(): MealFormValues {
     latitude: null,
     longitude: null,
   };
+}
+
+/** What to say when a meal is saved: round numbers get a mention, the rest name the meal. */
+function savedNote(meal: Meal, total: number): SavedNote {
+  const type = MEAL_TYPES.find((item) => item.value === meal.mealType)?.label ?? "Meal";
+  const detail = meal.mealName || `Meal ${total} in your diary`;
+  if (total === 1) return { title: "Your first memory", detail };
+  if (total % 25 === 0 || total === 10) return { title: `That’s ${total} meals`, detail };
+  return { title: `${type} saved`, detail };
 }
 
 export function AddMealDrawer({
@@ -142,15 +152,10 @@ export function AddMealDrawer({
       await saveMeal(meal);
       setSaving(false);
       close(true);
-      await flyToMemories(meal.thumbnailImage || meal.processedImage);
+      await celebrateSave(meal.processedImage, savedNote(meal, meals.length + 1));
       if (startsNewDay) {
         window.dispatchEvent(
           new CustomEvent("nomory:streak", { detail: { days: calculateStreak([...meals, meal]) } }),
-        );
-      } else {
-        toast.success(
-          values.mealName ? `“${values.mealName}” is saved to your memories.` : "Memory saved.",
-          { title: "Meal remembered" },
         );
       }
     } catch (error) {

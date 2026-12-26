@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { SettingsDetail } from "@/components/settings-detail";
+import { FieldGroup, PasswordField, TextField } from "@/components/field";
 import { toast } from "@/lib/feedback";
 import { changePassword } from "@/lib/password-auth";
 import { setRecoveryEmail } from "@/lib/password-recovery";
@@ -69,26 +70,21 @@ function SecurityPage() {
   return (
     <SettingsDetail title="Password & security" subtitle="Keep your Nomory account secure.">
       <form onSubmit={submit} className="surface-card space-y-4 p-5">
-        <label className="block text-[14px] font-semibold">
-          Current password
-          <input
-            type="password"
+        <FieldGroup>
+          <PasswordField
+            label="Current password"
             value={current}
-            onChange={(e) => setCurrent(e.target.value)}
+            onValueChange={setCurrent}
             autoComplete="current-password"
-            className="input-soft mt-2 h-13 px-4 font-normal"
           />
-        </label>
-        <label className="block text-[14px] font-semibold">
-          New password
-          <input
-            type="password"
+          <PasswordField
+            label="New password"
             value={next}
-            onChange={(e) => setNext(e.target.value)}
+            onValueChange={setNext}
             autoComplete="new-password"
-            className="input-soft mt-2 h-13 px-4 font-normal"
+            minLength={8}
           />
-        </label>
+        </FieldGroup>
         <button
           type="submit"
           disabled={saving}
@@ -104,29 +100,24 @@ function SecurityPage() {
             Use an email you can access to receive password reset links.
           </p>
         </div>
-        <label className="block text-[14px] font-semibold" htmlFor="recovery-email">
-          Email address
-          <input
+        <FieldGroup>
+          <TextField
             id="recovery-email"
             type="email"
+            label="Email address"
             value={recoveryEmail}
-            onChange={(e) => setRecoveryEmailValue(e.target.value)}
+            onValueChange={setRecoveryEmailValue}
             autoComplete="email"
             placeholder="you@example.com"
-            className="input-soft mt-2 h-13 w-full px-4 font-normal"
           />
-        </label>
-        <label className="block text-[14px] font-semibold" htmlFor="recovery-current-password">
-          Current password
-          <input
+          <PasswordField
             id="recovery-current-password"
-            type="password"
+            label="Current password"
             value={recoveryCurrent}
-            onChange={(e) => setRecoveryCurrent(e.target.value)}
+            onValueChange={setRecoveryCurrent}
             autoComplete="current-password"
-            className="input-soft mt-2 h-13 w-full px-4 font-normal"
           />
-        </label>
+        </FieldGroup>
         <button
           type="submit"
           disabled={savingRecovery}

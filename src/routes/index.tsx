@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import { AppShell, Page } from "@/components/app-shell";
 import { NomoryLogo, NomoryMark } from "@/components/nomory-logo";
-import { StreakScrubber } from "@/components/streak-scrubber";
+import { StreakCard } from "@/components/streak-card";
 import { MealDeck } from "@/components/meal-deck";
 import { EmptyState } from "@/components/empty-state";
 import { PageLoadingState } from "@/components/loading-state";
@@ -133,7 +133,7 @@ function TodayPage() {
           </div>
         </section>
         <div className="mt-12 space-y-4">
-          <StreakScrubber meals={meals} streak={streak} />
+          <StreakCard meals={meals} streak={streak} />
           {recapTeaser ? (
             <RecapTeaser label={recapTeaser.label} count={recapTeaser.totalMeals} />
           ) : null}

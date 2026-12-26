@@ -8,6 +8,7 @@ import {
 } from "react";
 import { Check, Loader2, Minus, Plus, RotateCcw, X } from "lucide-react";
 import { FoodSticker } from "@/components/food-sticker";
+import { RangeSlider } from "@/components/field";
 import { cropToSticker, loadEditableImage } from "@/lib/image";
 import { STICKER_SHAPES, type StickerShape } from "@/lib/meals";
 import { cn } from "@/lib/utils";
@@ -275,15 +276,13 @@ export function PhotoStudio({
             >
               <Minus className="size-4" />
             </button>
-            <input
-              type="range"
+            <RangeSlider
+              label="Zoom"
               min={MIN_ZOOM}
               max={MAX_ZOOM}
               step={0.01}
               value={zoom}
-              onChange={(event) => applyZoom(Number(event.target.value))}
-              aria-label="Zoom"
-              className="h-2 w-full cursor-pointer accent-[var(--color-accent)]"
+              onValueChange={applyZoom}
             />
             <button
               type="button"

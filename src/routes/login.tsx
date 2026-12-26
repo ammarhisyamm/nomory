@@ -1,12 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, EyeOff, Loader2, TriangleAlert } from "lucide-react";
+import { Loader2, TriangleAlert } from "lucide-react";
+import { FieldGroup, PasswordField, TextField } from "@/components/field";
 import { toast } from "@/lib/feedback";
 import { NomoryLogo } from "@/components/nomory-logo";
+import { SegmentedTabs } from "@/components/segmented-tabs";
 import { getAuthStatus } from "@/lib/auth";
 import { getPasswordAuthStatus, signInWithPassword, signUpWithPassword } from "@/lib/password-auth";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -24,7 +25,10 @@ export const Route = createFileRoute("/login")({
 
 type Mode = "login" | "register";
 
-const inputClass = "input-soft h-12 px-4 text-[15px]";
+const MODES: { value: Mode; label: string }[] = [
+  { value: "login", label: "Masuk" },
+  { value: "register", label: "Daftar" },
+];
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -34,7 +38,6 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [lastName, setLastName] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -124,25 +127,16 @@ function LoginPage() {
           </p>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-2 rounded-full bg-muted p-1.5">
-          {(["login", "register"] as Mode[]).map((m) => (
-            <button
-              key={m}
-              type="button"
-              onClick={() => {
-                setMode(m);
-                setError(null);
-              }}
-              className={cn(
-                "press h-11 rounded-full text-[14.5px] font-bold",
-                mode === m
-                  ? "bg-card text-foreground shadow-[var(--shadow-pill)]"
-                  : "text-muted-foreground",
-              )}
-            >
-              {m === "login" ? "Masuk" : "Daftar"}
-            </button>
-          ))}
+        <div className="mt-6">
+          <SegmentedTabs
+            label="Masuk atau daftar"
+            value={mode}
+            onChange={(next) => {
+              setMode(next);
+              setError(null);
+            }}
+            options={MODES}
+          />
         </div>
 
         {cloudDown ? (
@@ -166,90 +160,52 @@ function LoginPage() {
 
         <form onSubmit={submit} className="surface-card mt-4 space-y-4 p-6">
           {mode === "register" ? (
-            <div>
-              <label
-                htmlFor="nomory-name"
-                className="mb-2 block text-[13px] font-semibold text-muted-foreground"
-              >
-                Nama tampilan <span className="font-normal">(opsional)</span>
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  id="nomory-name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Nama depan"
-                  maxLength={30}
-                  autoComplete="given-name"
-                  className={inputClass}
-                />
-                <input
-                  id="nomory-last-name"
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
-                  placeholder="Nama belakang"
-                  maxLength={30}
-                  autoComplete="family-name"
-                  className={inputClass}
-                />
-              </div>
-            </div>
+            <FieldGroup columns>
+              <TextField
+                label="Nama depan"
+                value={name}
+                onValueChange={setName}
+                placeholder="Opsional"
+                maxLength={30}
+                autoComplete="given-name"
+              />
+              <TextField
+                label="Nama belakang"
+                value={lastName}
+                onValueChange={setLastName}
+                placeholder="Opsional"
+                maxLength={30}
+                autoComplete="family-name"
+              />
+            </FieldGroup>
           ) : null}
 
-          <div>
-            <label
-              htmlFor="nomory-username"
-              className="mb-2 block text-[13px] font-semibold text-muted-foreground"
-            >
-              Username
-            </label>
-            <input
+          <FieldGroup>
+            <TextField
               id="nomory-username"
+              label="Username"
               value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              onValueChange={setUsername}
               placeholder="cth. bunda_hebat"
               maxLength={20}
               autoComplete="username"
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              className={inputClass}
             />
-          </div>
-
-          <div>
-            <label
-              htmlFor="nomory-password"
-              className="mb-2 block text-[13px] font-semibold text-muted-foreground"
-            >
-              Password{" "}
-              {mode === "register" ? <span className="font-normal">(min. 8 karakter)</span> : null}
-            </label>
-            <div className="relative">
-              <input
-                id="nomory-password"
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                maxLength={128}
-                autoComplete={mode === "login" ? "current-password" : "new-password"}
-                className={`${inputClass} pr-12`}
-              />
-              <button
-                type="button"
-                aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
-                onClick={() => setShowPassword(!showPassword)}
-                className="press absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground"
-              >
-                {showPassword ? (
-                  <EyeOff className="size-[18px]" strokeWidth={1.9} />
-                ) : (
-                  <Eye className="size-[18px]" strokeWidth={1.9} />
-                )}
-              </button>
-            </div>
-          </div>
+            <PasswordField
+              id="nomory-password"
+              label="Password"
+              value={password}
+              onValueChange={setPassword}
+              maxLength={128}
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              showLabel="Tampilkan password"
+              hideLabel="Sembunyikan password"
+              lengthHint="Minimal {n} karakter"
+              {...(mode === "register" ? { minLength: 8 } : {})}
+            />
+          </FieldGroup>
 
           {mode === "login" ? (
             <div className="-mt-1 text-right">
