@@ -1,13 +1,29 @@
-import { useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
 import { Link } from "@tanstack/react-router";
 import { Heart } from "lucide-react";
 import { playSound } from "@/lib/sound";
 import { FoodSticker } from "@/components/food-sticker";
+import {
+  FLICK,
+  VelocityTracker,
+  animateSpring,
+  project,
+  rubberband,
+  type SpringHandle,
+} from "@/lib/spring";
 import { MEAL_TYPES, formatTimeLabel, mealImage, mealImageFallback, type Meal } from "@/lib/meals";
 
-const DRAG_START = 6;
-const SWAP_DISTANCE = 72;
-const SWAP_VELOCITY = 0.5;
+/** Movement before the card commits to a sideways drag. */
+const DRAG_START = 10;
+/** How far a release has to be heading, after its momentum, to swap the card. */
+const SWAP_DISTANCE = 110;
 
 // Remembered between visits, so going back from a meal lands on the same card.
 let lastFrontId: string | undefined;
@@ -25,8 +41,12 @@ export function MealDeck({ meals }: { meals: Meal[] }) {
   );
   const [leaving, setLeaving] = useState<{ id: string; side: "left" | "right" } | null>(null);
   const deckRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; time: number; moved: boolean } | null>(null);
+  const drag = useRef<{ x: number; y: number; grab: number; moved: boolean } | null>(null);
   const swallowClick = useRef(false);
+  const offset = useRef(0);
+  const spring = useRef<SpringHandle | null>(null);
+  const tracker = useRef(new VelocityTracker());
+  useEffect(() => () => void spring.current?.stop(), []);
 
   const count = meals.length;
   const index = Math.min(front, count - 1);
@@ -34,6 +54,7 @@ export function MealDeck({ meals }: { meals: Meal[] }) {
   if (!meal) return null;
 
   const setDrag = (x: number) => {
+    offset.current = x;
     deckRef.current?.style.setProperty("--x", `${x}px`);
     deckRef.current?.style.setProperty("--p", `${Math.min(1, Math.abs(x) / 180)}`);
   };
@@ -50,35 +71,80 @@ export function MealDeck({ meals }: { meals: Meal[] }) {
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     swallowClick.current = false;
-    if (count < 2 || event.button !== 0) return;
-    drag.current = { x: event.clientX, time: event.timeStamp, moved: false };
+    if (event.button !== 0) return;
+    // Catch a card that's still springing back, right where it is.
+    const live = spring.current?.stop();
+    spring.current = null;
+    if (live) {
+      setDrag(live.value);
+      swallowClick.current = true;
+    }
+    drag.current = {
+      x: event.clientX,
+      y: event.clientY,
+      grab: event.clientX - offset.current,
+      moved: Boolean(live),
+    };
+    if (live) event.currentTarget.setPointerCapture(event.pointerId);
+    tracker.current.reset();
+    tracker.current.add(offset.current);
   };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const start = drag.current;
     if (!start) return;
-    const distance = event.clientX - start.x;
     if (!start.moved) {
-      if (Math.abs(distance) < DRAG_START) return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      if (Math.abs(dx) < DRAG_START && Math.abs(dy) < DRAG_START) return;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        drag.current = null; // Scrolling the page, not swiping the card.
+        return;
+      }
       start.moved = true;
+      // Pick up from here, so the card doesn't jump by the slop distance.
+      start.grab = event.clientX - offset.current;
       swallowClick.current = true;
       event.currentTarget.setPointerCapture(event.pointerId);
       event.currentTarget.dataset["dragging"] = "true";
     }
-    setDrag(distance);
+    const raw = event.clientX - start.grab;
+    const width = event.currentTarget.offsetWidth || 360;
+    // One meal has nowhere to go: it still answers, but resists.
+    setDrag(count < 2 ? rubberband(raw, width, 0.35) : raw);
+    tracker.current.add(offset.current);
   };
   const onPointerEnd = (event: PointerEvent<HTMLDivElement>) => {
     const start = drag.current;
     drag.current = null;
     if (!start?.moved) return;
-    delete event.currentTarget.dataset["dragging"];
-    const distance = event.clientX - start.x;
-    const velocity = Math.abs(distance) / Math.max(1, event.timeStamp - start.time);
-    setDrag(0);
-    if (
+    const el = event.currentTarget;
+    const x = offset.current;
+    const velocity = tracker.current.velocity();
+    // Decide from where the throw is heading, not where the finger stopped.
+    const resting = x + project(velocity);
+    const swap =
+      count > 1 &&
       event.type === "pointerup" &&
-      (Math.abs(distance) > SWAP_DISTANCE || (Math.abs(distance) > 24 && velocity > SWAP_VELOCITY))
-    )
-      show((index + 1) % count, distance < 0 ? "left" : "right", distance);
+      Math.abs(resting) > SWAP_DISTANCE &&
+      Math.sign(resting) === Math.sign(x || resting);
+    if (swap) {
+      delete el.dataset["dragging"];
+      setDrag(0);
+      show((index + 1) % count, resting < 0 ? "left" : "right", x);
+      return;
+    }
+    // Back to the stack, carrying the release speed.
+    spring.current = animateSpring({
+      ...FLICK,
+      from: x,
+      to: 0,
+      velocity,
+      onUpdate: setDrag,
+      onComplete: () => {
+        spring.current = null;
+        delete el.dataset["dragging"];
+      },
+    });
   };
   const onClickCapture = (event: MouseEvent) => {
     if (!swallowClick.current) return;

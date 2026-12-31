@@ -17,7 +17,15 @@ export function TapSounds() {
     };
     // Capture, so the sound starts before the click does any work.
     document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
+    // Safari on iPhone only applies :active while some touchstart listener
+    // exists. With one, every .press sinks the moment a finger lands instead
+    // of not at all.
+    const noop = () => {};
+    document.addEventListener("touchstart", noop, { passive: true });
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("touchstart", noop);
+    };
   }, []);
   return null;
 }

@@ -145,7 +145,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         className="app-nav fixed inset-x-0 bottom-0 z-40 px-5 pb-[max(14px,env(safe-area-inset-bottom))]"
       >
         <div className="mx-auto flex max-w-[430px] items-center gap-2">
-          <div className="relative flex min-h-[64px] min-w-0 flex-1 rounded-[32px] border border-border bg-card p-2 shadow-[var(--shadow-card)]">
+          <div className="relative flex min-h-[64px] min-w-0 flex-1 rounded-[32px] border border-border nav-glass p-2 shadow-[var(--shadow-card)]">
             <span
               aria-hidden
               className="nav-indicator"
