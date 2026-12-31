@@ -1,10 +1,27 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useRef, useState, type CSSProperties, type TouchEvent } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
 import { FoodSticker } from "@/components/food-sticker";
 import { playSound } from "@/lib/sound";
+import {
+  FLICK,
+  SMOOTH,
+  VelocityTracker,
+  animateSpring,
+  project,
+  type SpringHandle,
+} from "@/lib/spring";
 import { cn } from "@/lib/utils";
 import { requestAddMealOn } from "@/lib/add-meal";
 import {
@@ -35,6 +52,8 @@ export const Route = createFileRoute("/calendar")({
 });
 
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
+/** Movement before a touch on the month counts as a swipe and not a tap on a day. */
+const SWIPE_SLOP = 10;
 
 function CalendarPage() {
   const { meals, mealsByDate } = useMeals();
@@ -61,14 +80,21 @@ function CalendarPage() {
 
   const dayMeals = mealsByDate(selected);
   const [direction, setDirection] = useState<"prev" | "next" | null>(null);
-  const touch = useRef<{ x: number; y: number } | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const swipe = useRef<{ x: number; y: number; grab: number; moved: boolean } | null>(null);
+  const offset = useRef(0);
+  const spring = useRef<SpringHandle | null>(null);
+  const tracker = useRef(new VelocityTracker());
+  const swallowClick = useRef(false);
+  // Set when a swipe changes the month, so the new one arrives with the throw.
+  const enter = useRef<{ from: number; velocity: number } | null>(null);
   const todayKey = toDateKey(today);
   const isCurrentMonth =
     cursor.getFullYear() === today.getFullYear() && cursor.getMonth() === today.getMonth();
   const isFuture = selected > todayKey;
-  const shift = (delta: number) => {
+  const shift = (delta: number, swiped = false) => {
     playSound("swoosh");
-    setDirection(delta < 0 ? "prev" : "next");
+    setDirection(swiped ? null : delta < 0 ? "prev" : "next");
     const next = new Date(cursor.getFullYear(), cursor.getMonth() + delta, 1);
     setCursor(next);
     // Land on today, or else the latest day with a photo, so the list below isn't empty.
@@ -79,18 +105,106 @@ function CalendarPage() {
       .at(-1);
     setSelected(month === todayKey.slice(0, 7) ? todayKey : (lastLogged ?? toDateKey(next)));
   };
-  const onTouchStart = (event: TouchEvent) => {
-    const point = event.touches[0];
-    touch.current = point ? { x: point.clientX, y: point.clientY } : null;
+
+  const place = (x: number) => {
+    offset.current = x;
+    const grid = gridRef.current;
+    if (!grid) return;
+    const width = grid.offsetWidth || 360;
+    grid.style.transform = x ? `translateX(${x}px)` : "";
+    grid.style.opacity = x ? `${Math.max(0, 1 - Math.abs(x) / width)}` : "";
   };
-  const onTouchEnd = (event: TouchEvent) => {
-    const start = touch.current;
-    const point = event.changedTouches[0];
-    touch.current = null;
-    if (!start || !point) return;
-    const dx = point.clientX - start.x;
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(point.clientY - start.y) * 1.6)
-      shift(dx < 0 ? 1 : -1);
+
+  const monthKey = toDateKey(cursor);
+  useLayoutEffect(() => {
+    const from = enter.current;
+    enter.current = null;
+    if (!from) return;
+    place(from.from);
+    spring.current = animateSpring({
+      ...SMOOTH,
+      from: from.from,
+      to: 0,
+      velocity: from.velocity,
+      onUpdate: place,
+      onComplete: () => (spring.current = null),
+    });
+  }, [monthKey]);
+  useEffect(() => () => void spring.current?.stop(), []);
+
+  // The month follows the finger, and a flick decides from where it's heading.
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    swallowClick.current = false;
+    if (event.button !== 0) return;
+    const live = spring.current?.stop();
+    spring.current = null;
+    if (live) place(live.value);
+    swipe.current = {
+      x: event.clientX,
+      y: event.clientY,
+      grab: event.clientX - offset.current,
+      moved: false,
+    };
+    tracker.current.reset();
+    tracker.current.add(offset.current);
+  };
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const start = swipe.current;
+    if (!start) return;
+    if (!start.moved) {
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      if (Math.abs(dx) < SWIPE_SLOP && Math.abs(dy) < SWIPE_SLOP) return;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        swipe.current = null;
+        if (offset.current) settle(0);
+        return;
+      }
+      start.moved = true;
+      start.grab = event.clientX - offset.current;
+      swallowClick.current = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    place(event.clientX - start.grab);
+    tracker.current.add(offset.current);
+  };
+  const settle = (velocity: number) => {
+    spring.current = animateSpring({
+      ...FLICK,
+      from: offset.current,
+      to: 0,
+      velocity,
+      onUpdate: place,
+      onComplete: () => (spring.current = null),
+    });
+  };
+  const onPointerEnd = (event: PointerEvent<HTMLDivElement>) => {
+    const start = swipe.current;
+    swipe.current = null;
+    if (!start?.moved) {
+      if (offset.current) settle(0);
+      return;
+    }
+    const velocity = tracker.current.velocity();
+    const width = event.currentTarget.offsetWidth || 360;
+    const resting = offset.current + project(velocity);
+    if (event.type === "pointerup" && Math.abs(resting) > width * 0.3) {
+      // The next month comes in from the side the finger is pushing away from.
+      const delta = resting < 0 ? 1 : -1;
+      enter.current = {
+        from: offset.current + delta * width * 0.6,
+        velocity,
+      };
+      shift(delta, true);
+      return;
+    }
+    settle(velocity);
+  };
+  const onClickCapture = (event: MouseEvent) => {
+    if (!swallowClick.current) return;
+    swallowClick.current = false;
+    event.preventDefault();
+    event.stopPropagation();
   };
   const goToday = () => {
     setDirection(cursor > today ? "prev" : "next");
@@ -150,10 +264,15 @@ function CalendarPage() {
 
           <div
             key={toDateKey(cursor)}
+            ref={gridRef}
             data-direction={direction}
-            onTouchStart={onTouchStart}
-            onTouchEnd={onTouchEnd}
-            className="calendar-month grid min-w-0 touch-pan-y grid-cols-7 gap-x-2 gap-y-2"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerEnd}
+            onPointerCancel={onPointerEnd}
+            onClickCapture={onClickCapture}
+            onDragStart={(event) => event.preventDefault()}
+            className="calendar-month select-none grid min-w-0 touch-pan-y grid-cols-7 gap-x-2 gap-y-2"
           >
             {cells.map((key, i) => {
               if (!key) return <span key={`empty-${i}`} />;
