@@ -32,7 +32,7 @@ import type { LucideIcon } from "lucide-react";
 import { AppShell, Page, PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/empty-state";
 import { FoodSticker } from "@/components/food-sticker";
-import { GRAIN_PALETTES, GrainGradient, type GrainName } from "@/components/grain-gradient";
+import { RECAP_SURFACES, RecapSurface, type RecapSurfaceName } from "@/components/recap-surface";
 import { SegmentedTabs } from "@/components/segmented-tabs";
 import { useCountUp } from "@/hooks/use-count-up";
 import { toast } from "@/lib/feedback";
@@ -194,34 +194,12 @@ function RecapPage() {
           </div>
         ) : (
           <>
-            <button
-              type="button"
-              onClick={() => setPlaying(true)}
-              onPointerMove={tilt}
-              onPointerLeave={untilt}
-              className="tilt-card enter-card relative mt-5 block w-full overflow-hidden rounded-[30px] p-6 text-left text-white shadow-[var(--shadow-card)]"
-            >
-              <GrainGradient palette="ember" />
-              <div className="relative flex -space-x-5">
-                {recap.collage.slice(0, 4).map((meal, index) => (
-                  <FoodSticker
-                    key={meal.id}
-                    src={mealThumb(meal)}
-                    alt=""
-                    className={cn(
-                      "size-16 border-2 border-white/80",
-                      index % 2 ? "rotate-6" : "-rotate-6",
-                    )}
-                    rounded="rounded-[18px]"
-                  />
-                ))}
-              </div>
-              <p className="recap-eyebrow relative mt-5">Your story is ready</p>
-              <p className="recap-title relative mt-1.5 text-[30px]">{recap.label} in food</p>
-              <span className="relative mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-bold text-[#24120d]">
-                <Play className="size-4" fill="currentColor" /> Play recap
-              </span>
-            </button>
+            <RecapCover
+              recap={recap}
+              onPlay={() => setPlaying(true)}
+              onTilt={tilt}
+              onUntilt={untilt}
+            />
 
             <section className="stagger-in mt-4 grid grid-cols-2 gap-3" aria-label="Highlights">
               <StatTile
@@ -339,6 +317,80 @@ function RecapPage() {
   );
 }
 
+/** The recap as a white ticket: a stack of your prints, the period, and a stub to tear off and play. */
+function RecapCover({
+  recap,
+  onPlay,
+  onTilt,
+  onUntilt,
+}: {
+  recap: Recap;
+  onPlay: () => void;
+  onTilt: (event: PointerEvent<HTMLElement>) => void;
+  onUntilt: (event: PointerEvent<HTMLElement>) => void;
+}) {
+  const { period } = recap;
+  const heading =
+    period.kind === "month"
+      ? new Date(period.year, period.month, 1).toLocaleDateString(undefined, { month: "long" })
+      : "Your year";
+  const prints = recap.collage.slice(0, 3);
+  const stats: [number, string][] = [
+    [recap.totalMeals, recap.totalMeals === 1 ? "meal" : "meals"],
+    [recap.daysLogged, recap.daysLogged === 1 ? "day" : "days"],
+    [recap.longestStreak, "best streak"],
+  ];
+  return (
+    <button
+      type="button"
+      onClick={onPlay}
+      onPointerMove={onTilt}
+      onPointerLeave={onUntilt}
+      aria-label={`Play your ${recap.label} recap`}
+      className="recap-cover tilt-card enter-card relative mt-5 block w-full overflow-hidden rounded-[30px] border border-border bg-card text-left shadow-[var(--shadow-card)]"
+    >
+      <span className="relative block min-h-[172px] px-6 pt-6 pb-6">
+        <span className="flex items-center gap-2 text-[12.5px] font-semibold text-muted-foreground">
+          <span className="size-1.5 rounded-full bg-accent" />
+          Your story is ready
+        </span>
+        <span className="recap-title mt-4 block max-w-[62%] text-[34px] break-words">
+          {heading}
+        </span>
+        <span className="recap-title block text-[34px] text-accent">{period.year}</span>
+        <span className="mt-2 block text-[13.5px] text-muted-foreground">in food</span>
+        <span aria-hidden className="recap-prints">
+          {prints.map((meal, index) => (
+            <span
+              key={meal.id}
+              className="recap-print"
+              style={{ "--i": index, "--n": prints.length } as CSSProperties}
+            >
+              <img src={mealThumb(meal)} alt="" decoding="async" draggable={false} />
+            </span>
+          ))}
+        </span>
+      </span>
+      <span aria-hidden className="recap-perforation" />
+      <span className="flex items-center justify-between gap-4 px-6 py-5">
+        <span className="flex min-w-0 gap-6">
+          {stats.map(([value, label]) => (
+            <span key={label} className="min-w-0">
+              <span className="recap-figure block text-[22px]">{value}</span>
+              <span className="mt-1 block truncate text-[12px] font-medium text-muted-foreground">
+                {label}
+              </span>
+            </span>
+          ))}
+        </span>
+        <span className="recap-play grid size-14 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
+          <Play className="ml-0.5 size-5" fill="currentColor" strokeWidth={0} />
+        </span>
+      </span>
+    </button>
+  );
+}
+
 function periodDays(period: RecapPeriod) {
   const today = new Date();
   if (period.kind === "month") {
@@ -394,7 +446,7 @@ function StatTile({
             {label}
           </span>
         </span>
-        <span className="flip-face flip-face-back relative block overflow-hidden rounded-lg bg-foreground p-4 text-background shadow-[var(--shadow-card)]">
+        <span className="flip-face flip-face-back relative block overflow-hidden rounded-lg bg-accent p-4 text-accent-foreground shadow-[var(--shadow-card)]">
           <span className="relative flex h-full flex-col justify-between gap-2">
             <span className="recap-eyebrow">{label}</span>
             <span className="text-[14px] leading-snug font-semibold">{detail}</span>
@@ -437,13 +489,19 @@ function InsightRow({
   );
 }
 
-type Slide = { key: string; palette: GrainName; content: ReactNode };
+type Slide = {
+  key: string;
+  surface: RecapSurfaceName;
+  ring?: "top" | "bottom" | "none";
+  content: ReactNode;
+};
 
 function buildSlides(recap: Recap): Slide[] {
   const slides: Slide[] = [
     {
       key: "intro",
-      palette: "ember",
+      surface: "orange",
+      ring: "bottom",
       content: (
         <>
           <p className="recap-eyebrow">Nomory recap</p>
@@ -469,7 +527,8 @@ function buildSlides(recap: Recap): Slide[] {
     },
     {
       key: "count",
-      palette: "midnight",
+      surface: "paper",
+      ring: "top",
       content: (
         <>
           <p className="recap-lead">You saved</p>
@@ -491,7 +550,8 @@ function buildSlides(recap: Recap): Slide[] {
     const typeLabel = MEAL_TYPES.find((type) => type.value === recap.topType?.type)?.label;
     slides.push({
       key: "dish",
-      palette: "glow",
+      surface: "peach",
+      ring: "bottom",
       content: (
         <>
           <p className="recap-lead">
@@ -516,7 +576,8 @@ function buildSlides(recap: Recap): Slide[] {
   if (recap.topPlace) {
     slides.push({
       key: "place",
-      palette: "sea",
+      surface: "white",
+      ring: "top",
       content: (
         <>
           <MapPin className="size-9 opacity-90" strokeWidth={1.8} />
@@ -534,7 +595,8 @@ function buildSlides(recap: Recap): Slide[] {
     const meal = recap.topRated;
     slides.push({
       key: "best",
-      palette: "bloom",
+      surface: "paper",
+      ring: "none",
       content: (
         <>
           <p className="recap-lead">Best bite of {recap.label}</p>
@@ -570,12 +632,13 @@ function buildSlides(recap: Recap): Slide[] {
   if (recap.totalSpent) {
     slides.push({
       key: "spend",
-      palette: "moss",
+      surface: "peach",
+      ring: "top",
       content: (
         <>
           <Wallet className="size-9 opacity-90" strokeWidth={1.8} />
           <p className="recap-lead mt-5">You spent</p>
-          <p className="recap-figure mt-2 text-[44px] tracking-[-0.03em]">
+          <p className="recap-figure mt-2 text-[44px] tracking-[-0.03em] text-[var(--figure,inherit)]">
             {formatRupiah(recap.totalSpent)}
           </p>
           <p className="recap-meta mt-3">on food · avg {formatRupiah(recap.avgSpent)} a meal</p>
@@ -592,7 +655,8 @@ function buildSlides(recap: Recap): Slide[] {
 
   slides.push({
     key: "outro",
-    palette: "cobalt",
+    surface: "orange",
+    ring: "none",
     content: (
       <>
         <p className="recap-lead">That’s a wrap on</p>
@@ -619,18 +683,22 @@ function buildSlides(recap: Recap): Slide[] {
 
 function BigNumber({ value }: { value: number }) {
   const animated = useCountUp(value, 1100);
-  return <p className="recap-figure mt-1 text-[104px]">{Math.round(animated)}</p>;
+  return (
+    <p className="recap-figure mt-1 text-[104px] text-[var(--figure,inherit)]">
+      {Math.round(animated)}
+    </p>
+  );
 }
 
 function DeckCard({ slide, className }: { slide: Slide; className?: string }) {
-  const light = GRAIN_PALETTES[slide.palette].ink === "light";
+  const light = RECAP_SURFACES[slide.surface].ink === "light";
   return (
     <div className={cn("deck-card", className)}>
-      <GrainGradient palette={slide.palette} />
+      <RecapSurface surface={slide.surface} ring={slide.ring ?? "top"} />
       <div
         className={cn(
           "story-slide relative flex h-full flex-col justify-center px-8 pt-20 pb-28",
-          light ? "text-white" : "text-[#1b1511]",
+          light ? "text-white" : "text-[#1b1511] [--figure:var(--color-accent)]",
         )}
       >
         {slide.content}
@@ -733,7 +801,7 @@ function RecapStories({
   };
 
   const slide = slides[index]!;
-  const ink = GRAIN_PALETTES[slide.palette].ink;
+  const ink = RECAP_SURFACES[slide.surface].ink;
   const cardClass = (itemIndex: number) => {
     if (itemIndex === deck.from)
       return cn("is-leaving", deck.dir > 0 ? "deck-flip-out" : "deck-sink");
