@@ -3046,27 +3046,49 @@ html:active-view-transition-type(page-back) {
  * Recap, editorial: a serif for the big words, tiny spaced labels,
  * full-bleed photos, glass chips, a ring and callouts. No gradients.
  * ------------------------------------------------------------------- */
-/* Instrument Serif (OFL), self-hosted so the recap doesn't wait on another host. */
-@font-face {
-  font-family: "Instrument Serif";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/instrument-serif-latin-400-normal.woff2") format("woff2");
+/* Big words in the app's own face: heavy, tight, set close. */
+.recap-head {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
 }
 
-@font-face {
-  font-family: "Instrument Serif";
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
+/* The middle of a slide: holds its picture centred, takes the spare height. */
+.recap-stage {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  place-items: center;
+  padding-block: 24px;
 }
 
-.recap-serif {
-  font-family: "Instrument Serif", ui-serif, Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.02em;
+.recap-print {
+  min-width: 0;
+  padding: 6px 6px 0;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-card);
+  box-shadow: 0 10px 24px oklch(0.2 0 0 / 0.08);
+  rotate: calc((var(--i) - 1) * 3deg);
+}
+
+.recap-print img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 11px;
+  object-fit: cover;
+}
+
+.recap-print figcaption {
+  padding-block: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  opacity: 0.7;
 }
 
 .recap-label {

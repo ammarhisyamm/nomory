@@ -359,10 +359,8 @@ function RecapCover({
         </span>
       </span>
       <span className="relative mt-auto block">
-        <span className="recap-serif block text-[64px] leading-[0.86] break-words">{heading}</span>
-        <span className="recap-serif block text-[64px] leading-[0.86] text-accent italic">
-          {year}
-        </span>
+        <span className="recap-head block text-[52px] break-words">{heading}</span>
+        <span className="recap-head block text-[52px] text-accent">{year}</span>
       </span>
       <span className="relative mt-5 flex items-center justify-between gap-4 border-t border-white/30 pt-4">
         <span className="text-[13.5px] leading-5 font-medium text-white/85">
@@ -500,6 +498,29 @@ type Slide = {
 
 const shortDate = (date: string) => formatDateLabel(date, { day: "numeric", month: "short" });
 
+/**
+ * Every slide shares one grid: a small label at the top, a stage in the
+ * middle for the picture, and the words anchored at the bottom, so the
+ * headline lands in the same place from slide to slide.
+ */
+function SlideFrame({
+  label,
+  stage,
+  children,
+}: {
+  label: string;
+  stage?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <p className="recap-label">{label}</p>
+      <div className="recap-stage">{stage}</div>
+      <div>{children}</div>
+    </>
+  );
+}
+
 function buildSlides(recap: Recap): Slide[] {
   const { heading, year } = periodWords(recap);
   const hero = recap.topRated ?? recap.collage[0];
@@ -509,22 +530,23 @@ function buildSlides(recap: Recap): Slide[] {
       surface: "ink",
       photo: hero ? mealImage(hero) : undefined,
       content: (
-        <>
-          <p className="recap-label">Your {recap.period.kind} in food</p>
-          <div className="mt-auto">
-            <h2 className="recap-serif text-[84px] leading-[0.84] break-words">{heading}</h2>
-            <p className="recap-serif text-[84px] leading-[0.84] text-accent italic">{year}</p>
-            <div className="mt-7 flex flex-wrap gap-2">
-              <span className="recap-glass">
-                {recap.totalMeals} {recap.totalMeals === 1 ? "meal" : "meals"}
-              </span>
-              <span className="recap-glass">
-                {recap.daysLogged} {recap.daysLogged === 1 ? "day" : "days"}
-              </span>
-              <span className="recap-glass">{recap.longestStreak}-day best streak</span>
-            </div>
+        <SlideFrame label={`Your ${recap.period.kind} in food`}>
+          <p className="recap-lead">Nomory recap</p>
+          <h2 className="recap-head mt-2 text-[56px] break-words">
+            {heading}
+            <br />
+            <span className="text-accent">{year}</span>
+          </h2>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <span className="recap-glass">
+              {recap.totalMeals} {recap.totalMeals === 1 ? "meal" : "meals"}
+            </span>
+            <span className="recap-glass">
+              {recap.daysLogged} {recap.daysLogged === 1 ? "day" : "days"}
+            </span>
+            <span className="recap-glass">{recap.longestStreak}-day streak</span>
           </div>
-        </>
+        </SlideFrame>
       ),
     },
     {
@@ -532,34 +554,33 @@ function buildSlides(recap: Recap): Slide[] {
       surface: "paper",
       ring: "top",
       content: (
-        <>
-          <p className="recap-label">The count</p>
-          <div className="mt-auto">
-            <p className="recap-serif text-[34px] leading-none">You saved</p>
-            <BigNumber value={recap.totalMeals} />
-            <p className="recap-serif text-[34px] leading-none">
-              food <span className="text-accent italic">memories</span>
-            </p>
-            <p className="recap-body mt-4">
-              Across {recap.daysLogged} {recap.daysLogged === 1 ? "day" : "days"}, with a best
-              streak of {recap.longestStreak} in a row.
-            </p>
-          </div>
-          <div className="mt-auto grid grid-cols-3 gap-2.5 pt-8">
-            {recap.collage.slice(0, 3).map((meal) => (
-              <figure key={meal.id} className="min-w-0">
-                <img
-                  src={mealThumb(meal)}
-                  alt=""
-                  className="aspect-[3/4] w-full rounded-[14px] object-cover"
-                />
-                <figcaption className="recap-label mt-2 truncate">
-                  {shortDate(meal.mealDate)}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </>
+        <SlideFrame
+          label="The count"
+          stage={
+            <div className="grid w-full grid-cols-3 gap-3">
+              {recap.collage.slice(0, 3).map((meal, index) => (
+                <figure
+                  key={meal.id}
+                  className="recap-print"
+                  style={{ "--i": index } as CSSProperties}
+                >
+                  <img src={mealThumb(meal)} alt="" />
+                  <figcaption>{shortDate(meal.mealDate)}</figcaption>
+                </figure>
+              ))}
+            </div>
+          }
+        >
+          <p className="recap-lead">You saved</p>
+          <BigNumber value={recap.totalMeals} />
+          <h2 className="recap-head text-[32px]">
+            food {recap.totalMeals === 1 ? "memory" : "memories"}
+          </h2>
+          <p className="recap-body mt-3">
+            Across {recap.daysLogged} {recap.daysLogged === 1 ? "day" : "days"}, with a best streak
+            of {recap.longestStreak} in a row.
+          </p>
+        </SlideFrame>
       ),
     },
   ];
@@ -572,26 +593,27 @@ function buildSlides(recap: Recap): Slide[] {
       surface: "orange",
       ring: "none",
       content: (
-        <>
-          <p className="recap-label">On repeat</p>
-          <div className="my-auto grid place-items-center">
+        <SlideFrame
+          label="On repeat"
+          stage={
             <div className="recap-ring">
-              <span className="recap-figure text-[96px]">{times}×</span>
+              <span className="recap-figure text-[88px]">{times}×</span>
               <span className="recap-label mt-2">
                 {recap.topDish ? "and counting" : "most logged"}
               </span>
             </div>
-          </div>
-          <p className="recap-serif text-[30px] leading-none opacity-90">
+          }
+        >
+          <p className="recap-lead">
             {recap.topDish ? "You couldn’t stop eating" : "You logged the most"}
           </p>
-          <h2 className="recap-serif mt-2 text-[58px] leading-[0.9] break-words italic">
+          <h2 className="recap-head mt-2 text-[48px] break-words">
             {recap.topDish?.name ?? typeLabel}
           </h2>
           {recap.topHour ? (
-            <p className="recap-body mt-4">Usually around {recap.topHour.label.toLowerCase()}.</p>
+            <p className="recap-body mt-3">Usually around {recap.topHour.label.toLowerCase()}.</p>
           ) : null}
-        </>
+        </SlideFrame>
       ),
     });
   }
@@ -604,11 +626,10 @@ function buildSlides(recap: Recap): Slide[] {
       surface: "ink",
       photo: there ? mealImage(there) : undefined,
       content: (
-        <>
-          <p className="recap-label">Your go-to spot</p>
-          <div className="recap-glass-card mt-auto">
+        <SlideFrame label="Your go-to spot">
+          <div className="recap-glass-card">
             <MapPin className="size-6" strokeWidth={1.6} />
-            <h2 className="recap-serif mt-4 text-[52px] leading-[0.9] break-words">{place}</h2>
+            <h2 className="recap-head mt-4 text-[44px] break-words">{place}</h2>
             <div className="mt-5 flex items-center justify-between border-t border-white/25 pt-4 text-[14px] font-medium">
               <span>
                 {recap.topPlace.count} {recap.topPlace.count === 1 ? "visit" : "visits"}
@@ -618,7 +639,7 @@ function buildSlides(recap: Recap): Slide[] {
               </span>
             </div>
           </div>
-        </>
+        </SlideFrame>
       ),
     });
   }
@@ -630,9 +651,9 @@ function buildSlides(recap: Recap): Slide[] {
       surface: "white",
       ring: "none",
       content: (
-        <>
-          <p className="recap-label">Best bite</p>
-          <div className="my-auto grid place-items-center">
+        <SlideFrame
+          label="Best bite"
+          stage={
             <div className="recap-best">
               <span aria-hidden className="recap-best-ring" />
               <img src={mealImage(meal)} alt={meal.mealName || "Top rated meal"} />
@@ -643,56 +664,48 @@ function buildSlides(recap: Recap): Slide[] {
                 {shortDate(meal.mealDate)}
               </span>
             </div>
-          </div>
-          <h2 className="recap-serif text-[48px] leading-[0.92] break-words">
+          }
+        >
+          <p className="recap-lead">Your highest rated</p>
+          <h2 className="recap-head mt-2 text-[44px] break-words">
             {meal.mealName || "A meal to remember"}
           </h2>
-          <p className="recap-body mt-3">
-            The one you rated highest{meal.location ? `, at ${meal.location}` : ""}.
-          </p>
-        </>
+          {meal.location ? <p className="recap-body mt-3">At {meal.location}.</p> : null}
+        </SlideFrame>
       ),
     });
   }
 
   if (recap.totalSpent) {
-    const rows: [string, string][] = [
-      ["Average meal", formatRupiah(recap.avgSpent)],
-      ...(recap.priciest
-        ? ([
-            [
-              `Biggest treat · ${recap.priciest.mealName || "a special meal"}`,
-              formatRupiah(recap.priciest.price),
-            ],
-          ] as [string, string][])
-        : []),
-    ];
+    const rows: [string, string][] = [["Average meal", formatRupiah(recap.avgSpent)]];
+    if (recap.priciest)
+      rows.push([
+        `Biggest treat · ${recap.priciest.mealName || "a special meal"}`,
+        formatRupiah(recap.priciest.price),
+      ]);
     slides.push({
       key: "spend",
       surface: "peach",
       ring: "top",
       content: (
-        <>
-          <p className="recap-label">The bill</p>
-          <div className="mt-auto">
-            <p className="recap-serif text-[34px] leading-none">You spent</p>
-            <p className="recap-figure mt-3 text-[56px] tracking-[-0.04em] text-accent">
-              {formatRupiah(recap.totalSpent)}
-            </p>
-            <p className="recap-serif mt-1 text-[34px] leading-none italic">on good food.</p>
-          </div>
-          <dl className="mt-auto pt-8">
+        <SlideFrame label="The bill">
+          <p className="recap-lead">You spent</p>
+          <h2 className="recap-head mt-2 text-[52px] text-accent">
+            {formatRupiah(recap.totalSpent)}
+          </h2>
+          <p className="recap-body mt-3">on food this {recap.period.kind}.</p>
+          <dl className="mt-8">
             {rows.map(([label, value]) => (
               <div
                 key={label}
-                className="flex items-baseline justify-between gap-4 border-t border-[#1b1511]/15 py-3.5"
+                className="flex items-baseline justify-between gap-4 border-t border-[#1b1511]/15 py-4"
               >
                 <dt className="min-w-0 truncate text-[14px] opacity-70">{label}</dt>
                 <dd className="shrink-0 text-[15px] font-semibold">{value}</dd>
               </div>
             ))}
           </dl>
-        </>
+        </SlideFrame>
       ),
     });
   }
@@ -702,20 +715,15 @@ function buildSlides(recap: Recap): Slide[] {
     surface: "ink",
     mosaic: recap.collage.slice(0, 12).map((meal) => mealThumb(meal)),
     content: (
-      <>
-        <p className="recap-label">
-          {heading} {year}
-        </p>
-        <div className="mt-auto pb-16">
-          <h2 className="recap-serif text-[80px] leading-[0.84]">
-            That’s
-            <br />a <span className="text-accent italic">wrap.</span>
-          </h2>
-          <p className="recap-body mt-5">
-            Good food, brighter days. See you next {recap.period.kind}.
-          </p>
-        </div>
-      </>
+      <SlideFrame label={`${heading} ${year}`}>
+        <p className="recap-lead">That’s a wrap</p>
+        <h2 className="recap-head mt-2 text-[48px]">
+          Good food,
+          <br />
+          <span className="text-accent">brighter days.</span>
+        </h2>
+        <p className="recap-body mt-3">See you next {recap.period.kind}.</p>
+      </SlideFrame>
     ),
   });
   return slides;
@@ -724,7 +732,7 @@ function buildSlides(recap: Recap): Slide[] {
 function BigNumber({ value }: { value: number }) {
   const animated = useCountUp(value, 1100);
   return (
-    <p className="recap-figure my-2 text-[168px] leading-[0.82] text-accent">
+    <p className="recap-figure mt-1 text-[112px] leading-[0.9] text-accent">
       {Math.round(animated)}
     </p>
   );
@@ -766,7 +774,7 @@ function DeckCard({
               />
             ))}
           </div>
-          <span aria-hidden className="absolute inset-0 bg-black/50" />
+          <span aria-hidden className="absolute inset-0 bg-black/65" />
         </>
       ) : null}
       <div
