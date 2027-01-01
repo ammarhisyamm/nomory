@@ -3043,96 +3043,192 @@ html:active-view-transition-type(page-back) {
 }
 
 /* ---------------------------------------------------------------------
- * Recap cover: a white ticket with a fan of prints and a tear-off stub.
+ * Recap, editorial: a serif for the big words, tiny spaced labels,
+ * full-bleed photos, glass chips, a ring and callouts. No gradients.
  * ------------------------------------------------------------------- */
-.recap-prints {
-  position: absolute;
-  top: 26px;
-  right: 18px;
-  width: 104px;
-  height: 128px;
-  pointer-events: none;
+/* Instrument Serif (OFL), self-hosted so the recap doesn't wait on another host. */
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/instrument-serif-latin-400-normal.woff2") format("woff2");
 }
 
-.recap-print {
-  --spread: 1;
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 78px;
-  padding: 5px 5px 15px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-card);
-  box-shadow:
-    0 1px 2px oklch(0.2 0 0 / 0.05),
-    0 10px 24px oklch(0.2 0 0 / 0.09);
-  transform: translate(
-      calc((var(--n) - 1 - var(--i)) * -12px * var(--spread)),
-      calc((var(--n) - 1 - var(--i)) * 6px * var(--spread))
-    )
-    rotate(calc((var(--i) - (var(--n) - 1) / 2) * 10deg * var(--spread) + 2deg));
-  transition: transform 520ms cubic-bezier(0.3, 1.3, 0.5, 1);
-  animation: recap-print-in 620ms calc(120ms + var(--i) * 90ms) cubic-bezier(0.22, 1, 0.36, 1)
-    backwards;
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
 }
 
-.recap-print img {
-  display: block;
+.recap-serif {
+  font-family: "Instrument Serif", ui-serif, Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.recap-label {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.recap-photo,
+.recap-cover-photo {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  aspect-ratio: 1;
-  border-radius: 4px;
+  height: 100%;
   object-fit: cover;
-  background: var(--color-accent-soft);
 }
 
-/* Reaching for the ticket fans the prints out a little further. */
-@media (hover: hover) {
-  .recap-cover:hover .recap-print {
-    --spread: 1.35;
-  }
-}
-.recap-cover:active .recap-print {
-  --spread: 1.45;
+/* The photo settles in slowly, like a camera finding focus. */
+.recap-photo {
+  animation: recap-photo-in 5.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes recap-print-in {
+@keyframes recap-photo-in {
   from {
-    opacity: 0;
-    transform: translateY(-18px) rotate(-14deg) scale(0.92);
+    transform: scale(1.12);
   }
 }
 
-.recap-perforation {
-  position: relative;
-  display: block;
-  margin-inline: 22px;
-  border-top: 2px dashed var(--color-border);
+.recap-cover-photo {
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Notches cut into both edges, the colour of the page behind. */
-.recap-perforation::before,
-.recap-perforation::after {
+@media (hover: hover) {
+  .recap-cover:hover .recap-cover-photo {
+    transform: scale(1.04);
+  }
+}
+
+.recap-glass {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding-inline: 14px;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.recap-glass-card {
+  padding: 22px;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 28px;
+  background: rgb(255 255 255 / 0.13);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.recap-ring {
+  position: relative;
+  display: grid;
+  width: min(68vw, 250px);
+  aspect-ratio: 1;
+  place-content: center;
+  justify-items: center;
+  border: 1.5px solid rgb(255 255 255 / 0.55);
+  border-radius: 999px;
+}
+
+/* A second, fainter orbit, offset like the rings in the references. */
+.recap-ring::after {
   content: "";
   position: absolute;
-  top: -13px;
-  width: 24px;
-  height: 24px;
+  inset: -22px -34px -10px -6px;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 999px;
+}
+
+.recap-best {
+  position: relative;
+  width: min(58vw, 220px);
+}
+
+.recap-best img {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 20px;
+  object-fit: cover;
+  box-shadow: 0 18px 40px oklch(0.2 0 0 / 0.16);
+  rotate: -3deg;
+}
+
+.recap-best-ring {
+  position: absolute;
+  inset: -34px -48px;
+  border: 1.5px solid oklch(0.665 0.212 38 / 0.35);
+  border-radius: 999px;
+}
+
+.recap-callout {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding-inline: 12px;
   border: 1px solid var(--color-border);
   border-radius: 999px;
-  background: var(--color-background);
+  background: var(--color-card);
+  box-shadow: var(--shadow-pill);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  animation: pop-in 420ms 500ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
 }
 
-.recap-perforation::before {
-  left: -35px;
+.recap-callout[data-at="left"] {
+  top: 14%;
+  left: -34px;
+  color: var(--color-accent);
+  letter-spacing: 0.08em;
 }
 
-.recap-perforation::after {
-  right: -35px;
+.recap-callout[data-at="right"] {
+  right: -30px;
+  bottom: 16%;
+  animation-delay: 650ms;
+}
+
+.recap-mosaic {
+  position: absolute;
+  inset: -4%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  rotate: -6deg;
+  scale: 1.15;
+}
+
+.recap-mosaic img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
+  object-fit: cover;
+  animation: recap-tile-in 700ms calc(var(--i) * 45ms) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes recap-tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.94);
+  }
 }
 
 .recap-play {
-  box-shadow: 0 6px 16px oklch(0.665 0.212 38 / 0.28);
   transition: transform 320ms cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 
@@ -3142,8 +3238,9 @@ html:active-view-transition-type(page-back) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .recap-print {
+  .recap-photo,
+  .recap-mosaic img,
+  .recap-callout {
     animation: none;
-    transition: none;
   }
 }

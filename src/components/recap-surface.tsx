@@ -11,6 +11,7 @@ export const RECAP_SURFACES = {
   orange: { background: "var(--color-accent)", ring: "rgb(255 255 255 / 0.38)", ink: "light" },
   paper: { background: "#f5f3f0", ring: "rgb(27 21 17 / 0.1)", ink: "dark" },
   white: { background: "#ffffff", ring: "rgb(27 21 17 / 0.09)", ink: "dark" },
+  ink: { background: "#161412", ring: "rgb(255 255 255 / 0.1)", ink: "light" },
   peach: { background: "var(--color-accent-soft)", ring: "rgb(255 107 53 / 0.3)", ink: "dark" },
 } satisfies Record<string, RecapSurfaceStyle>;
 
