@@ -313,71 +313,20 @@ export async function shareMealCard(meal: Meal): Promise<ShareResult> {
   return shareImage(blob, fileName, meal.mealName || "My Nomory memory");
 }
 
-/** Soft colour field: a radial blob whose alpha falls off smoothly (no hard rings). */
-function paintBlob(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  radius: number,
-  rgb: [number, number, number],
-  alpha: number,
-) {
-  const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
-  for (let step = 0; step <= 8; step += 1) {
-    const t = step / 8;
-    const falloff = (1 - t) * (1 - t) * (3 - 2 * (1 - t)) * (1 - t * 0.15);
-    glow.addColorStop(t, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(alpha * falloff).toFixed(3)})`);
-  }
-  ctx.fillStyle = glow;
+/** Flat paper with one thin plate ring in the corner, the same as the recap slides. */
+function paintBackground(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = "#F5F3F0";
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
-}
-
-let grainTile: HTMLCanvasElement | null = null;
-
-/** Monochrome film grain, laid over the gradient so it never bands. */
-function paintGrain(ctx: CanvasRenderingContext2D, opacity: number) {
-  if (!grainTile) {
-    grainTile = document.createElement("canvas");
-    grainTile.width = 256;
-    grainTile.height = 256;
-    const tileCtx = grainTile.getContext("2d");
-    if (!tileCtx) return;
-    const data = tileCtx.createImageData(256, 256);
-    for (let i = 0; i < data.data.length; i += 4) {
-      const v = Math.random() * 255;
-      data.data[i] = v;
-      data.data[i + 1] = v;
-      data.data[i + 2] = v;
-      data.data[i + 3] = 255;
-    }
-    tileCtx.putImageData(data, 0, 0);
-  }
-  const pattern = ctx.createPattern(grainTile, "repeat");
-  if (!pattern) return;
   ctx.save();
-  ctx.globalCompositeOperation = "overlay";
-  ctx.globalAlpha = opacity;
-  ctx.fillStyle = pattern;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  ctx.restore();
-}
-
-function paintBackground(ctx: CanvasRenderingContext2D, backdrop?: HTMLImageElement | null) {
-  if (backdrop) {
-    // Codex-generated grain gradient, cropped to fill the 9:16 card.
-    const scale = Math.max(WIDTH / backdrop.width, HEIGHT / backdrop.height);
-    const w = backdrop.width * scale;
-    const h = backdrop.height * scale;
-    ctx.drawImage(backdrop, (WIDTH - w) / 2, (HEIGHT - h) / 2, w, h);
-    return;
+  ctx.strokeStyle = "rgba(255, 107, 53, 0.16)";
+  ctx.lineWidth = 4;
+  const radius = WIDTH * 0.68;
+  for (const r of [radius, radius - 96]) {
+    ctx.beginPath();
+    ctx.arc(WIDTH + radius * 0.16, -radius * 0.24, r, 0, Math.PI * 2);
+    ctx.stroke();
   }
-  ctx.fillStyle = "#F6F1EC";
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  paintBlob(ctx, WIDTH * 0.92, 60, 980, [236, 90, 46], 0.62);
-  paintBlob(ctx, WIDTH * 0.45, 260, 760, [244, 173, 92], 0.42);
-  paintBlob(ctx, -60, HEIGHT * 0.78, 1000, [168, 154, 216], 0.4);
-  paintBlob(ctx, WIDTH * 0.9, HEIGHT * 0.96, 760, [236, 158, 211], 0.3);
-  paintGrain(ctx, 0.16);
+  ctx.restore();
 }
 
 /** Story-sized recap: photo collage plus the headline numbers. */
@@ -386,16 +335,13 @@ export async function renderRecapCard(recap: Recap): Promise<Blob> {
   const photos = await Promise.all(
     recap.collage.slice(0, 6).map((meal) => loadImage(mealThumb(meal) || mealImage(meal))),
   );
-  const [logo, backdrop] = await Promise.all([
-    loadImage("/icons/icon-192.png?v=3"),
-    loadImage("/recap-bg/bg-glow.jpg"),
-  ]);
+  const logo = await loadImage("/icons/icon-192.png?v=3");
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is unavailable");
-  paintBackground(ctx, backdrop);
+  paintBackground(ctx);
   const display = '"Baloo 2", "Satoshi", system-ui, sans-serif';
   const body = '"Satoshi", "Baloo 2", system-ui, sans-serif';
 
