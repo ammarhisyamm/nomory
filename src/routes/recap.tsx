@@ -500,9 +500,6 @@ type Slide = {
 
 const shortDate = (date: string) => formatDateLabel(date, { day: "numeric", month: "short" });
 
-/** Spreads a short word out letter by letter; long names stay as they are. */
-const spaced = (word: string) => (word.length <= 9 ? word.toUpperCase().split("").join(" ") : word);
-
 /**
  * The slides, each with its own layout after the references: split
  * headlines around a photo triptych, words staggered over a photo, a flat
@@ -584,24 +581,34 @@ function buildSlides(recap: Recap): Slide[] {
       ring: "none",
       content: (
         <div className="flex h-full flex-col">
-          <div className="flex justify-between gap-6">
-            <p className="recap-label max-w-[12ch]">
-              {recap.topDish ? "You couldn’t stop eating" : "You logged the most"}
-            </p>
-          </div>
+          <p className="recap-note">
+            on repeat
+            <br />
+            this {recap.period.kind}
+          </p>
           <div className="grid flex-1 place-items-center">
-            <div className="recap-disc-wrap">
+            <div
+              className="recap-disc-wrap"
+              style={
+                {
+                  "--n": Math.max(1, name.length),
+                  "--fs": name.length > 10 ? "22px" : "34px",
+                } as CSSProperties
+              }
+            >
+              <span aria-hidden className="recap-disc-halo" />
               <span aria-hidden className="recap-disc-word text-accent">
-                {spaced(name)}
+                {name}
               </span>
               <div className="recap-disc">
-                <span className="recap-disc-word text-white">{spaced(name)}</span>
+                <span className="recap-disc-word text-white">{name}</span>
               </div>
             </div>
           </div>
-          <p className="recap-figure text-center text-[44px] text-accent">{times}×</p>
-          <p className="recap-label mt-3 text-center">
-            {recap.topHour ? `usually around ${recap.topHour.label}` : "on repeat"}
+          <p className="recap-note mx-auto max-w-[30ch] text-center text-accent">
+            {recap.topDish ? "you couldn’t stop eating it" : "your most logged meal"}, {times}{" "}
+            {times === 1 ? "time" : "times"}
+            {recap.topHour ? `, usually around ${recap.topHour.label.toLowerCase()}` : ""}
           </p>
         </div>
       ),
@@ -672,35 +679,35 @@ function buildSlides(recap: Recap): Slide[] {
   if (recap.totalSpent) {
     const items = [
       `${formatRupiah(recap.avgSpent)} a meal on average`,
-      ...(recap.priciest
-        ? [
-            `biggest treat: ${recap.priciest.mealName || "a special meal"}, ${formatRupiah(recap.priciest.price)}`,
-          ]
-        : []),
+      ...(recap.priciest ? [`biggest treat: ${recap.priciest.mealName || "a special meal"}`] : []),
       `${recap.totalMeals} ${recap.totalMeals === 1 ? "meal" : "meals"} worth it`,
     ];
+    const treat = recap.priciest ?? recap.collage[0];
     slides.push({
       key: "spend",
       surface: "white",
       ring: "none",
       content: (
-        <div className="flex h-full flex-col">
+        <div className="relative flex h-full flex-col">
+          {treat ? (
+            <img aria-hidden src={mealImage(treat)} alt="" className="recap-bill-photo" />
+          ) : null}
           <p className="recap-label">The bill</p>
-          <h2 className="recap-caps mt-8 text-[44px]">
+          <h2 className="recap-caps relative mt-8 text-[44px]">
             Where the
             <br />
             money <span className="text-accent">went?</span>
           </h2>
-          <ul className="mt-8 space-y-3">
+          <ul className="relative mt-8 max-w-[64%] space-y-4">
             {items.map((item) => (
-              <li key={item} className="flex gap-3 text-[14.5px] leading-6 opacity-80">
-                <span aria-hidden className="mt-3 h-px w-4 shrink-0 bg-current" />
+              <li key={item} className="flex gap-3 text-[14px] leading-5 opacity-80">
+                <span aria-hidden className="mt-2.5 h-px w-4 shrink-0 bg-current" />
                 {item}
               </li>
             ))}
           </ul>
-          <div className="mt-auto">
-            <p className="recap-label">Total spent</p>
+          <div className="relative mt-auto">
+            <p className="recap-note">total spent this {recap.period.kind}</p>
             <p className="recap-figure mt-2 text-[52px] tracking-[-0.04em] text-accent">
               {formatRupiah(recap.totalSpent)}
             </p>

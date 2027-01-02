@@ -3073,13 +3073,31 @@ html:active-view-transition-type(page-back) {
     backwards;
 }
 
-/* A flat orange disc with the word running through it: orange outside, white inside. */
+/* Small lower-case notes in the corners, as on the reference posters. */
+.recap-note {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  opacity: 0.85;
+}
+
+/* A flat orange disc with the word spread wider than the disc itself:
+   orange where it runs outside, white inside. */
 .recap-disc-wrap {
+  --d: min(76vw, 296px);
+  --ls: max(0.08em, calc(var(--d) * 1.32 / var(--n) - 0.66em));
   position: relative;
   display: grid;
   place-items: center;
-  width: min(66vw, 248px);
+  width: var(--d);
   aspect-ratio: 1;
+}
+
+.recap-disc-halo {
+  position: absolute;
+  inset: -22px;
+  border: 1px solid oklch(0.665 0.212 38 / 0.28);
+  border-radius: 999px;
 }
 
 .recap-disc {
@@ -3095,11 +3113,27 @@ html:active-view-transition-type(page-back) {
 
 .recap-disc-word {
   position: absolute;
+  padding-left: var(--ls);
   font-family: var(--font-display);
-  font-size: 30px;
+  font-size: var(--fs, 34px);
   font-weight: 500;
-  letter-spacing: 0.22em;
+  letter-spacing: var(--ls);
+  text-transform: uppercase;
   white-space: nowrap;
+}
+
+/* The priciest meal, a round print running off the right edge of the bill. */
+.recap-bill-photo {
+  position: absolute;
+  top: 36%;
+  right: -84px;
+  width: 216px;
+  aspect-ratio: 1;
+  border: 6px solid var(--color-card);
+  border-radius: 999px;
+  object-fit: cover;
+  box-shadow: 0 18px 40px oklch(0.2 0 0 / 0.14);
+  animation: recap-tile-in 800ms 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* Thin rules between stacked words, with tiny labels sitting on them. */
@@ -3332,6 +3366,7 @@ html:active-view-transition-type(page-back) {
   .recap-callout,
   .recap-tri,
   .recap-disc,
+  .recap-bill-photo,
   .recap-pills img {
     animation: none;
   }
