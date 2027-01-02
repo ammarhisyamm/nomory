@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  ArrowDownRight,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
@@ -317,7 +318,7 @@ function RecapPage() {
   );
 }
 
-/** The recap card: your best photo, full bleed, with the period set large like a magazine cover. */
+/** The recap card, set like an editorial poster: corner labels, a big centred date, three prints. */
 function RecapCover({
   recap,
   onPlay,
@@ -330,7 +331,6 @@ function RecapCover({
   onUntilt: (event: PointerEvent<HTMLElement>) => void;
 }) {
   const { heading, year } = periodWords(recap);
-  const hero = recap.topRated ?? recap.collage[0];
   return (
     <button
       type="button"
@@ -338,37 +338,37 @@ function RecapCover({
       onPointerMove={onTilt}
       onPointerLeave={onUntilt}
       aria-label={`Play your ${recap.label} recap`}
-      className="recap-cover tilt-card enter-card relative mt-5 flex aspect-[4/5] w-full flex-col overflow-hidden rounded-[30px] bg-[#161412] p-6 text-left text-white shadow-[var(--shadow-card)]"
+      className="recap-cover tilt-card enter-card relative mt-5 flex aspect-[4/5] w-full flex-col overflow-hidden rounded-[30px] border border-border bg-[#f5f3f0] p-6 text-left text-[#1b1511] shadow-[var(--shadow-card)]"
     >
-      {hero ? (
-        <img
-          src={mealImage(hero)}
-          alt=""
-          decoding="async"
-          draggable={false}
-          className="recap-cover-photo absolute inset-0 size-full object-cover"
-        />
-      ) : null}
-      <span aria-hidden className="absolute inset-0 bg-black/35" />
-      <span className="relative flex items-start justify-between gap-3">
-        <span className="recap-label">Nomory recap</span>
-        <span className="recap-label text-right">
+      <span className="flex items-start justify-between gap-3">
+        <span className="recap-label">Nomory</span>
+        <span className="recap-label">&amp;</span>
+        <span className="recap-label">Recap</span>
+      </span>
+      <span className="my-auto block text-center">
+        <span className="recap-label block">Your story is ready</span>
+        <span className="recap-head mt-3 block text-[52px] break-words">{heading}</span>
+        <span className="recap-head block text-[52px] text-accent">{year}.</span>
+        <span aria-hidden className="mt-5 flex justify-center -space-x-3">
+          {recap.collage.slice(0, 3).map((meal, index) => (
+            <img
+              key={meal.id}
+              src={mealThumb(meal)}
+              alt=""
+              draggable={false}
+              className="size-12 rounded-full border-[3px] border-[#f5f3f0] object-cover"
+              style={{ rotate: `${(index - 1) * 6}deg` }}
+            />
+          ))}
+        </span>
+      </span>
+      <span className="flex items-end justify-between gap-4">
+        <span className="recap-label">
           {recap.totalMeals} {recap.totalMeals === 1 ? "meal" : "meals"}
           <br />
           {recap.daysLogged} {recap.daysLogged === 1 ? "day" : "days"}
         </span>
-      </span>
-      <span className="relative mt-auto block">
-        <span className="recap-head block text-[52px] break-words">{heading}</span>
-        <span className="recap-head block text-[52px] text-accent">{year}</span>
-      </span>
-      <span className="relative mt-5 flex items-center justify-between gap-4 border-t border-white/30 pt-4">
-        <span className="text-[13.5px] leading-5 font-medium text-white/85">
-          Your story is ready.
-          <br />
-          Tap to play it.
-        </span>
-        <span className="recap-play grid size-14 shrink-0 place-items-center rounded-full bg-white text-[#161412]">
+        <span className="recap-play grid size-14 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
           <Play className="ml-0.5 size-5" fill="currentColor" strokeWidth={0} />
         </span>
       </span>
@@ -492,154 +492,149 @@ type Slide = {
   photo?: string | undefined;
   /** Several photos tiled behind the slide instead of one. */
   mosaic?: string[] | undefined;
+  /** Round prints scattered over the slide, like pills on a table. */
+  pills?: string[] | undefined;
   ring?: "top" | "bottom" | "none";
   content: ReactNode;
 };
 
 const shortDate = (date: string) => formatDateLabel(date, { day: "numeric", month: "short" });
 
-/**
- * Every slide shares one grid: a small label at the top, a stage in the
- * middle for the picture, and the words anchored at the bottom, so the
- * headline lands in the same place from slide to slide.
- */
-function SlideFrame({
-  label,
-  stage,
-  children,
-}: {
-  label: string;
-  stage?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <>
-      <p className="recap-label">{label}</p>
-      <div className="recap-stage">{stage}</div>
-      <div>{children}</div>
-    </>
-  );
-}
+/** Spreads a short word out letter by letter; long names stay as they are. */
+const spaced = (word: string) => (word.length <= 9 ? word.toUpperCase().split("").join(" ") : word);
 
+/**
+ * The slides, each with its own layout after the references: split
+ * headlines around a photo triptych, words staggered over a photo, a flat
+ * disc with a spaced-out word, stacked words between thin rules, a line
+ * with a chip, a dashed list, and prints scattered like pills.
+ */
 function buildSlides(recap: Recap): Slide[] {
   const { heading, year } = periodWords(recap);
   const hero = recap.topRated ?? recap.collage[0];
+  const trio = recap.collage.slice(0, 3);
   const slides: Slide[] = [
     {
       key: "intro",
-      surface: "ink",
-      photo: hero ? mealImage(hero) : undefined,
+      surface: "paper",
+      ring: "none",
       content: (
-        <SlideFrame label={`Your ${recap.period.kind} in food`}>
-          <p className="recap-lead">Nomory recap</p>
-          <h2 className="recap-head mt-2 text-[56px] break-words">
-            {heading}
-            <br />
-            <span className="text-accent">{year}</span>
-          </h2>
-          <div className="mt-6 flex flex-wrap gap-2">
-            <span className="recap-glass">
-              {recap.totalMeals} {recap.totalMeals === 1 ? "meal" : "meals"}
-            </span>
-            <span className="recap-glass">
-              {recap.daysLogged} {recap.daysLogged === 1 ? "day" : "days"}
-            </span>
-            <span className="recap-glass">{recap.longestStreak}-day streak</span>
+        <div className="flex h-full flex-col justify-between">
+          <div>
+            <p className="recap-label">Nomory recap</p>
+            <h2 className="recap-caps mt-4 text-[46px] text-accent">
+              {heading}
+              <ArrowDownRight className="ml-1 inline size-9 align-[-0.1em]" strokeWidth={2.4} />
+            </h2>
           </div>
-        </SlideFrame>
+          <div className="grid grid-cols-3 gap-2">
+            {trio.map((meal, index) => (
+              <figure key={meal.id} className="min-w-0">
+                <img
+                  src={mealThumb(meal)}
+                  alt=""
+                  className="recap-tri"
+                  style={{ "--i": index } as CSSProperties}
+                />
+                <figcaption className="mt-2 truncate text-[10.5px] font-medium opacity-60">
+                  {shortDate(meal.mealDate).toLowerCase()}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <h2 className="recap-caps text-right text-[46px] text-accent">
+            {year}
+            <br />
+            in food
+          </h2>
+        </div>
       ),
     },
     {
       key: "count",
-      surface: "paper",
-      ring: "top",
+      surface: "ink",
+      photo: recap.collage[1] ? mealImage(recap.collage[1]) : hero ? mealImage(hero) : undefined,
       content: (
-        <SlideFrame
-          label="The count"
-          stage={
-            <div className="grid w-full grid-cols-3 gap-3">
-              {recap.collage.slice(0, 3).map((meal, index) => (
-                <figure
-                  key={meal.id}
-                  className="recap-print"
-                  style={{ "--i": index } as CSSProperties}
-                >
-                  <img src={mealThumb(meal)} alt="" />
-                  <figcaption>{shortDate(meal.mealDate)}</figcaption>
-                </figure>
-              ))}
-            </div>
-          }
-        >
-          <p className="recap-lead">You saved</p>
-          <BigNumber value={recap.totalMeals} />
-          <h2 className="recap-head text-[32px]">
-            food {recap.totalMeals === 1 ? "memory" : "memories"}
-          </h2>
-          <p className="recap-body mt-3">
-            Across {recap.daysLogged} {recap.daysLogged === 1 ? "day" : "days"}, with a best streak
-            of {recap.longestStreak} in a row.
+        <div className="flex h-full flex-col">
+          <p className="recap-label">The count</p>
+          <p className="recap-caps mt-8 text-[52px]">You</p>
+          <p className="recap-caps text-right text-[52px]">saved</p>
+          <div className="grid flex-1 place-items-center">
+            <BigNumber value={recap.totalMeals} />
+          </div>
+          <p className="recap-caps text-[52px]">
+            {recap.totalMeals === 1 ? "memory." : "memories."}
           </p>
-        </SlideFrame>
+          <p className="recap-label mt-5 text-center">
+            {recap.daysLogged} {recap.daysLogged === 1 ? "day" : "days"} logged · best streak{" "}
+            {recap.longestStreak}
+          </p>
+        </div>
       ),
     },
   ];
 
   if (recap.topDish || recap.topType) {
-    const typeLabel = MEAL_TYPES.find((type) => type.value === recap.topType?.type)?.label;
+    const typeLabel = MEAL_TYPES.find((type) => type.value === recap.topType?.type)?.label ?? "";
+    const name = recap.topDish?.name ?? typeLabel;
     const times = recap.topDish?.count ?? recap.topType?.count ?? 0;
     slides.push({
       key: "dish",
-      surface: "orange",
+      surface: "paper",
       ring: "none",
       content: (
-        <SlideFrame
-          label="On repeat"
-          stage={
-            <div className="recap-ring">
-              <span className="recap-figure text-[88px]">{times}×</span>
-              <span className="recap-label mt-2">
-                {recap.topDish ? "and counting" : "most logged"}
+        <div className="flex h-full flex-col">
+          <div className="flex justify-between gap-6">
+            <p className="recap-label max-w-[12ch]">
+              {recap.topDish ? "You couldn’t stop eating" : "You logged the most"}
+            </p>
+          </div>
+          <div className="grid flex-1 place-items-center">
+            <div className="recap-disc-wrap">
+              <span aria-hidden className="recap-disc-word text-accent">
+                {spaced(name)}
               </span>
+              <div className="recap-disc">
+                <span className="recap-disc-word text-white">{spaced(name)}</span>
+              </div>
             </div>
-          }
-        >
-          <p className="recap-lead">
-            {recap.topDish ? "You couldn’t stop eating" : "You logged the most"}
+          </div>
+          <p className="recap-figure text-center text-[44px] text-accent">{times}×</p>
+          <p className="recap-label mt-3 text-center">
+            {recap.topHour ? `usually around ${recap.topHour.label}` : "on repeat"}
           </p>
-          <h2 className="recap-head mt-2 text-[48px] break-words">
-            {recap.topDish?.name ?? typeLabel}
-          </h2>
-          {recap.topHour ? (
-            <p className="recap-body mt-3">Usually around {recap.topHour.label.toLowerCase()}.</p>
-          ) : null}
-        </SlideFrame>
+        </div>
       ),
     });
   }
 
   if (recap.topPlace) {
     const place = recap.topPlace.place;
-    const there = recap.collage.find((meal) => meal.location === place) ?? recap.collage[1];
+    const there = recap.collage.find((meal) => meal.location === place) ?? recap.collage[2];
+    const share = Math.round((recap.topPlace.count / recap.totalMeals) * 100);
     slides.push({
       key: "place",
       surface: "ink",
       photo: there ? mealImage(there) : undefined,
       content: (
-        <SlideFrame label="Your go-to spot">
-          <div className="recap-glass-card">
-            <MapPin className="size-6" strokeWidth={1.6} />
-            <h2 className="recap-head mt-4 text-[44px] break-words">{place}</h2>
-            <div className="mt-5 flex items-center justify-between border-t border-white/25 pt-4 text-[14px] font-medium">
-              <span>
-                {recap.topPlace.count} {recap.topPlace.count === 1 ? "visit" : "visits"}
-              </span>
-              <span className="opacity-75">
-                {Math.round((recap.topPlace.count / recap.totalMeals) * 100)}% of your meals
-              </span>
+        <div className="flex h-full flex-col">
+          <p className="recap-label">Go-to spot</p>
+          <div className="mt-auto">
+            <p className="recap-caps text-[48px]">Your</p>
+            <div className="recap-rule">
+              <span>{recap.topPlace.count} visits</span>
+              <span>{share}% of meals</span>
             </div>
+            <p className="recap-caps text-right text-[48px]">go-to</p>
+            <div className="recap-rule">
+              <span>
+                <MapPin className="inline size-3 align-[-0.15em]" strokeWidth={2.2} /> place
+              </span>
+              <span>{heading.toLowerCase()}</span>
+            </div>
+            <h2 className="recap-caps text-[48px] break-words">{place}.</h2>
           </div>
-        </SlideFrame>
+        </div>
       ),
     });
   }
@@ -648,82 +643,93 @@ function buildSlides(recap: Recap): Slide[] {
     const meal = recap.topRated;
     slides.push({
       key: "best",
-      surface: "white",
-      ring: "none",
+      surface: "ink",
+      photo: mealImage(meal),
       content: (
-        <SlideFrame
-          label="Best bite"
-          stage={
-            <div className="recap-best">
-              <span aria-hidden className="recap-best-ring" />
-              <img src={mealImage(meal)} alt={meal.mealName || "Top rated meal"} />
-              <span className="recap-callout" data-at="left">
-                {"★".repeat(Math.max(1, meal.rating))}
-              </span>
-              <span className="recap-callout" data-at="right">
-                {shortDate(meal.mealDate)}
-              </span>
-            </div>
-          }
-        >
-          <p className="recap-lead">Your highest rated</p>
-          <h2 className="recap-head mt-2 text-[44px] break-words">
-            {meal.mealName || "A meal to remember"}
+        <div className="flex h-full flex-col">
+          <h2 className="recap-head text-[40px]">
+            The best bite
+            <br />
+            of {heading}
           </h2>
-          {meal.location ? <p className="recap-body mt-3">At {meal.location}.</p> : null}
-        </SlideFrame>
+          <p className="mt-4 max-w-[26ch] text-[14.5px] leading-6 opacity-85">
+            The meal you rated highest{meal.location ? `, at ${meal.location}` : ""}.
+          </p>
+          <div className="recap-line mt-8">
+            <span className="recap-star-chip">{"★".repeat(Math.max(1, meal.rating))}</span>
+          </div>
+          <div className="mt-auto flex items-end justify-between gap-4">
+            <p className="text-[20px] leading-7 font-bold tracking-[-0.02em]">
+              {meal.mealName || "A meal to remember"}
+            </p>
+            <p className="recap-label shrink-0">{shortDate(meal.mealDate)}</p>
+          </div>
+        </div>
       ),
     });
   }
 
   if (recap.totalSpent) {
-    const rows: [string, string][] = [["Average meal", formatRupiah(recap.avgSpent)]];
-    if (recap.priciest)
-      rows.push([
-        `Biggest treat · ${recap.priciest.mealName || "a special meal"}`,
-        formatRupiah(recap.priciest.price),
-      ]);
+    const items = [
+      `${formatRupiah(recap.avgSpent)} a meal on average`,
+      ...(recap.priciest
+        ? [
+            `biggest treat: ${recap.priciest.mealName || "a special meal"}, ${formatRupiah(recap.priciest.price)}`,
+          ]
+        : []),
+      `${recap.totalMeals} ${recap.totalMeals === 1 ? "meal" : "meals"} worth it`,
+    ];
     slides.push({
       key: "spend",
-      surface: "peach",
-      ring: "top",
+      surface: "white",
+      ring: "none",
       content: (
-        <SlideFrame label="The bill">
-          <p className="recap-lead">You spent</p>
-          <h2 className="recap-head mt-2 text-[52px] text-accent">
-            {formatRupiah(recap.totalSpent)}
+        <div className="flex h-full flex-col">
+          <p className="recap-label">The bill</p>
+          <h2 className="recap-caps mt-8 text-[44px]">
+            Where the
+            <br />
+            money <span className="text-accent">went?</span>
           </h2>
-          <p className="recap-body mt-3">on food this {recap.period.kind}.</p>
-          <dl className="mt-8">
-            {rows.map(([label, value]) => (
-              <div
-                key={label}
-                className="flex items-baseline justify-between gap-4 border-t border-[#1b1511]/15 py-4"
-              >
-                <dt className="min-w-0 truncate text-[14px] opacity-70">{label}</dt>
-                <dd className="shrink-0 text-[15px] font-semibold">{value}</dd>
-              </div>
+          <ul className="mt-8 space-y-3">
+            {items.map((item) => (
+              <li key={item} className="flex gap-3 text-[14.5px] leading-6 opacity-80">
+                <span aria-hidden className="mt-3 h-px w-4 shrink-0 bg-current" />
+                {item}
+              </li>
             ))}
-          </dl>
-        </SlideFrame>
+          </ul>
+          <div className="mt-auto">
+            <p className="recap-label">Total spent</p>
+            <p className="recap-figure mt-2 text-[52px] tracking-[-0.04em] text-accent">
+              {formatRupiah(recap.totalSpent)}
+            </p>
+          </div>
+        </div>
       ),
     });
   }
 
   slides.push({
     key: "outro",
-    surface: "ink",
-    mosaic: recap.collage.slice(0, 12).map((meal) => mealThumb(meal)),
+    surface: "orange",
+    ring: "none",
+    pills: recap.collage.slice(0, 11).map((meal) => mealThumb(meal)),
     content: (
-      <SlideFrame label={`${heading} ${year}`}>
-        <p className="recap-lead">That’s a wrap</p>
-        <h2 className="recap-head mt-2 text-[48px]">
-          Good food,
-          <br />
-          <span className="text-accent">brighter days.</span>
-        </h2>
-        <p className="recap-body mt-3">See you next {recap.period.kind}.</p>
-      </SlideFrame>
+      <div className="flex h-full flex-col">
+        <p className="recap-label">
+          {heading} {year}
+        </p>
+        <div className="my-auto text-center">
+          <h2 className="recap-head text-[60px]">
+            That’s
+            <br />a wrap.
+          </h2>
+          <p className="mx-auto mt-4 max-w-[24ch] text-[15px] leading-6 opacity-90">
+            Good food, brighter days. See you next {recap.period.kind}.
+          </p>
+        </div>
+      </div>
     ),
   });
   return slides;
@@ -732,11 +738,26 @@ function buildSlides(recap: Recap): Slide[] {
 function BigNumber({ value }: { value: number }) {
   const animated = useCountUp(value, 1100);
   return (
-    <p className="recap-figure mt-1 text-[112px] leading-[0.9] text-accent">
+    <p className="recap-figure text-[176px] leading-[0.8] tracking-[-0.06em]">
       {Math.round(animated)}
     </p>
   );
 }
+
+/** Where the round prints sit on the wrap slide: x %, y %, size px, tilt. The middle stays clear for the words. */
+const PILL_SPOTS: [number, number, number, number][] = [
+  [-10, 20, 112, -8],
+  [42, 10, 84, 6],
+  [70, 19, 120, -4],
+  [82, 32, 88, 10],
+  [-8, 36, 86, 12],
+  [74, 62, 104, -10],
+  [-4, 60, 112, 6],
+  [34, 74, 96, -6],
+  [76, 78, 96, 8],
+  [8, 84, 80, -12],
+  [52, 88, 70, 4],
+];
 
 function DeckCard({
   slide,
@@ -777,9 +798,32 @@ function DeckCard({
           <span aria-hidden className="absolute inset-0 bg-black/65" />
         </>
       ) : null}
+      {slide.pills ? (
+        <div aria-hidden className="recap-pills">
+          {slide.pills.map((src, index) => {
+            const [x, y, size, tilt] = PILL_SPOTS[index % PILL_SPOTS.length]!;
+            return (
+              <img
+                key={`${src}-${index}`}
+                src={src}
+                alt=""
+                style={
+                  {
+                    "--i": index,
+                    left: `${x}%`,
+                    top: `${y}%`,
+                    width: `${size}px`,
+                    rotate: `${tilt}deg`,
+                  } as CSSProperties
+                }
+              />
+            );
+          })}
+        </div>
+      ) : null}
       <div
         className={cn(
-          "story-slide relative flex h-full flex-col px-7 pt-28 pb-28",
+          "story-slide relative h-full px-7 pt-24 pb-28",
           light ? "text-white" : "text-[#1b1511]",
         )}
       >
@@ -787,7 +831,7 @@ function DeckCard({
       </div>
       <span
         className={cn(
-          "recap-label absolute top-28 right-7 z-10",
+          "recap-label absolute top-24 right-7 z-10",
           light ? "text-white" : "text-[#1b1511]",
         )}
       >
@@ -1014,7 +1058,7 @@ function RecapStories({
               <Link
                 to="/memories"
                 onClick={onClose}
-                className="press pop-in flex min-h-12 flex-1 items-center justify-center rounded-full bg-accent text-[15px] font-bold text-accent-foreground"
+                className="press pop-in flex min-h-12 flex-1 items-center justify-center rounded-full border border-white/70 text-[15px] font-bold text-white"
               >
                 See memories
               </Link>
